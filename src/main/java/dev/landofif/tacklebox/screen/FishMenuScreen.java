@@ -276,7 +276,7 @@ public class FishMenuScreen extends TackleboxScreen {
         int w = Math.min(vw() - 16, 600), h = vh() - 16;
         int x = vx() + (vw() - w) / 2, y = vy() + 8;
         ctx.fill(x, y, x + w, y + h, PANEL);
-        Hypr.rrect(ctx, x, y, w, 2, 0, Hypr.horizontal(Hypr.acc1(), Hypr.acc2(), x, w, 1), 4);
+        Hypr.rrect(ctx, x, y, w, 2, 0, Hypr.acc());
         drawHeader(ctx, x, y, w, menu, mouseX, mouseY);
 
         int bx = x + PAD, by = y + HEADER, bw = w - 2 * PAD, bh = h - HEADER - FOOTER;
@@ -316,7 +316,7 @@ public class FishMenuScreen extends TackleboxScreen {
         List<OrderedText> out = new ArrayList<>();
         for (int i = 0; i < lines.size(); i++) {
             String s = lines.get(i);
-            Text line = i == 0 ? Foe.text(s).withColor(Hypr.acc2() & 0xFFFFFF) : Foe.sentence(s);
+            Text line = i == 0 ? Foe.text(s).withColor(Hypr.acc() & 0xFFFFFF) : Foe.sentence(s);
             out.addAll(s.isEmpty() ? List.of(OrderedText.EMPTY) : textRenderer.wrapLines(line, 220));
         }
         ctx.drawOrderedTooltip(textRenderer, out, mouseX, mouseY);
@@ -328,7 +328,7 @@ public class FishMenuScreen extends TackleboxScreen {
         var event = menu.equals("event") ? EventPage.state() : null;
         String title = page && !stats.owner().isEmpty() ? stats.owner() : event != null && !event.title.isEmpty() ? event.title
                 : grid != null && !grid.title().isEmpty() ? grid.title() : menu;
-        ctx.drawText(textRenderer, Foe.bold(title), x + PAD, y + 9, Hypr.acc2(), false);
+        ctx.drawText(textRenderer, Foe.bold(title), x + PAD, y + 9, Hypr.acc(), false);
         int lvl = page ? stats.level() : profile != null ? profile.level() : -1;
         int rx = x + w - PAD;
         if (lvl >= 0) { // the fishing level, like the event gui's placement
@@ -364,7 +364,7 @@ public class FishMenuScreen extends TackleboxScreen {
             boolean active = tab.menu.equals(menu), hot = in(mouseX, mouseY, tx - 3, ty - 4, tw + 6, 16);
             ctx.drawText(textRenderer, label, tx, ty, active || hot ? Foe.TEXT : Foe.DIM, false);
             if (active) {
-                Hypr.rrect(ctx, tx, ty + 11, tw, 2, 0, Hypr.horizontal(Hypr.acc1(), Hypr.acc2(), tx, tw, 1), 4);
+                Hypr.rrect(ctx, tx, ty + 11, tw, 2, 0, Hypr.acc());
             }
             hits.add(new Hit(tx - 3, ty - 4, tw + 6, 16, () -> client.player.networkHandler.sendChatCommand(tab.command), null));
             tx += tw + 16;
@@ -452,7 +452,7 @@ public class FishMenuScreen extends TackleboxScreen {
         int tx = x + 22, room = w - 22 - 4 - (rw > 0 ? rw + 8 : 0), subRoom = w - 22 - 4 - (barW > 0 ? barW + 8 : 0);
 
         String name = t.loc != null ? t.loc.name() : Locations.shown(t.row.name());
-        ctx.drawText(textRenderer, fit(Foe.text(name), room), tx, y + 2, hot ? Hypr.acc2() : Foe.TEXT, false);
+        ctx.drawText(textRenderer, fit(Foe.text(name), room), tx, y + 2, hot ? Hypr.acc() : Foe.TEXT, false);
         if (!t.row.sub().isEmpty()) {
             ctx.drawText(textRenderer, fit(Foe.sentence(Locations.shown(t.row.sub())), subRoom), tx, y + 12, Foe.DIM, false);
         }
@@ -464,14 +464,14 @@ public class FishMenuScreen extends TackleboxScreen {
         }
     }
 
-    /** A thin bar: a faint track, the accent gradient up to {@code progress}, green when full. */
+    /** A thin bar: a faint track, the accent up to {@code progress}, green when full. */
     private static void bar(DrawContext ctx, int x, int y, int w, float progress, boolean done) {
         ctx.fill(x, y, x + w, y + 2, TRACK);
         int fill = Math.round(w * Math.max(0, Math.min(1, progress)));
         if (done) {
             ctx.fill(x, y, x + fill, y + 2, Foe.TITLE);
         } else if (fill > 0) {
-            Hypr.rrect(ctx, x, y, fill, 2, 0, Hypr.horizontal(Hypr.acc1(), Hypr.acc2(), x, w, 1), 4);
+            Hypr.rrect(ctx, x, y, fill, 2, 0, Hypr.acc());
         }
     }
 
@@ -492,7 +492,7 @@ public class FishMenuScreen extends TackleboxScreen {
         ctx.drawText(textRenderer, Foe.text(title), x, y, Foe.DIM, false);
         if (!right.isEmpty()) {
             Text r = Foe.text(right);
-            ctx.drawText(textRenderer, r, x + w - textRenderer.getWidth(r), y, Hypr.acc2(), false);
+            ctx.drawText(textRenderer, r, x + w - textRenderer.getWidth(r), y, Hypr.acc(), false);
         }
         ctx.fill(x, y + 11, x + w, y + 12, LINE);
         return y + 16;
@@ -664,7 +664,7 @@ public class FishMenuScreen extends TackleboxScreen {
             ctx.getMatrices().pushMatrix();
             ctx.getMatrices().translate(tx + 6, tyy + 6);
             ctx.getMatrices().scale(big, big);
-            ctx.drawText(textRenderer, fit(value, (tw - 12) / big), 0, 0, Hypr.acc2(), false);
+            ctx.drawText(textRenderer, fit(value, (tw - 12) / big), 0, 0, Hypr.acc(), false);
             ctx.getMatrices().popMatrix();
             ctx.drawText(textRenderer, fit(Foe.text(n.sub()), tw - 12), tx + 6, tyy + th - 12, Foe.DIM, false);
             if (t != null) {
@@ -682,7 +682,7 @@ public class FishMenuScreen extends TackleboxScreen {
                 ctx.fill(rx, py, rx + right, py + ph, HOVER);
             }
             ctx.drawItem(petTile.stack, rx + 3, py + 3);
-            ctx.drawText(textRenderer, fit(Foe.text(pet.name()), right - 26), rx + 22, py + 3, hot ? Hypr.acc2() : Foe.TEXT, false);
+            ctx.drawText(textRenderer, fit(Foe.text(pet.name()), right - 26), rx + 22, py + 3, hot ? Hypr.acc() : Foe.TEXT, false);
             if (!pet.item().isEmpty()) {
                 ctx.drawText(textRenderer, fit(Foe.sentence(pet.item()), right - 26), rx + 22, py + 13, Foe.DIM, false);
             }
@@ -859,7 +859,7 @@ public class FishMenuScreen extends TackleboxScreen {
         int mark = grid.kind() == Kind.PLACES ? mark(t) : 0;
         ctx.fill(x, y, x + w, y + h, mark != 0 ? 0x40000000 | (mark & 0xFFFFFF) : TILE);
         if (hot) { // luna's choice: the hovered tile outlined in the accent
-            outline(ctx, x, y, w, h, Hypr.acc2());
+            outline(ctx, x, y, w, h, Hypr.acc());
         }
         if (grid.kind() == Kind.LEVELS) {
             drawLevel(ctx, t, x, y, w, h);
@@ -903,14 +903,14 @@ public class FishMenuScreen extends TackleboxScreen {
             ctx.drawText(textRenderer, Foe.text(word), nx, ny, Hypr.mix(mark, 0xFFFFFFFF, .5f), false);
         }
         if (done || progress >= 0) {
-            tileBar(ctx, x + 6, y + h - 7, w - 12, done ? 1 : progress, done ? Foe.TITLE : Hypr.acc2());
+            tileBar(ctx, x + 6, y + h - 7, w - 12, done ? 1 : progress, done ? Foe.TITLE : Hypr.acc());
         }
     }
 
     /** A level of a level page: its number big (green done, accent the one being worked on, faint later), the count, the bar. */
     private void drawLevel(DrawContext ctx, Tile t, int x, int y, int w, int h) {
         MenuTiles.State state = state(t);
-        int color = state == MenuTiles.State.DONE ? Foe.TITLE : state == MenuTiles.State.NOW ? Hypr.acc2() : Foe.FAINT;
+        int color = state == MenuTiles.State.DONE ? Foe.TITLE : state == MenuTiles.State.NOW ? Hypr.acc() : Foe.FAINT;
         Text number = Text.literal(String.valueOf(MenuTiles.level(Glyphs.plain(t.stack.getName()).trim())));
         big(ctx, number, x + 6, y + 5, color);
         if (state != MenuTiles.State.DONE && !t.row.amount().isEmpty()) {
@@ -933,7 +933,7 @@ public class FishMenuScreen extends TackleboxScreen {
         ctx.getMatrices().popMatrix();
     }
 
-    /** A tile's bar: a faint track and one solid fill (a gradient is a fill per 4 px, on every tile). Rounded down, so 99.7% is not full. */
+    /** A tile's bar: a faint track and one solid fill. Rounded down, so 99.7% is not full. */
     private static void tileBar(DrawContext ctx, int x, int y, int w, float progress, int color) {
         ctx.fill(x, y, x + w, y + 2, TRACK);
         int fill = (int) (w * Math.max(0, Math.min(1, progress)));

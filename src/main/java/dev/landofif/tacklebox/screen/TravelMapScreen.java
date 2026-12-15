@@ -124,7 +124,7 @@ public class TravelMapScreen extends TackleboxScreen {
             int mark = Locations.mark(s.stack.getName().getString(), ServerHud.fabledPlace());
             boolean current = s.loc != null && (s.loc.id().equals(here) || here.startsWith(s.loc.id()));
             if (mark != 0 || current || s == hover) {
-                Hypr.rrect(ctx, s.x - 10, s.y - 10, 20, 20, 10, mark != 0 ? mark : current ? Hypr.acc1() : 0x66FFFFFF);
+                Hypr.rrect(ctx, s.x - 10, s.y - 10, 20, 20, 10, mark != 0 ? mark : current ? Hypr.acc() : 0x66FFFFFF);
             }
             ctx.drawItem(s.stack, s.x - 8, s.y - 8);
             if (s.loc != null) { // the name under the pin, where nothing else is

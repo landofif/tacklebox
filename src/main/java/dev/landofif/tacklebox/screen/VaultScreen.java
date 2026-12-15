@@ -160,12 +160,12 @@ public class VaultScreen extends TackleboxScreen {
                 cells.add(new Spot(x, y, gridW, cellH, n));
             }
             String label = "vault " + n + (n == current ? " (open)" : "") + (!query.isEmpty() && items != null ? "  " + found + " found" : "");
-            ctx.drawText(textRenderer, Foe.text(label), x, y, n == current || hot || found > 0 ? Hypr.acc2() : Foe.DIM, false);
+            ctx.drawText(textRenderer, Foe.text(label), x, y, n == current || hot || found > 0 ? Hypr.acc() : Foe.DIM, false);
             if (n == current) {
-                ctx.drawStrokedRectangle(x - 3, y - 2, gridW + 5, cellH + 4, Hypr.acc2());
+                ctx.drawStrokedRectangle(x - 3, y - 2, gridW + 5, cellH + 4, Hypr.acc());
             }
             if (items == null) {
-                ctx.drawCenteredTextWithShadow(textRenderer, Foe.text("click to load (/pv " + n + ")").withColor((hot ? Hypr.acc2() : Foe.DIM) & 0xFFFFFF), x + gridW / 2, y + LABEL + 2 * slot, 0xFFFFFFFF);
+                ctx.drawCenteredTextWithShadow(textRenderer, Foe.text("click to load (/pv " + n + ")").withColor((hot ? Hypr.acc() : Foe.DIM) & 0xFFFFFF), x + gridW / 2, y + LABEL + 2 * slot, 0xFFFFFFFF);
                 continue;
             }
             for (int i = 0; i < Vaults.SLOTS; i++) {
@@ -179,7 +179,7 @@ public class VaultScreen extends TackleboxScreen {
                     item(ctx, st, sx, sy, slot - 1);
                     if (!query.isEmpty()) {
                         if (matches(st, query)) {
-                            ctx.drawStrokedRectangle(sx, sy, slot - 1, slot - 1, Hypr.acc2());
+                            ctx.drawStrokedRectangle(sx, sy, slot - 1, slot - 1, Hypr.acc());
                         } else {
                             ctx.fill(sx, sy, sx + slot - 1, sy + slot - 1, 0xB0000000);
                         }

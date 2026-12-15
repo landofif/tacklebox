@@ -29,6 +29,28 @@ class TextContrastTest {
     }
 
     @Test
+    void everyTextColourReadsOnEveryFill() {
+        for (int text : new int[]{Hypr.TEXT, Hypr.SUB, Hypr.MUTED, Hypr.RED}) {
+            for (int fill : new int[]{Hypr.SURFACE, Hypr.BASE, Hypr.BAR}) {
+                assertTrue(ratio(text, fill) >= 4.5, String.format("%06x on %06x", text & 0xFFFFFF, fill & 0xFFFFFF));
+            }
+        }
+    }
+
+    @Test
+    void pickedPageTextReadsOnTheDefaultAccent() {
+        assertTrue(ratio(Hypr.CRUST, 0x33CCFF) >= 4.5);
+    }
+
+    @Test
+    void thePaletteIsNeutralGrey() {
+        for (int c : new int[]{Hypr.BASE, Hypr.BAR, Hypr.SURFACE, Hypr.OVERLAY, Hypr.CRUST}) {
+            int r = (c >> 16) & 0xFF, g = (c >> 8) & 0xFF, b = c & 0xFF;
+            assertTrue(Math.max(r, Math.max(g, b)) - Math.min(r, Math.min(g, b)) <= 8, String.format("%06x is tinted", c & 0xFFFFFF));
+        }
+    }
+
+    @Test
     void hintTextReadsOnBlack() {
         assertTrue(ratio(Foe.DIM, 0xFF000000) >= 4.5);
     }

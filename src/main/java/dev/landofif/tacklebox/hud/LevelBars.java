@@ -91,10 +91,7 @@ public final class LevelBars {
             int bx = x + labelW + 6;
             if (s.levelBarsBar) {
                 ctx.fill(bx, y + 3, bx + bar, y + 5, Foe.FAINT);
-                int fillW = (int) (bar * f);
-                for (int c = 0; c < fillW; c++) {
-                    ctx.fill(bx + c, y + 3, bx + c + 1, y + 5, Hypr.mix(Hypr.acc1(), Hypr.acc2(), bar > 1 ? c / (float) (bar - 1) : 0f));
-                }
+                ctx.fill(bx, y + 3, bx + (int) (bar * f), y + 5, Hypr.acc());
             }
             int px = bx + barSpan;
             if (s.levelBarsPercent && !maxed[i]) {

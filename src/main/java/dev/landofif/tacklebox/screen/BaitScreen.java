@@ -7,6 +7,7 @@ import dev.landofif.tacklebox.menu.BaitPicker.Row;
 import dev.landofif.tacklebox.menu.Locations;
 import dev.landofif.tacklebox.ui.TackleboxScreen;
 import dev.landofif.tacklebox.ui.Foe;
+import dev.landofif.tacklebox.ui.Hypr;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -246,7 +247,7 @@ public class BaitScreen extends TackleboxScreen {
         int y = TOP + 5 * STEP + 34;
         stat(ctx, "luck", armorLuck + " + " + s.baitLuck + " = " + luck, y, white);
         stat(ctx, "scale", armorScale + " + " + s.baitScale + " = " + scale, y + 12, white);
-        stat(ctx, "level here", levelKnown ? String.valueOf(level) : "unknown", y + 24, levelKnown ? white : Foe.ACCENT);
+        stat(ctx, "level here", levelKnown ? String.valueOf(level) : "unknown", y + 24, levelKnown ? white : Hypr.acc());
         if (!levelKnown) {
             ctx.drawTextWithShadow(textRenderer, Foe.sentence("Open the fish compendium to read it."), LEFT, y + 38, MUTED);
         }
@@ -258,7 +259,7 @@ public class BaitScreen extends TackleboxScreen {
             int x = x0 + q * (cw + GAP);
             boolean hot = mouseX >= x && mouseX < x + cw && mouseY >= TOP && mouseY < TOP + CARD;
             ctx.fill(x, TOP, x + cw, TOP + CARD, q == quest ? SELECTED : hot ? 0x30FFFFFF : 0x30000000);
-            ctx.drawTextWithShadow(textRenderer, Foe.text(QUEST_NAMES[q]), x + 6, TOP + 5, q == quest ? Foe.ACCENT : MUTED);
+            ctx.drawTextWithShadow(textRenderer, Foe.text(QUEST_NAMES[q]), x + 6, TOP + 5, q == quest ? Hypr.acc() : MUTED);
             var m = ctx.getMatrices();
             m.pushMatrix();
             m.translate(x + 6, TOP + 16);
@@ -282,7 +283,7 @@ public class BaitScreen extends TackleboxScreen {
         m.pushMatrix();
         m.translate(x0, ay);
         m.scale(1.5f, 1.5f);
-        ctx.drawTextWithShadow(textRenderer, Foe.sentence(head), 0, 0, Foe.ACCENT);
+        ctx.drawTextWithShadow(textRenderer, Foe.sentence(head), 0, 0, Hypr.acc());
         m.popMatrix();
         String why = QUEST_NAMES[top] + " quests finish fastest, about " + Math.round(casts[top]) + " casts."
                 + (bait ? " " + pct(vals[top]) + " per cast against " + pct(odds[top - 1]) + " with no bait." : top < RARE ? " Bait does not change size." : "");
@@ -322,12 +323,12 @@ public class BaitScreen extends TackleboxScreen {
             }
             // line 1: rank, name in the baits rarity colour, the chance on the right with its bar
             ctx.drawTextWithShadow(textRenderer, Text.literal(String.valueOf(i + 1)), x0, ry, QUIET);
-            ctx.drawTextWithShadow(textRenderer, Text.literal(b.name()), x0 + 12, ry, i == 0 ? Foe.ACCENT : white);
+            ctx.drawTextWithShadow(textRenderer, Text.literal(b.name()), x0 + 12, ry, i == 0 ? Hypr.acc() : white);
             ctx.drawTextWithShadow(textRenderer, Text.literal(pct(r.chance())), right - 90 - textRenderer.getWidth(pct(r.chance())) - 6, ry, Foe.TITLE);
             int bx = right - 90;
             ctx.fill(bx, ry + 3, bx + 90, ry + 6, 0x22FFFFFF);
             ctx.fill(bx, ry + 3, bx + (int) (90 * r.chance()), ry + 6, Foe.TITLE);
-            ctx.fill(bx + (int) (90 * base), ry + 1, bx + (int) (90 * base) + 1, ry + 8, Foe.ACCENT);
+            ctx.fill(bx + (int) (90 * base), ry + 1, bx + (int) (90 * base) + 1, ry + 8, Hypr.acc());
             // line 2: what the bait is and how far it beats no bait
             String lure = b.lure() ? " · lure x" + BaitPicker.uses(b) : "";
             String facts = BaitPicker.RARITY[b.rarity()] + lure + " · " + b.likelihood() + "% likelihood · pool " + pool(r.pool())

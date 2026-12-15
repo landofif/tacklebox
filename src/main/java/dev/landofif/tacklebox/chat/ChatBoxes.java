@@ -284,8 +284,8 @@ public final class ChatBoxes {
         State st = state(box);
 
         if (highlight) { // the move screen outlines the box and names it, so you can find it
-            ctx.drawStrokedRectangle(x, y, w, h, Foe.ACCENT);
-            Text title = Foe.text(box.name.isBlank() ? "chat" : box.name).withColor(Hypr.acc2() & 0xFFFFFF);
+            ctx.drawStrokedRectangle(x, y, w, h, Hypr.acc());
+            Text title = Foe.text(box.name.isBlank() ? "chat" : box.name).withColor(Hypr.acc() & 0xFFFFFF);
             ctx.drawTextWithShadow(tr, title, x, y >= 11 ? y - 11 : y + h + 2, 0xFFFFFFFF);
         }
 
@@ -328,7 +328,7 @@ public final class ChatBoxes {
             int bx = x + w - 7;
             st.bar = new float[]{bx, top, bottom, thumb, all.size(), shownLines};
             ctx.fill(bx, (int) top, bx + 5, (int) bottom, 0x50000000);
-            ctx.fill(bx, Math.round(thumbTop), bx + 5, Math.round(thumbTop + thumb), dragBox == box ? Foe.ACCENT : 0xB0FFFFFF);
+            ctx.fill(bx, Math.round(thumbTop), bx + 5, Math.round(thumbTop + thumb), dragBox == box ? Hypr.acc() : 0xB0FFFFFF);
         }
         return r;
     }

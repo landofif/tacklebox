@@ -2,6 +2,7 @@ package dev.landofif.tacklebox.chat;
 
 import dev.landofif.tacklebox.mixin.ChatHudAccessor;
 import dev.landofif.tacklebox.ui.Foe;
+import dev.landofif.tacklebox.ui.Hypr;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.hud.ChatHud;
 import net.minecraft.client.option.GameOptions;
@@ -85,7 +86,7 @@ public final class ChatBar {
         valid = true;
         float thumbTop = thumbTop();
         int dy = Math.round(shift); // drawn inside the shifted pose
-        int color = dragging ? Foe.ACCENT : acc.tacklebox$unread() ? 0xFFCC3333 : 0xB0FFFFFF;
+        int color = dragging ? Hypr.acc() : acc.tacklebox$unread() ? 0xFFCC3333 : 0xB0FFFFFF;
         backend.fill((int) barX, Math.round(top) - dy, (int) barX + WIDTH, Math.round(bottom) - dy, 0x50000000);
         backend.fill((int) barX, Math.round(thumbTop) - dy, (int) barX + WIDTH, Math.round(thumbTop + thumbH) - dy, color);
     }

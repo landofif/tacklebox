@@ -63,7 +63,7 @@ public class PetPricesScreen extends TackleboxScreen {
                 }
                 for (int c = 0; c < cols; c++) {
                     // the sheet's own words: the header in the accent, the rating column dim, the rest white
-                    ctx.drawTextWithShadow(textRenderer, Text.literal(rows.get(i).get(c)), x, i * ROW, i == 0 ? Hypr.acc2() : c == 0 ? Foe.DIM : Foe.TEXT);
+                    ctx.drawTextWithShadow(textRenderer, Text.literal(rows.get(i).get(c)), x, i * ROW, i == 0 ? Hypr.acc() : c == 0 ? Foe.DIM : Foe.TEXT);
                     x += w[c] + PAD;
                 }
             }

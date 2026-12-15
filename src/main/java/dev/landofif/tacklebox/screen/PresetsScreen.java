@@ -312,22 +312,20 @@ public class PresetsScreen extends TackleboxScreen {
     /** Draws one card and returns the item under the mouse, if any. */
     private ItemStack drawCard(DrawContext ctx, Card c, int x, int y, int w, int h, boolean hover, int mouseX, int mouseY, boolean bg) {
         float f = 0;
-        if (bg) { // a tile: the card under the mouse (or the preset you have on) gets the turning gradient border
+        if (bg) { // a tile: the card under the mouse (or the preset you have on) gets an accent border
             float fo = Hypr.approach(focus.getOrDefault(c.preset, 0f), hover ? 1 : 0, dt, 14);
             focus.put(c.preset, fo);
             f = fo;
             float lit = Math.max(fo, worn(c) ? 1 : 0);
             Hypr.rrect(ctx, x, y, w, h, 5, Hypr.BASE);
             if (lit > 0.02f) {
-                double angle = Math.toRadians(45) + (net.minecraft.util.Util.getMeasuringTimeMs() % 10000) / 10000.0 * Math.PI * 2;
-                Hypr.Paint grad = Hypr.angled(Hypr.acc1(), Hypr.acc2(), x, y, w, h, angle, 1);
-                Hypr.ring(ctx, x, y, w, h, 5, 1, (px, py) -> Hypr.mix(Hypr.INACTIVE, grad.at(px, py), lit), 12);
+                Hypr.ring(ctx, x, y, w, h, 5, 1, Hypr.mix(Hypr.INACTIVE, Hypr.acc(), lit));
             } else {
                 Hypr.ring(ctx, x, y, w, h, 5, 1, Hypr.INACTIVE);
             }
         }
         Text label = Foe.text(c.label());
-        ctx.drawTextWithShadow(textRenderer, label, x + (w - textRenderer.getWidth(label)) / 2, y + 6, Hypr.mix(Hypr.SUB, Hypr.acc2(), f));
+        ctx.drawTextWithShadow(textRenderer, label, x + (w - textRenderer.getWidth(label)) / 2, y + 6, Hypr.mix(Hypr.SUB, Hypr.acc(), f));
 
         boolean armor = c.pieces.stream().anyMatch(s -> armorSlot(s) != null);
         int iconSize = armor ? 16 : Math.max(16, Math.min(Math.min(h - 40, 56), (w - 16 - 4 * c.pieces.size()) / Math.max(1, c.pieces.size())));

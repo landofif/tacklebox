@@ -95,7 +95,7 @@ abstract class HandledScreenMixin<T extends ScreenHandler> extends Screen {
         }
         int grid = tacklebox$playerGridTop();
         if (grid > 0 && !inventory) {
-            ctx.drawTextWithShadow(textRenderer, Foe.text("inventory"), x + 8, y + grid - 11, Hypr.acc2());
+            ctx.drawTextWithShadow(textRenderer, Foe.text("inventory"), x + 8, y + grid - 11, Hypr.acc());
         }
         if (inventory && client != null && client.player != null) {
             // the player preview and the crafting arrow were part of the texture

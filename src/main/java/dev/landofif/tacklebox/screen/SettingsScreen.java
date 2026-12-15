@@ -404,7 +404,7 @@ public class SettingsScreen extends Screen {
         for (int i = 0; i < pages.size(); i++, y += LIST_H) {
             boolean on = i == nav.page, hot = live && in(mouseX, mouseY, x, y, w, LIST_H);
             if (on) {
-                Hypr.rrect(ctx, x + 4, y + 1, w - 8, LIST_H - 2, narrow() ? R : (LIST_H - 2) / 2, Hypr.horizontal(Hypr.acc1(), Hypr.acc2(), x + 4, w - 8, fade), 8);
+                Hypr.rrect(ctx, x + 4, y + 1, w - 8, LIST_H - 2, narrow() ? R : (LIST_H - 2) / 2, Hypr.alpha(Hypr.acc(), fade));
             } else if (hot) {
                 Hypr.rrect(ctx, x + 4, y + 1, w - 8, LIST_H - 2, narrow() ? R : (LIST_H - 2) / 2, Hypr.alpha(Hypr.SURFACE, fade));
             }
@@ -421,7 +421,7 @@ public class SettingsScreen extends Screen {
     private void drawSearch(DrawContext ctx, int mouseX, int mouseY, float fade) {
         Hypr.rrect(ctx, search.getX() - 7, top + 6, search.getWidth() + 14, 16, 8, Hypr.alpha(Hypr.SURFACE, fade));
         if (search.isFocused()) { // a ring, not a lighter fill: the placeholder stays readable
-            Hypr.ring(ctx, search.getX() - 7, top + 6, search.getWidth() + 14, 16, 8, 1, Hypr.horizontal(Hypr.acc1(), Hypr.acc2(), search.getX() - 7, search.getWidth() + 14, fade), 8);
+            Hypr.ring(ctx, search.getX() - 7, top + 6, search.getWidth() + 14, 16, 8, 1, Hypr.alpha(Hypr.acc(), fade));
         }
         search.setAlpha(fade);
     }
@@ -449,7 +449,7 @@ public class SettingsScreen extends Screen {
                 Hypr.rrect(ctx, x + 4, y + 1, w - 8, LIST_H - 2, R, Hypr.alpha(Hypr.OVERLAY, (on ? 0.55f : 0.3f) * fade));
             }
             if (on) {
-                Hypr.ring(ctx, x + 4, y + 1, w - 8, LIST_H - 2, R, 1, Hypr.horizontal(Hypr.acc1(), Hypr.acc2(), x + 4, w - 8, fade), 8);
+                Hypr.ring(ctx, x + 4, y + 1, w - 8, LIST_H - 2, R, 1, Hypr.alpha(Hypr.acc(), fade));
             }
             if (keys && area == SettingsNav.GROUPS && i == (links ? cursor : nav.group())) {
                 focusRing(ctx, x + 2, y, w - 4, LIST_H, R, fade);
@@ -550,7 +550,7 @@ public class SettingsScreen extends Screen {
         if (contentH > view) {
             int thumb = Math.max(16, view * view / contentH);
             int ty = clipTop + Math.round((view - thumb) * (scroll / (contentH - view)));
-            Hypr.rrect(ctx, x + w - 4, ty, 2, thumb, 1, Hypr.alpha(Hypr.acc1(), 0.7f * fade));
+            Hypr.rrect(ctx, x + w - 4, ty, 2, thumb, 1, Hypr.alpha(Hypr.acc(), 0.7f * fade));
         }
         return tip;
     }
@@ -572,8 +572,8 @@ public class SettingsScreen extends Screen {
         w += 14;
         int h = lines.size() * 10 + 10;
         int x = Math.min(mouseX + 12, width - w - 4), y = Math.min(mouseY + 12, height - h - 4);
-        Hypr.rrect(ctx, x, y, w, h, 4, Hypr.alpha(0xF0181825, a));
-        Hypr.ring(ctx, x, y, w, h, 4, 1, Hypr.alpha(Hypr.acc1(), 0.8f * a));
+        Hypr.rrect(ctx, x, y, w, h, 4, Hypr.alpha(0xF0111113, a));
+        Hypr.ring(ctx, x, y, w, h, 4, 1, Hypr.alpha(Hypr.acc(), 0.8f * a));
         for (int i = 0; i < lines.size(); i++) {
             ctx.drawText(textRenderer, lines.get(i), x + 7, y + 6 + i * 10, Hypr.alpha(Hypr.TEXT, a), false);
         }

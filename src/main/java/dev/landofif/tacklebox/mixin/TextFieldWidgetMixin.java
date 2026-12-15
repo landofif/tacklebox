@@ -27,9 +27,9 @@ abstract class TextFieldWidgetMixin extends ClickableWidget {
             return;
         }
         int r = Math.min(4, h / 2);
-        Hypr.rrect(ctx, x, y, w, h, r, 0xB4181825);
+        Hypr.rrect(ctx, x, y, w, h, r, 0xB4111113);
         if (isFocused()) {
-            Hypr.ring(ctx, x, y, w, h, r, 1, Hypr.horizontal(Hypr.acc1(), Hypr.acc2(), x, w, 1), 8);
+            Hypr.ring(ctx, x, y, w, h, r, 1, Hypr.acc());
         } else {
             Hypr.ring(ctx, x, y, w, h, r, 1, Hypr.INACTIVE);
         }

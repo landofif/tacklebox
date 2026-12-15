@@ -7,6 +7,7 @@ import dev.landofif.tacklebox.menu.Power;
 import dev.landofif.tacklebox.menu.Power.Row;
 import dev.landofif.tacklebox.ui.TackleboxScreen;
 import dev.landofif.tacklebox.ui.Foe;
+import dev.landofif.tacklebox.ui.Hypr;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.gui.DrawContext;
@@ -180,7 +181,7 @@ public class PowerScreen extends TackleboxScreen {
         } else {
             int third = cw / 3;
             Row r = plan.row();
-            cell(ctx, "fish at", cap(r.loc().name()), x0, y, third - 8, Foe.ACCENT);
+            cell(ctx, "fish at", cap(r.loc().name()), x0, y, third - 8, Hypr.acc());
             cell(ctx, "level", r.maxed() ? "max" : r.level() == 0 ? "-" : r.level() + " \u2192 " + (r.level() + 1), x0 + third, y, third - 8, Foe.TEXT);
             cell(ctx, "gives", "+" + Power.fmt(r.maxed() ? r.fish() : r.gain()) + " \uF064", x0 + 2 * third, y, third - 8, LEVELING);
             y += 36;
@@ -201,7 +202,7 @@ public class PowerScreen extends TackleboxScreen {
         y += 14;
         int colW = half - 14; // each side trims to its column, so a long name never runs into the other one
         if (next != null) {
-            big(ctx, textRenderer.trimToWidth(cap(next.loc().name()) + " to level " + (next.level() + 1), (int) (colW / 1.25f)), x0, y, 1.25f, Foe.ACCENT);
+            big(ctx, textRenderer.trimToWidth(cap(next.loc().name()) + " to level " + (next.level() + 1), (int) (colW / 1.25f)), x0, y, 1.25f, Hypr.acc());
             double q = XpEstimate.questLxp();
             ctx.drawTextWithShadow(textRenderer, Foe.sentence(textRenderer.trimToWidth("+" + Power.fmt(next.gain()) + " \uF064, " + Power.fmt(next.xpLeft()) + " xp left"
                     + (q > 0 ? ", about " + (long) Math.ceil(next.xpLeft() / q) + " quests" : ""), colW)), x0, y + 14, MUTED);
@@ -209,7 +210,7 @@ public class PowerScreen extends TackleboxScreen {
             ctx.drawTextWithShadow(textRenderer, Foe.sentence(textRenderer.trimToWidth("Open the fish compendium to read your location levels.", colW)), x0, y + 2, MUTED);
         }
         if (fish != null) {
-            big(ctx, textRenderer.trimToWidth(cap(fish.loc().name()), (int) (colW / 1.25f)), x0 + half + 10, y, 1.25f, Foe.ACCENT);
+            big(ctx, textRenderer.trimToWidth(cap(fish.loc().name()), (int) (colW / 1.25f)), x0 + half + 10, y, 1.25f, Hypr.acc());
             ctx.drawTextWithShadow(textRenderer, Foe.sentence(textRenderer.trimToWidth("up to +" + Power.fmt(fish.fish()) + " \uF064 from " + java.util.Arrays.stream(fish.left()).sum() + " missing fish", colW)),
                     x0 + half + 10, y + 14, MUTED);
         } else {
@@ -252,7 +253,7 @@ public class PowerScreen extends TackleboxScreen {
             });
             cols.sort(Comparator.comparingLong(c -> Long.parseLong(c[3]) - Long.parseLong(c[2])));
             for (String[] c : allCollections ? cols : cols.subList(0, 1)) {
-                ctx.drawTextWithShadow(textRenderer, Text.literal(cap(c[0]) + " level " + c[1]), x0, y, c == cols.get(0) ? Foe.ACCENT : Foe.TEXT);
+                ctx.drawTextWithShadow(textRenderer, Text.literal(cap(c[0]) + " level " + c[1]), x0, y, c == cols.get(0) ? Hypr.acc() : Foe.TEXT);
                 ctx.drawTextWithShadow(textRenderer, Text.literal(c[2] + " / " + c[3] + " · " + (Long.parseLong(c[3]) - Long.parseLong(c[2])) + " to go"), x0 + cw * 40 / 100, y, MUTED);
                 Text g = Text.literal("+" + Power.fmt(Long.parseLong(c[4])) + " \uF064");
                 ctx.drawTextWithShadow(textRenderer, g, x0 + cw - textRenderer.getWidth(g), y, COLLECTIONS);
@@ -278,7 +279,7 @@ public class PowerScreen extends TackleboxScreen {
             } else {
                 Foe.button(ctx, cx, y - 3, chipW, 14, hot);
             }
-            ctx.drawTextWithShadow(textRenderer, Foe.text(SORTS[i]), cx + 7, y, i == sort ? Foe.ACCENT : MUTED);
+            ctx.drawTextWithShadow(textRenderer, Foe.text(SORTS[i]), cx + 7, y, i == sort ? Hypr.acc() : MUTED);
             cx -= 4;
         }
         y += 18;
@@ -307,7 +308,7 @@ public class PowerScreen extends TackleboxScreen {
             }
             int ty = ry + 4;
             boolean top = i == 0 && (sort == 0 ? r.level() > 0 && !r.maxed() : sort == 1 ? r.headroom() + r.fish() > 0 : r.fish() > 0);
-            ctx.drawTextWithShadow(textRenderer, Text.literal(cap(r.loc().name())), x0, ty, top ? Foe.ACCENT : r.maxed() ? MUTED : Foe.TEXT);
+            ctx.drawTextWithShadow(textRenderer, Text.literal(cap(r.loc().name())), x0, ty, top ? Hypr.acc() : r.maxed() ? MUTED : Foe.TEXT);
             // level, with a bar for how far it is to the next one
             ctx.drawTextWithShadow(textRenderer, Text.literal(r.level() == 0 ? "-" : String.valueOf(r.level())), cLevel, ty, r.level() == 0 ? QUIET : Foe.TEXT);
             if (r.level() > 0) {

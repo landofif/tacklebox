@@ -49,7 +49,7 @@ public class RowListWidget extends ElementListWidget<RowListWidget.Row> {
         int thumb = Math.max(16, height * height / (height + max));
         int top = getY() + (int) ((height - thumb) * (getScrollY() / max));
         context.fill(x, getY(), x + 2, getBottom(), Foe.FAINT);
-        context.fill(x, top, x + 2, top + thumb, dev.landofif.tacklebox.ui.Hypr.acc1());
+        context.fill(x, top, x + 2, top + thumb, dev.landofif.tacklebox.ui.Hypr.acc());
     }
 
     public void addRow(Row row) {

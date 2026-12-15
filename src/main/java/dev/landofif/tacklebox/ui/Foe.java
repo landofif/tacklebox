@@ -25,8 +25,6 @@ public final class Foe {
     public static final int FAINT = 0xFF666666;
     /** Done and complete: full bars, maxed levels, finished quests; and headings inside the screens with their own palette. */
     public static final int TITLE = 0xFF55FF55;
-    /** Foecollab's hover orange, for the hud mover and chat boxes, which sit next to foecollab's own mover. Elsewhere hover is the accent ({@link Hypr#acc2}). */
-    public static final int ACCENT = 0xFFFFAA00;
 
     private static final int BUTTON_OFF = 0x33000000;
 
@@ -77,16 +75,12 @@ public final class Foe {
 
     /** The colour of the plain box: the dark of the buttons, {@code opacity} percent of its usual see-through. */
     static int plainBox(int opacity) {
-        return (0xAA * Math.max(0, Math.min(100, opacity)) / 100) << 24 | 0x181825;
+        return (0xAA * Math.max(0, Math.min(100, opacity)) / 100) << 24 | 0x111113;
     }
 
-    /** A button: a rounded see-through fill, with the accent gradient as a thin outline while hovered. */
+    /** A button: a rounded see-through fill that turns lighter grey while hovered. */
     public static void button(DrawContext ctx, int x, int y, int w, int h, boolean hot) {
-        int r = Math.min(4, h / 2);
-        Hypr.rrect(ctx, x, y, w, h, r, hot ? 0xAA313244 : 0x88181825);
-        if (hot) {
-            Hypr.ring(ctx, x, y, w, h, r, 1, Hypr.horizontal(Hypr.acc1(), Hypr.acc2(), x, w, 1), 8);
-        }
+        Hypr.rrect(ctx, x, y, w, h, Math.min(4, h / 2), hot ? 0xCC3E3E45 : 0x88111113);
     }
 
     /** A button that cannot be clicked, or the picked one: barely there. */
@@ -110,7 +104,7 @@ public final class Foe {
     /** A title where a panel puts it, inside the top left edge. Alone it is the title of something with no box. */
     public static void title(DrawContext ctx, int x, int y, Text title) {
         if (title != null && !title.getString().isEmpty()) {
-            ctx.drawTextWithShadow(MinecraftClient.getInstance().textRenderer, title, x + 8, y + 7, Hypr.acc2());
+            ctx.drawTextWithShadow(MinecraftClient.getInstance().textRenderer, title, x + 8, y + 7, Hypr.acc());
         }
     }
 
@@ -118,7 +112,7 @@ public final class Foe {
     public static void title(DrawContext ctx, int x, int y, int boxW, dev.landofif.tacklebox.TackleboxSettings.HudAlign align, Text title) {
         if (title != null && !title.getString().isEmpty()) {
             var tr = MinecraftClient.getInstance().textRenderer;
-            ctx.drawTextWithShadow(tr, title, align.x(x + 8, boxW - 16, tr.getWidth(title)), y + 7, Hypr.acc2());
+            ctx.drawTextWithShadow(tr, title, align.x(x + 8, boxW - 16, tr.getWidth(title)), y + 7, Hypr.acc());
         }
     }
 

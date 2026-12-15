@@ -169,7 +169,7 @@ public class ServerHudScreen extends TackleboxScreen {
                 int gap = gapAt(mouseY);
                 int[] b = ServerHud.rowBounds(preview, Math.min(gap, keys.size() - 1));
                 int y = b[1] + (gap < keys.size() ? 0 : b[3]);
-                ctx.fill(preview[0], y - 1, preview[0] + preview[2], y + 1, Hypr.acc2());
+                ctx.fill(preview[0], y - 1, preview[0] + preview[2], y + 1, Hypr.acc());
             }
         }
         List<OrderedText> hint = textRenderer.wrapLines(Foe.sentence("Drag a line in the preview up or down to move it. Click a chip to switch a line on or off. The two prospect chips make one line. Luck, scale, speeds and prospect fill in when you open /menu."), width - 2 * LEFT);

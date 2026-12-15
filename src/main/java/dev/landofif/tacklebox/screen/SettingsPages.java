@@ -106,9 +106,9 @@ public final class SettingsPages {
                 Hypr.rrect(c, cx, cy + 1, 24, 12, 6, Hypr.alpha(Hypr.OVERLAY, fade));
             }
             if (on > 0.02f) {
-                Hypr.rrect(c, cx, cy + 1, 24, 12, 6, Hypr.horizontal(Hypr.acc1(), Hypr.acc2(), cx, 24, fade * on), 8);
+                Hypr.rrect(c, cx, cy + 1, 24, 12, 6, Hypr.alpha(Hypr.acc(), fade * on));
             }
-            Hypr.rrect(c, cx + 2 + Math.round(on * 12), cy + 3, 8, 8, 4, Hypr.alpha(0xFFF5F5FF, fade));
+            Hypr.rrect(c, cx + 2 + Math.round(on * 12), cy + 3, 8, 8, 4, Hypr.alpha(0xFFFFFFFF, fade));
         }
 
         @Override
@@ -199,8 +199,8 @@ public final class SettingsPages {
             trackX = cx + 32;
             Hypr.rrect(c, trackX, cy + 5, TRACK, 4, 2, Hypr.alpha(Hypr.OVERLAY, fade));
             int knob = trackX + Math.round(Hypr.clamp01(shown) * (TRACK - 8));
-            Hypr.rrect(c, trackX, cy + 5, knob - trackX + 4, 4, 2, Hypr.horizontal(Hypr.acc1(), Hypr.acc2(), trackX, TRACK, fade), 8);
-            Hypr.rrect(c, knob, cy + 3, 8, 8, 4, Hypr.alpha(0xFFF5F5FF, fade));
+            Hypr.rrect(c, trackX, cy + 5, knob - trackX + 4, 4, 2, Hypr.alpha(Hypr.acc(), fade));
+            Hypr.rrect(c, knob, cy + 3, 8, 8, 4, Hypr.alpha(0xFFFFFFFF, fade));
         }
 
         @Override
@@ -276,7 +276,7 @@ public final class SettingsPages {
         public void draw(DrawContext c, TextRenderer tr, int cx, int cy, float fade, boolean hover, float dt) {
             int w = width(tr);
             if (hover) {
-                Hypr.rrect(c, cx, cy, w, H, H / 2, Hypr.horizontal(Hypr.acc1(), Hypr.acc2(), cx, w, fade), 8);
+                Hypr.rrect(c, cx, cy, w, H, H / 2, Hypr.alpha(Hypr.acc(), fade));
             } else {
                 pill(c, cx, cy, w, fade, false);
             }
@@ -395,10 +395,8 @@ public final class SettingsPages {
 
     private void lookPage() {
         header("accent", "cyan_dye");
-        color("accent colour", "the first colour of the gradient on focused tiles, hovered buttons, toggles and sliders in every screen of the mod.",
+        color("accent colour", "the colour of switches that are on, the picked page, sliders, focus rings and titles in every screen of the mod.",
                 () -> s.accent1, v -> s.accent1 = v);
-        color("accent colour 2", "the second colour of that gradient. use the same as the first for a flat accent.",
-                () -> s.accent2, v -> s.accent2 = v);
         header("pause menu", "oak_door");
         toggle("ask before disconnect", "the disconnect button in the pause menu asks yes or no first.",
                 () -> s.confirmDisconnect, v -> s.confirmDisconnect = v);
@@ -418,7 +416,7 @@ public final class SettingsPages {
                 () -> s.hotbarOffhand, v -> s.hotbarOffhand = v);
         color("box outline colour", "the colour of the thin outline around the hotbar and equipment boxes.",
                 () -> s.boxOutlineColor, v -> s.boxOutlineColor = v);
-        slider("box fill opacity", "how strong the accent gradient fill behind the hotbar and equipment is. 0 is see-through.", 0, 100, 5, "%",
+        slider("box fill opacity", "how strong the accent fill behind the hotbar and equipment is. 0 is see-through.", 0, 100, 5, "%",
                 () -> s.boxOpacity, v -> s.boxOpacity = (int) Math.round(v));
     }
 

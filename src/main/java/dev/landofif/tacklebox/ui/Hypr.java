@@ -3,34 +3,24 @@ package dev.landofif.tacklebox.ui;
 import net.minecraft.client.gui.DrawContext;
 
 /**
- * The look of the settings screen, borrowed from a hyprland desktop: rounded tiles with gaps, a 2 colour gradient on
- * the focused one's border (hyprland's default cyan to green), a catppuccin style dark palette, and its animation
- * curves. The settings screen and trigger list are drawn with it; {@link Foe}'s buttons, titles and text fields take its accent.
+ * The mod's drawing kit: neutral dark greys, one flat accent colour from the settings, rounded rectangles and outlines.
+ * No gradients: the accent marks what is on or picked, everything else is grey. See docs/ui/look-and-settings.md.
  */
 public final class Hypr {
-    public static final int BASE = 0xB41E1E2E, BAR = 0xBE181825, SURFACE = 0xFF313244, OVERLAY = 0xFF45475A;
-    public static final int TEXT = 0xFFCDD6F4, SUB = 0xFFA6ADC8, MUTED = 0xFF9AA0B9, CRUST = 0xFF11111B, RED = 0xFFF38BA8;
-    // MUTED is the faintest text colour: 4.8:1 on SURFACE, the lightest fill text sits on.
-    /** hyprland's default inactive border, rgba(595959aa). */
+    public static final int BASE = 0xB417171A, BAR = 0xBE111113, SURFACE = 0xFF2C2C31, OVERLAY = 0xFF3E3E45;
+    public static final int TEXT = 0xFFEDEDF0, SUB = 0xFFBDBDC6, MUTED = 0xFFA0A0AA, CRUST = 0xFF101012, RED = 0xFFFF7A7A;
+    // MUTED is the faintest text colour: 5.4:1 on SURFACE, the lightest fill text sits on.
+    /** The outline of a tile that is not hovered or picked. */
     public static final int INACTIVE = 0xAA595959;
 
     private Hypr() {}
 
-    /** The accent gradient's two colours, from the settings. */
-    public static int acc1() {
+    /** The accent colour, from the settings: on switches, the picked page, slider fills, focus rings, titles. */
+    public static int acc() {
         return 0xFF000000 | dev.landofif.tacklebox.TackleboxSettings.get().accent1;
     }
 
-    public static int acc2() {
-        return 0xFF000000 | dev.landofif.tacklebox.TackleboxSettings.get().accent2;
-    }
-
-    /** A colour per pixel, so borders and fills can be gradients. */
-    public interface Paint {
-        int at(int x, int y);
-    }
-
-    /** A cubic bezier like hyprland's {@code bezier = name, x1, y1, x2, y2}: time in, progress out (may overshoot). */
+    /** A cubic bezier easing curve: time in, progress out. */
     public static final class Bezier {
         public static final Bezier OUT_QUINT = new Bezier(0.23, 1, 0.32, 1);
         private static final int N = 128;
@@ -93,19 +83,6 @@ public final class Hypr {
         return out;
     }
 
-    /** Left to right gradient over {@code w} pixels from {@code x}. */
-    public static Paint horizontal(int c1, int c2, int x, int w, float a) {
-        return (px, py) -> alpha(mix(c1, c2, (px - x) / (float) Math.max(1, w)), a);
-    }
-
-    /** hyprland's border gradient: {@code c1} to {@code c2} along {@code angle} (radians), over the box. */
-    public static Paint angled(int c1, int c2, int x, int y, int w, int h, double angle, float a) {
-        double cos = Math.cos(angle), sin = Math.sin(angle);
-        double p1 = w * cos, p2 = h * sin, p3 = p1 + p2;
-        double min = Math.min(0, Math.min(p1, Math.min(p2, p3))), max = Math.max(0, Math.max(p1, Math.max(p2, p3)));
-        return (px, py) -> alpha(mix(c1, c2, (float) (((px - x) * cos + (py - y) * sin - min) / Math.max(1e-6, max - min))), a);
-    }
-
     /** How many pixels the corner of a circle of radius {@code r} cuts off on row {@code i} (from the edge). */
     private static int cut(int r, int i) {
         if (r <= 0) {
@@ -115,47 +92,27 @@ public final class Hypr {
         return (int) Math.round(r - Math.sqrt(Math.max(0, r * r - dy * dy)));
     }
 
-    /** A filled run, in pieces of {@code chunk} pixels along its long side so a gradient can change colour. */
-    private static void seg(DrawContext c, int x1, int y1, int x2, int y2, Paint p, int chunk) {
-        if (x2 <= x1 || y2 <= y1) {
-            return;
+    private static void seg(DrawContext c, int x1, int y1, int x2, int y2, int color) {
+        if (x2 > x1 && y2 > y1 && (color >>> 24) != 0) {
+            c.fill(x1, y1, x2, y2, color);
         }
-        boolean horizontal = x2 - x1 >= y2 - y1;
-        int len = horizontal ? x2 - x1 : y2 - y1;
-        for (int o = 0; o < len; o += chunk) {
-            int e = (int) Math.min(len, (long) o + chunk);
-            int ax = horizontal ? x1 + o : x1, bx = horizontal ? x1 + e : x2;
-            int ay = horizontal ? y1 : y1 + o, by = horizontal ? y2 : y1 + e;
-            int col = p.at((ax + bx) / 2, (ay + by) / 2);
-            if ((col >>> 24) != 0) {
-                c.fill(ax, ay, bx, by, col);
-            }
-        }
-    }
-
-    public static void rrect(DrawContext c, int x, int y, int w, int h, int r, int color) {
-        rrect(c, x, y, w, h, r, (px, py) -> color, Integer.MAX_VALUE);
     }
 
     /** A rounded rectangle, one fill per row of the corners and one for the middle. */
-    public static void rrect(DrawContext c, int x, int y, int w, int h, int r, Paint p, int chunk) {
+    public static void rrect(DrawContext c, int x, int y, int w, int h, int r, int color) {
         r = Math.min(r, Math.min(w, h) / 2);
         for (int i = 0, k; i < r; i = k) { // corner rows with the same inset are one fill
             int o = cut(r, i);
             for (k = i + 1; k < r && cut(r, k) == o; k++) {
             }
-            seg(c, x + o, y + i, x + w - o, y + k, p, chunk);
-            seg(c, x + o, y + h - k, x + w - o, y + h - i, p, chunk);
+            seg(c, x + o, y + i, x + w - o, y + k, color);
+            seg(c, x + o, y + h - k, x + w - o, y + h - i, color);
         }
-        seg(c, x, y + r, x + w, y + h - r, p, chunk);
-    }
-
-    public static void ring(DrawContext c, int x, int y, int w, int h, int r, int t, int color) {
-        ring(c, x, y, w, h, r, t, (px, py) -> color, Integer.MAX_VALUE);
+        seg(c, x, y + r, x + w, y + h - r, color);
     }
 
     /** The outline of a rounded rectangle, {@code t} pixels thick (at most {@code r}). */
-    public static void ring(DrawContext c, int x, int y, int w, int h, int r, int t, Paint p, int chunk) {
+    public static void ring(DrawContext c, int x, int y, int w, int h, int r, int t, int color) {
         r = Math.min(r, Math.min(w, h) / 2);
         t = Math.min(t, r);
         int ri = r - t;
@@ -164,15 +121,15 @@ public final class Hypr {
             for (int side = 0; side < 2; side++) {
                 int yy = side == 0 ? y + i : y + h - 1 - i;
                 if (i < t) {
-                    seg(c, x + o, yy, x + w - o, yy + 1, p, chunk);
+                    seg(c, x + o, yy, x + w - o, yy + 1, color);
                 } else {
                     int in = t + cut(ri, i - t);
-                    seg(c, x + o, yy, x + in, yy + 1, p, chunk);
-                    seg(c, x + w - in, yy, x + w - o, yy + 1, p, chunk);
+                    seg(c, x + o, yy, x + in, yy + 1, color);
+                    seg(c, x + w - in, yy, x + w - o, yy + 1, color);
                 }
             }
         }
-        seg(c, x, y + r, x + t, y + h - r, p, chunk);
-        seg(c, x + w - t, y + r, x + w, y + h - r, p, chunk);
+        seg(c, x, y + r, x + t, y + h - r, color);
+        seg(c, x + w - t, y + r, x + w, y + h - r, color);
     }
 }

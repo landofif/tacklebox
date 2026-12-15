@@ -3,6 +3,7 @@ package dev.landofif.tacklebox.foemixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.landofif.tacklebox.ui.Foe;
+import dev.landofif.tacklebox.ui.Hypr;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.widget.ClickableWidget;
 import org.spongepowered.asm.mixin.Mixin;
@@ -18,7 +19,7 @@ abstract class MovableBoxWidgetMixin {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/class_332;method_25294(IIIII)V", remap = false))
     private void tacklebox$outline(DrawContext ctx, int x1, int y1, int x2, int y2, int color, Operation<Void> original) {
         if (x2 - x1 > 2 && y2 - y1 > 2) { // the fill
-            ctx.drawStrokedRectangle(x1, y1, x2 - x1, y2 - y1, ((ClickableWidget) (Object) this).isHovered() ? Foe.ACCENT : Foe.FAINT);
+            ctx.drawStrokedRectangle(x1, y1, x2 - x1, y2 - y1, ((ClickableWidget) (Object) this).isHovered() ? Hypr.acc() : Foe.FAINT);
         } else {
             original.call(ctx, x1, y1, x2, y2, color); // the alignment line stays as foecollab draws it
         }

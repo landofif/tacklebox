@@ -5,6 +5,7 @@ import dev.landofif.tacklebox.chat.ChatBar;
 import dev.landofif.tacklebox.chat.ChatBox;
 import dev.landofif.tacklebox.chat.ChatBoxes;
 import dev.landofif.tacklebox.ui.Foe;
+import dev.landofif.tacklebox.ui.Hypr;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
@@ -350,7 +351,7 @@ public final class HudMover extends Screen {
             if (o != r) { // the size while chat is open, fainter, with the closed size on top
                 ctx.drawStrokedRectangle(o[0], o[1], o[2], o[3], hot ? Foe.DIM : Foe.FAINT);
             }
-            ctx.drawStrokedRectangle(r[0], r[1], r[2], r[3], hot ? Foe.ACCENT : Foe.FAINT);
+            ctx.drawStrokedRectangle(r[0], r[1], r[2], r[3], hot ? Hypr.acc() : Foe.FAINT);
             if (edgeDrag != null) {
                 handles(ctx, r, o, mode != 0 ? mode : hot ? edgeAt(mouseX, mouseY) : 0, hot);
             }
@@ -368,11 +369,11 @@ public final class HudMover extends Screen {
                     continue; // same edge as the closed height
                 }
                 boolean lit = picked == i + 1;
-                int c = lit ? Foe.ACCENT : hot ? Foe.TEXT : Foe.FAINT;
+                int c = lit ? Hypr.acc() : hot ? Foe.TEXT : Foe.FAINT;
                 ctx.fill(spots[i][0] - 3, spots[i][1] - 3, spots[i][0] + 3, spots[i][1] + 3, c);
                 if (lit) {
                     var tr = MinecraftClient.getInstance().textRenderer;
-                    ctx.drawTextWithShadow(tr, Foe.text("drag: " + names[i]), spots[i][0] + 6, spots[i][1] - 4, Foe.ACCENT);
+                    ctx.drawTextWithShadow(tr, Foe.text("drag: " + names[i]), spots[i][0] + 6, spots[i][1] - 4, Hypr.acc());
                 }
             }
         }

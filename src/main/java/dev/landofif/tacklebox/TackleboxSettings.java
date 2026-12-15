@@ -66,8 +66,8 @@ public class TackleboxSettings {
     public int menuBgColor = 0x000000, menuBgOpacity = 0, menuImageOpacity = 0;
     /** Every button as a flat see-through fill (lighter while hovered) instead of the bevelled texture. */
     public boolean flatButtons;
-    /** The two colours of the gradient on focused tiles, hovered buttons and toggles (rgb). */
-    public int accent1 = 0x33CCFF, accent2 = 0x00FF99;
+    /** The accent colour (rgb): on switches, the picked page, sliders, focus rings and titles. */
+    public int accent1 = 0x33CCFF;
     /** A see-through circle in the rarity colour behind items in slots (foecollabs rarity, drawn by its item markers). */
     public boolean rarityCircles = false;
     /** The shape of those marks: a circle, or a square around the item. */
@@ -569,7 +569,7 @@ public class TackleboxSettings {
 
     /** DEFAULT is the vanilla hotbar sprite / foecollabs own squares, which only fit at their own spacing. */
     public enum BoxLook {
-        HYPR("hyprland"), OFF("off"), DEFAULT("default"), FILL("fill"), OUTLINE("outline"), BOTH("fill + outline");
+        HYPR("accent"), OFF("off"), DEFAULT("default"), FILL("fill"), OUTLINE("outline"), BOTH("fill + outline");
 
         public final String label;
 
@@ -579,7 +579,7 @@ public class TackleboxSettings {
     }
 
     public enum SelectionStyle {
-        HYPR("hyprland"), FRAME("frame"), ROUND("round"), SIMPLE("simple"), NONE("off");
+        HYPR("accent"), FRAME("frame"), ROUND("round"), SIMPLE("simple"), NONE("off");
 
         public final String label;
 
@@ -638,7 +638,7 @@ public class TackleboxSettings {
         if (rarityShape == null) rarityShape = RarityShape.CIRCLE;
         if (hotbarLook == null) hotbarLook = hotbarBackground ? BoxLook.DEFAULT : BoxLook.OFF;
         if (equipLook == null) equipLook = hotbarBackground ? BoxLook.DEFAULT : BoxLook.OFF;
-        if (lookVersion < 1) { // the hyprland look is the new default for the hotbar and equipment row
+        if (lookVersion < 1) { // the accent look is the new default for the hotbar and equipment row
             hotbarLook = BoxLook.HYPR;
             equipLook = BoxLook.HYPR;
             hotbarSelection = SelectionStyle.HYPR;

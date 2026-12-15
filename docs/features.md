@@ -5,7 +5,7 @@ One line per tacklebox feature: what it does, the setting, and its topic doc. **
 ## Screens and look
 
 - Settings screen: three columns (eight pages with icons, the groups of the page with their switch, the settings of the picked group), search, alt+number page switch, hover help. `/tacklebox` (alias `/dofi`), right shift, Mod Menu. `ui/look-and-settings.md`
-- Accent gradient: two colours for focused tiles, hovered buttons, toggles, hotbar and menu fills. `accent1`, `accent2`. `ui/look-and-settings.md`
+- Accent colour: one flat colour for switches, the picked page, sliders, focus, titles, hotbar and menu fills. `accent1`. `ui/look-and-settings.md`
 - Flat buttons and rounded text fields everywhere. `flatButtons`, off. `ui/look-and-settings.md`
 - No toast popups: every toast (recipes, advancements, hints) is blocked. Always on. **(no doc)**, `mixin/ToastManagerMixin`
 - Ask before disconnect: the pause menu's disconnect button asks yes or no first. `confirmDisconnect`, on. `ui/pause-menu.md`
