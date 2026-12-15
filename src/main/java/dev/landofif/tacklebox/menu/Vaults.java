@@ -57,7 +57,12 @@ public final class Vaults {
         if (!(screen instanceof GenericContainerScreen)) {
             return 0;
         }
-        Matcher m = TITLE.matcher(Glyphs.plain(screen.getTitle()));
+        return number(Glyphs.plain(screen.getTitle()));
+    }
+
+    /** Which vault a plain chest title is (1-7), or 0. */
+    public static int number(String plainTitle) {
+        Matcher m = TITLE.matcher(plainTitle);
         int n = m.find() ? Integer.parseInt(m.group(1)) : 0;
         return n >= 1 && n <= COUNT ? n : 0;
     }

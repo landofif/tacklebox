@@ -470,6 +470,8 @@ public final class SettingsPages {
         header("vaults", "iron_door");
         toggle("vault overview", "/pv as all seven personal vaults on one screen with a search. a vault shows what it held when you last opened it. off gives the chest back.",
                 () -> s.vaultMenu, v -> s.vaultMenu = v);
+        toggle("vault buttons", "buttons 1 to 7 under your inventory and under an open vault. clicking one opens that vault with /pv.",
+                () -> s.vaultButtons, v -> s.vaultButtons = v);
         toggle("lure and bait uses", "every lure and bait shows its uses left in small numbers in the corner of its slot, in vaults, your inventory and the hotbar. 1.2k is 1,200 or more.",
                 () -> s.lureUses, v -> s.lureUses = v);
         main();
