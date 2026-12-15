@@ -4,7 +4,7 @@ client side fabric mod for **fishonmc** (minecraft 1.21.11).
 
 needs: [fabric api](https://modrinth.com/mod/fabric-api). [mod menu](https://modrinth.com/mod/modmenu) is optional.
 
-works with or without [foecollab](https://github.com/Kimberlyow/FOECollab) (and next to foe-r). tacklebox reads catches and game data itself; when foecollab is installed it adds a few small tweaks to it (see [foecollab tweaks](#foecollab-tweaks)). things foecollab already does, tacklebox leaves out.
+tacklebox doesn't need foecollab or foe-r. it reads catches and game data itself.
 
 almost everything is off by default. turn on what you want in the settings.
 
@@ -92,7 +92,7 @@ these only change what you see.
 
 - **still bobber**, **smooth cast** on a laggy connection
 - **bobber skins** (ten), on your bobber or everyone's, and your own **line colour**
-- hide **other bobbers**, **other players near you** while fishing, **other players' fish**, **nametags**, **xp popups**, the **block outline** and **far server displays** (for fps)
+- hide **other bobbers**, **other players' fish**, **nametags**, **xp popups**, the **block outline** and **far server displays** (for fps)
 - **particle switches**: turn off any particle type, like rain splashes
 - **flat leaves**, **black sky**, **sneak camera height**
 - **word swaps**: replace any phrase wherever the game draws text
@@ -102,16 +102,6 @@ these only change what you see.
 ## viewmodel
 
 `/tacklebox viewmodel` changes how your held item looks in first person: size, position, tilt, turn, roll, no switch dip, and swing style, turn and speed. it only changes how it looks.
-
-## foecollab tweaks
-
-only when foecollab is installed:
-
-- lure matching in its bait sorting helper, and its bait sorting key works as a toggle
-- `{instance}` in its custom inventory buttons
-- its pet hud remembers your pet when its scan misses it
-- its own dry streak lines are hidden (tacklebox has its own)
-- its hud mover boxes as thin outlines
 
 ## files
 

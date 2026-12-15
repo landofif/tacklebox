@@ -4,9 +4,9 @@ Small additions to server menus and items, asked for by luna on 2026-10-29. All 
 
 ## Rarity marks (`rarityCircles`, `rarityShape`)
 
-- A see-through mark in the item's rarity colour (the item's custom_data `rarity`, fishing rods left out like foecollab does, `display/Rarity`; with foecollab the slot marks are drawn in its slot markers, without it in `HandledScreenMixin`) behind items in menu slots and the hotbar. The first and last hotbar slot and the helmet slot never get one.
+- A see-through mark in the item's rarity colour (the item's custom_data `rarity`, fishing rods left out, `display/Rarity`, drawn in `HandledScreenMixin`) behind items in menu slots and the hotbar. The first and last hotbar slot and the helmet slot never get one.
 - "rarity shape" (look page) picks a circle (16x16, the old look) or a square that covers the whole 18x18 slot, so neighbouring squares touch (`Rarity.mark`, `slotSquare`).
-- Drawn from `mixin/ItemMarkerHandlerMixin` (foecollab's item marker background) and `mixin/InGameHudHotbarMixin`. The vault overview always draws circles; the equipment row has its own `equipCircle`.
+- Drawn from `mixin/HandledScreenMixin` and `mixin/InGameHudHotbarMixin`. The vault overview always draws circles; the equipment row has its own `equipCircle`.
 
 ## Page wheel (`pageWheel`)
 
@@ -36,4 +36,4 @@ Small additions to server menus and items, asked for by luna on 2026-10-29. All 
 
 ## Not checked in game
 
-All of it. Things to look at: the square at hotbar spacings other than 20; that Mouse Tweaks still works in menus without page items; a compendium page turn in the mods menu screen; the hud keeping its size behind a chest at another scale, hotbar item icons looking sharp there (they are drawn at the chest scale and shrunk), and foecollab's buttons.
+All of it. Things to look at: the square at hotbar spacings other than 20; that Mouse Tweaks still works in menus without page items; a compendium page turn in the mods menu screen; the hud keeping its size behind a chest at another scale, hotbar item icons looking sharp there (they are drawn at the chest scale and shrunk).
