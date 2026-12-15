@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Puts a png on the system clipboard with wl-copy (luna 2026-10-28: linux with wayland only is fine). The game can't do it
+ * Puts a png on the system clipboard with wl-copy (linux on wayland only). The game can't do it
  * itself: glfw only copies text, and java's own clipboard is off in minecraft (it runs headless).
  */
 public final class ImageClipboard {

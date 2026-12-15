@@ -4,6 +4,7 @@ import dev.landofif.tacklebox.TackleboxSettings;
 import dev.landofif.tacklebox.hud.ServerHud;
 import dev.landofif.tacklebox.ui.TackleboxScreen;
 import dev.landofif.tacklebox.ui.Foe;
+import dev.landofif.tacklebox.ui.Hypr;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -17,7 +18,7 @@ import java.util.List;
 
 /**
  * The server hud's lines: one chip per line (green is on) to switch them, the hud itself on the right as it looks with the
- * choices, where a line is dragged up or down to move it (luna found moving chips unclear), and the picture's opacity.
+ * choices, where a line is dragged up or down to move it (moving chips was unclear), and the picture's opacity.
  */
 public class ServerHudScreen extends TackleboxScreen {
     private static final int LEFT = 14, TOP = 34, CHIP_W = 112, CHIP_H = 16, GAP = 4, COLUMNS = 3;
@@ -168,12 +169,12 @@ public class ServerHudScreen extends TackleboxScreen {
                 int gap = gapAt(mouseY);
                 int[] b = ServerHud.rowBounds(preview, Math.min(gap, keys.size() - 1));
                 int y = b[1] + (gap < keys.size() ? 0 : b[3]);
-                ctx.fill(preview[0], y - 1, preview[0] + preview[2], y + 1, Foe.ACCENT);
+                ctx.fill(preview[0], y - 1, preview[0] + preview[2], y + 1, Hypr.acc2());
             }
         }
         List<OrderedText> hint = textRenderer.wrapLines(Foe.sentence("Drag a line in the preview up or down to move it. Click a chip to switch a line on or off. The two prospect chips make one line. Luck, scale, speeds and prospect fill in when you open /menu."), width - 2 * LEFT);
         for (int i = 0; i < hint.size(); i++) {
-            ctx.drawTextWithShadow(textRenderer, hint.get(i), LEFT, height - 6 - (hint.size() - i) * 10, Foe.FAINT);
+            ctx.drawTextWithShadow(textRenderer, hint.get(i), LEFT, height - 6 - (hint.size() - i) * 10, Foe.DIM);
         }
     }
 

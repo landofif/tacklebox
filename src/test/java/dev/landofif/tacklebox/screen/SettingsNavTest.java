@@ -56,4 +56,26 @@ class SettingsNavTest {
         assertEquals(28, SettingsNav.columns(480, 6)[1]);
         assertEquals(120, SettingsNav.columns(640, 6)[1]);
     }
+    @Test
+    void tabWalksSearchPagesGroupsSettingsAndWraps() {
+        assertEquals(SettingsNav.PAGES, SettingsNav.nextArea(SettingsNav.SEARCH, false));
+        assertEquals(SettingsNav.SEARCH, SettingsNav.nextArea(SettingsNav.SETTINGS, false));
+        assertEquals(SettingsNav.SETTINGS, SettingsNav.nextArea(SettingsNav.SEARCH, true), "shift+tab");
+    }
+
+    @Test
+    void arrowsStopAtTheEndsOfAList() {
+        assertEquals(1, SettingsNav.step(0, 1, 5));
+        assertEquals(4, SettingsNav.step(4, 1, 5));
+        assertEquals(0, SettingsNav.step(0, -1, 5));
+        assertEquals(0, SettingsNav.step(3, 1, 0), "an empty list");
+    }
+
+    @Test
+    void revealScrollsOnlyAsFarAsNeeded() {
+        assertEquals(40, SettingsNav.reveal(40, 60, 20, 100), "already in view");
+        assertEquals(20, SettingsNav.reveal(40, 20, 20, 100), "above: its top at the top");
+        assertEquals(80, SettingsNav.reveal(40, 160, 20, 100), "below: its bottom at the bottom");
+    }
 }
+

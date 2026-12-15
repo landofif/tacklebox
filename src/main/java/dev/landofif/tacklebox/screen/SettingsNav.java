@@ -31,6 +31,27 @@ final class SettingsNav {
         return true;
     }
 
+    /** Keyboard focus: the search, then the pages, groups and settings columns, in Tab order. */
+    static final int SEARCH = 0, PAGES = 1, GROUPS = 2, SETTINGS = 3;
+
+    /** The next column for Tab, or the one before for Shift+Tab. */
+    static int nextArea(int area, boolean back) {
+        return Math.floorMod(area + (back ? -1 : 1), 4);
+    }
+
+    /** Index {@code i} moved by {@code delta} and kept inside a list of {@code size}. */
+    static int step(int i, int delta, int size) {
+        return size <= 0 ? 0 : Math.max(0, Math.min(size - 1, i + delta));
+    }
+
+    /** The scroll that shows the item at {@code y}..{@code y + h} (content coordinates) in a {@code view} tall window. */
+    static int reveal(int scroll, int y, int h, int view) {
+        if (y < scroll) {
+            return y;
+        }
+        return y + h > scroll + view ? y + h - view : scroll;
+    }
+
     /**
      * The three columns for a screen {@code width} wide, centred with {@code gap} between them: the left edge, then the
      * widths of the pages, the groups and the settings.

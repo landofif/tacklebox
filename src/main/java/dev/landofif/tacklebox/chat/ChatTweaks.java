@@ -52,7 +52,7 @@ public final class ChatTweaks {
         return !isFoeDryStreak(line) && hiddenBy(line, TriggerEngine.isOnFishOnMc(), true) == null;
     }
 
-    /** Foecollab's dry streak message, one line or several joined by line breaks. Always hidden (luna, 2026-11-15): tacklebox has its own. */
+    /** Foecollab's dry streak message, one line or several joined by line breaks. Always hidden: tacklebox has its own. */
     static boolean isFoeDryStreak(String message) {
         return message.lines().allMatch(l -> FOE_DRY.matcher(l.strip()).matches()) && !message.isBlank();
     }

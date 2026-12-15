@@ -18,8 +18,8 @@ import java.util.Deque;
 import java.util.List;
 
 /**
- * The bait sort key (luna 2026-10-30, tacklebox's own, also without foecollab): in your inventory, the baits and lures
- * (custom_data {@code type} "bait" or "lure", one group, luna 2026-10-30 "together") are put in rarity order, common first,
+ * The bait sort key (tacklebox's own, also without foecollab): in your inventory, the baits and lures
+ * (custom_data {@code type} "bait" or "lure", sorted as one group) are put in rarity order, common first,
  * legendary last, in the slots they already take. Swaps are
  * three pickup clicks, one click every 2 ticks; it stops if the inventory closes or something is on the cursor.
  */

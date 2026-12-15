@@ -9,8 +9,8 @@ import java.util.List;
 
 /**
  * The mini event hud ({@link MiniEvent} decides what it says). While it is on, and only on FishOnMC, it sends /minievent
- * quietly every 10 minutes and shortly after a catch and hides the answer: the one command the mod sends on a timer, which
- * luna chose on 2026-11-15 (docs/rules/text-and-automation.md). Off sends nothing.
+ * quietly every 10 minutes and shortly after a catch and hides the answer: the one command the mod sends on a timer, an owner
+ * decision (docs/rules/text-and-automation.md). Off sends nothing.
  */
 public final class MiniEventHud {
     private static final List<TextHud.Row> SAMPLE = List.of(new TextHud.Row("ends in", "2d 1h"), new TextHud.Row("daily reroll", "18h 13m"),

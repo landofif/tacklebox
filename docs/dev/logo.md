@@ -10,7 +10,7 @@ A fish hook, with its eye, cut into a rounded tile ("hook in a box"). The hook c
 
 - `branding/svg/`: symbol (colour, flat, small-size cut, one-colour negative), edge-to-edge `tacklebox-icon*`, wordmark, horizontal and stacked lockups (light, dark, black, white), maskable icon, GitHub social preview.
 - `branding/png/`, `branding/web/`: rendered icons (16 to 1024 px), `favicon.ico`, apple-touch, 192/512, maskable.
-- `branding/presentation/`: board with mockups (`board.html`, `slides/`).
+- `branding/presentation/`: the identity board (`board.html`, rendered as `slides/`); its "in use" slide shows only real uses (Mod Menu icon, social preview).
 - `branding/src/`: generator. `geom.py` (hook, tile), `letters.py` (wordmark), `build.py` (all SVGs), `render_all.sh` (PNG/ICO set).
 
 ## How it works

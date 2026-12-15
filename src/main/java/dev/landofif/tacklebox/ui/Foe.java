@@ -21,10 +21,11 @@ public final class Foe {
 
     public static final int TEXT = 0xFFFFFFFF;
     public static final int DIM = 0xFFAAAAAA;
+    /** Lines, bars and outlines only: too faint for text (3.7:1 on black). */
     public static final int FAINT = 0xFF666666;
-    /** Panel titles and headers (foecollab greens its box titles). */
+    /** Done and complete: full bars, maxed levels, finished quests; and headings inside the screens with their own palette. */
     public static final int TITLE = 0xFF55FF55;
-    /** Selected and hovered text, and outlines that follow the mouse. */
+    /** Foecollab's hover orange, for the hud mover and chat boxes, which sit next to foecollab's own mover. Elsewhere hover is the accent ({@link Hypr#acc2}). */
     public static final int ACCENT = 0xFFFFAA00;
 
     private static final int BUTTON_OFF = 0x33000000;

@@ -27,14 +27,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * The running event: points, thresholds with their rewards, placement and the missions you have progressed.
- * <p>
- * /event (luna's Halloween 2026 dump) gives the thresholds ({@code [<have> pts|<need> pts]} on the {@code Threshold n} heads, then
- * the reward lines), the points (the book and the leaderboard head) and the placement. Chat gives the live part (luna's log
- * 2026-10-24): every mission progress message ({@code <EVENT> EVENT MISSION [+50 pts] / 🎣 Murray Cod / ┗ (5/10) [250 pts|50 pts] Partial},
- * {@code ∞} for a repeatable mission, nothing for a one-time one, {@code ✔} once done) adds its points, and
- * {@code THRESHOLD tier up! [250 pts|220 pts]} sets them. Text with a shadow and no box, like the quests left hud. The state is
- * saved in the settings, so it survives a restart.
+ * The running event: points, thresholds, placement and missions (docs/huds/event-hud.md). Read from /event, then kept live
+ * from the mission and threshold chat lines; saved in the settings, so it survives a restart.
  */
 public final class EventHud {
     private static final String NUM = "([0-9][0-9.,]*)\\s*([kmb]?)";

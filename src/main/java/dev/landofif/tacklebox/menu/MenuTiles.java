@@ -15,7 +15,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * The menu panel's tile pages (luna, 2026-11-01): the collections overview, /travel (and the compendium's places) and
+ * The menu panel's tile pages: the collections overview, /travel (and the compendium's places) and
  * the level pages. What a tile and its hover box say is worked out here from item names and lore as strings, so it
  * can be tested without the game; {@code FishMenuScreen} only draws it.
  */
@@ -48,8 +48,8 @@ public final class MenuTiles {
     }
 
     /**
-     * A collection's name in lines at most {@code room} wide, broken only at spaces (before 2026-11-01 a word was split,
-     * "giga" and "ntic"). What does not fit in {@code rows} lines, or a word wider than a line, is cut with "..".
+     * A collection's name in lines at most {@code room} wide, broken only at spaces, never inside a
+     * word. What does not fit in {@code rows} lines, or a word wider than a line, is cut with "..".
      */
     public static List<String> nameLines(String name, int room, int rows, ToIntFunction<String> width) {
         List<String> out = new ArrayList<>();
@@ -143,7 +143,7 @@ public final class MenuTiles {
     }
 
     /**
-     * A finished collection: its count reads {@code (30,039/MAX)} instead of the next level's need (luna, 2026-11-01).
+     * A finished collection: its count reads {@code (30,039/MAX)} instead of the next level's need.
      * Not a level number: species collections end at 7, gigantic, albino, fabled and the rarities at 10.
      */
     public static boolean maxed(List<String> lore) {

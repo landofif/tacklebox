@@ -2,6 +2,7 @@ package dev.landofif.tacklebox.mixin;
 
 import dev.landofif.tacklebox.TackleboxSettings;
 import dev.landofif.tacklebox.ui.Foe;
+import dev.landofif.tacklebox.ui.Hypr;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.landofif.tacklebox.display.PetSale;
@@ -37,11 +38,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.List;
 
 /**
- * Chests, the inventory and fishonmc menus with no box at all: the menu name where a box would put it, a
- * label above your own inventory, and no slot boxes. fishonmc draws its menu art with glyphs in the title, so
- * dropping the title glyphs drops the art too (see util/Glyphs). Only screens that are a plain grid of
- * slots are restyled; furnaces, anvils and the like keep their textures because their backgrounds carry
- * progress arrows and buttons.
+ * Plain grid menus with no box: the name where the box would put it and no slot boxes. Dropping fishonmc's title glyphs
+ * drops its menu art too (util/Glyphs). Furnaces, anvils and the like keep their textures: they carry arrows and buttons.
  */
 @Mixin(HandledScreen.class)
 abstract class HandledScreenMixin<T extends ScreenHandler> extends Screen {
@@ -97,7 +95,7 @@ abstract class HandledScreenMixin<T extends ScreenHandler> extends Screen {
         }
         int grid = tacklebox$playerGridTop();
         if (grid > 0 && !inventory) {
-            ctx.drawTextWithShadow(textRenderer, Foe.text("inventory"), x + 8, y + grid - 11, Foe.TITLE);
+            ctx.drawTextWithShadow(textRenderer, Foe.text("inventory"), x + 8, y + grid - 11, Hypr.acc2());
         }
         if (inventory && client != null && client.player != null) {
             // the player preview and the crafting arrow were part of the texture

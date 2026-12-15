@@ -13,7 +13,7 @@ public class Trigger {
     public String name = "new trigger";
     public boolean enabled = true;
 
-    // ---- When ----
+    // When
     public MatchMode mode = MatchMode.SIMPLE;
     public String pattern = "";
     public boolean ignoreCase = true;
@@ -24,13 +24,13 @@ public class Trigger {
     /** Minimum seconds between two firings (servers sometimes repeat a line). */
     public double cooldownSeconds = 1.0;
 
-    // ---- Title ----
+    // Title
     public TitleSettings title = new TitleSettings();
 
-    // ---- Sound ----
+    // Sound
     public SoundSettings sound = new SoundSettings();
 
-    // ---- Totem pop ----
+    // Totem pop
     public TotemSettings totem = new TotemSettings();
 
     public enum MatchMode {

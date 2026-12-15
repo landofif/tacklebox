@@ -17,11 +17,8 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * The bait odds model behind screen/BaitScreen, ported from luna's Bait Picker artifact (rules: zeb of fishonmc staff
- * and the wiki tacklebox page). The rarity is rolled first from the luck odds, then the bait's likelihood is checked:
- * a pool fish of the rolled rarity, else the nearest lower one that has one. A roll below the whole pool gets a normal
- * fish, because the real chance of climbing is unpublished, so the bait odds are a lower bound. A bait never raises
- * the rolled rarity by itself. Fish and bait data: {@code data/tacklebox/baitpicker.json}.
+ * The bait odds model behind screen/BaitScreen (docs/menus/bait-picker.md). The real chance of climbing a rarity is
+ * unpublished, so the bait odds are a lower bound. Data: {@code data/tacklebox/baitpicker.json}.
  */
 public final class BaitPicker {
     public static final String[] RARITY = {"common", "rare", "epic", "legendary", "mythical"};
@@ -117,7 +114,7 @@ public final class BaitPicker {
         return 0;
     }
 
-    // ---- odds ----
+    // odds
 
     /** Chance of each rarity per cast at this luck (wiki base 55/30/10/4/1; the in-game tooltip's 65 is a bug). */
     public static double[] odds(double luck) {
@@ -228,7 +225,7 @@ public final class BaitPicker {
         return out;
     }
 
-    // ---- quests ----
+    // quests
 
     private static double xpMax(int level) {
         return Math.min(31.62, 21.714 + 0.2093 * level + 0.0266 * level * level);
@@ -241,7 +238,7 @@ public final class BaitPicker {
         return (int) (quest == 4 ? Math.min(20, n) : n);
     }
 
-    // ---- armour ----
+    // armour
 
     /** The luck and scale entries ("subtropical_luck") of the armour pieces' {@code base} stats, summed. */
     public static Map<String, Double> armorStats(Iterable<ItemStack> pieces) {

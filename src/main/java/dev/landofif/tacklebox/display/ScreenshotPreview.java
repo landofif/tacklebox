@@ -24,7 +24,7 @@ import java.util.function.Consumer;
 import java.util.function.LongSupplier;
 
 /**
- * After F2 (luna 2026-10-28, like essential's): the saved screenshot goes to the clipboard on its own (util/ImageClipboard) and shows
+ * After F2 (like essential's): the saved screenshot goes to the clipboard on its own (util/ImageClipboard) and shows
  * in the top right corner with the copy result and an open button, which can be clicked while chat or another screen is open.
  * Setting screenshotPreview. Nothing is uploaded.
  */

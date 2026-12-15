@@ -49,6 +49,9 @@ public class SettingsScreen extends Screen {
     private List<Section> found = List.of();
     private TextFieldWidget search;
     private Row dragging, tipRow;
+    /** Keyboard focus: which column ({@link SettingsNav#SEARCH} and on), the link or setting in it, and whether to draw it. */
+    private int area = SettingsNav.SEARCH, cursor;
+    private boolean keys, reveal;
     /** The columns: left edge, then the widths of pages, groups and settings; and the top and height of all three. */
     private int[] col = new int[4];
     private int top, panelH;
@@ -112,13 +115,14 @@ public class SettingsScreen extends Screen {
         }
     }
 
-    // ---- state changes
+    // state changes
 
     /** The right column shows something else: start at its top and fade it in. */
     private void changed() {
         detailAt = Util.getMeasuringTimeMs();
         scroll = scrollTarget = 0;
         dragging = null;
+        cursor = 0;
     }
 
     private void go(int to) {
@@ -200,7 +204,7 @@ public class SettingsScreen extends Screen {
         return top + (narrow() ? 6 : HEAD_H);
     }
 
-    // ---- input
+    // input
 
     private static boolean in(double mx, double my, int x, int y, int w, int h) {
         return mx >= x && mx < x + w && my >= y && my < y + h;
@@ -211,6 +215,7 @@ public class SettingsScreen extends Screen {
         if (closeAt >= 0) {
             return true;
         }
+        keys = false;
         double mx = click.x(), my = click.y();
         if (in(mx, my, detailX() + col[3] - 22, top + 4, 20, 20)) {
             close();
@@ -280,17 +285,72 @@ public class SettingsScreen extends Screen {
         return true;
     }
 
+    /** Every setting the right column shows, top to bottom. */
+    private List<Row> detailRows() {
+        return sections().stream().flatMap(s -> s.rows().stream()).toList();
+    }
+
     @Override
     public boolean keyPressed(KeyInput input) {
-        int n = input.key() - GLFW.GLFW_KEY_1;
+        int key = input.key();
+        int n = key - GLFW.GLFW_KEY_1;
         if ((input.modifiers() & GLFW.GLFW_MOD_ALT) != 0 && n >= 0 && n < pages.size()) {
             go(n);
             return true;
         }
-        return super.keyPressed(input);
+        if (closeAt >= 0) {
+            return true;
+        }
+        if (search.isFocused()) {
+            area = SettingsNav.SEARCH;
+        }
+        if (key == GLFW.GLFW_KEY_TAB) {
+            area = SettingsNav.nextArea(area, (input.modifiers() & GLFW.GLFW_MOD_SHIFT) != 0);
+            if (area == SettingsNav.GROUPS && !page().links()) {
+                cursor = 0;
+            }
+            setFocused(area == SettingsNav.SEARCH ? search : null);
+            keys = reveal = true;
+            return true;
+        }
+        if (area == SettingsNav.SEARCH) {
+            return super.keyPressed(input);
+        }
+        int move = key == GLFW.GLFW_KEY_UP ? -1 : key == GLFW.GLFW_KEY_DOWN ? 1 : 0;
+        int dir = key == GLFW.GLFW_KEY_LEFT ? -1 : key == GLFW.GLFW_KEY_RIGHT ? 1 : 0;
+        boolean press = key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER || key == GLFW.GLFW_KEY_SPACE;
+        if (move == 0 && dir == 0 && !press) {
+            return super.keyPressed(input);
+        }
+        keys = reveal = true;
+        switch (area) {
+            case SettingsNav.PAGES -> go(SettingsNav.step(nav.page, move, pages.size()));
+            case SettingsNav.GROUPS -> {
+                if (page().links()) {
+                    cursor = SettingsNav.step(cursor, move, listSize());
+                    if (press) {
+                        page().tiles().get(0).rows().get(cursor).key(0);
+                    }
+                } else if (move != 0) {
+                    pick(SettingsNav.step(nav.group(), move, listSize()));
+                } else if (page().tiles().get(nav.group()).main() != null) {
+                    page().tiles().get(nav.group()).main().key(dir);
+                }
+                int at = page().links() ? cursor : nav.group();
+                groupScroll = Math.min(maxGroupScroll(), SettingsNav.reveal(groupScroll, at * LIST_H, LIST_H, panelH - HEAD_H));
+            }
+            default -> {
+                List<Row> rows = detailRows();
+                cursor = SettingsNav.step(cursor, move, rows.size());
+                if (move == 0 && !rows.isEmpty()) {
+                    rows.get(cursor).key(dir);
+                }
+            }
+        }
+        return true;
     }
 
-    // ---- drawing
+    // drawing
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
@@ -305,11 +365,25 @@ public class SettingsScreen extends Screen {
         Row t1 = drawGroups(ctx, mouseX, mouseY, fade, live);
         Row t2 = drawDetail(ctx, mouseX, mouseY, fade * Hypr.clamp01((now - detailAt) / (float) FADE_MS), fade, live);
         tip = t1 != null ? t1 : t2;
+        int tipX = mouseX, tipY = mouseY;
+        if (tip == null && keys && area == SettingsNav.SETTINGS) {
+            List<Row> rows = detailRows();
+            if (!rows.isEmpty() && rows.get(Math.min(cursor, rows.size() - 1)).y > -9999) {
+                tip = rows.get(Math.min(cursor, rows.size() - 1));
+                tipX = tip.x + PAD;
+                tipY = tip.y + ROW_H - 12;
+            }
+        }
         if (tip != tipRow) {
             tipRow = tip;
             tipSince = now;
         }
-        drawTip(ctx, mouseX, mouseY, now, fade);
+        drawTip(ctx, tipX, tipY, now, fade);
+    }
+
+    /** The keyboard focus: a light ring, only after a key moved it. */
+    private void focusRing(DrawContext ctx, int x, int y, int w, int h, int r, float fade) {
+        Hypr.ring(ctx, x, y, w, h, r, 1, Hypr.alpha(Hypr.TEXT, fade));
     }
 
     /** A vanilla item as an icon; items cannot fade, so they only show once the screen is mostly there. */
@@ -334,6 +408,9 @@ public class SettingsScreen extends Screen {
             } else if (hot) {
                 Hypr.rrect(ctx, x + 4, y + 1, w - 8, LIST_H - 2, narrow() ? R : (LIST_H - 2) / 2, Hypr.alpha(Hypr.SURFACE, fade));
             }
+            if (on && keys && area == SettingsNav.PAGES) {
+                focusRing(ctx, x + 2, y, w - 4, LIST_H, narrow() ? R : LIST_H / 2, fade);
+            }
             icon(ctx, pages.get(i).icon(), narrow() ? x + (w - 16) / 2 : x + 10, y + 4, fade);
             if (!narrow()) {
                 ctx.drawText(textRenderer, Foe.smallCaps(pages.get(i).name()), x + 32, y + 8, Hypr.alpha(on ? Hypr.CRUST : hot ? Hypr.TEXT : Hypr.SUB, fade), !on);
@@ -342,7 +419,10 @@ public class SettingsScreen extends Screen {
     }
 
     private void drawSearch(DrawContext ctx, int mouseX, int mouseY, float fade) {
-        Hypr.rrect(ctx, search.getX() - 7, top + 6, search.getWidth() + 14, 16, 8, Hypr.alpha(search.isFocused() ? Hypr.OVERLAY : Hypr.SURFACE, fade));
+        Hypr.rrect(ctx, search.getX() - 7, top + 6, search.getWidth() + 14, 16, 8, Hypr.alpha(Hypr.SURFACE, fade));
+        if (search.isFocused()) { // a ring, not a lighter fill: the placeholder stays readable
+            Hypr.ring(ctx, search.getX() - 7, top + 6, search.getWidth() + 14, 16, 8, 1, Hypr.horizontal(Hypr.acc1(), Hypr.acc2(), search.getX() - 7, search.getWidth() + 14, fade), 8);
+        }
         search.setAlpha(fade);
     }
 
@@ -370,6 +450,9 @@ public class SettingsScreen extends Screen {
             }
             if (on) {
                 Hypr.ring(ctx, x + 4, y + 1, w - 8, LIST_H - 2, R, 1, Hypr.horizontal(Hypr.acc1(), Hypr.acc2(), x + 4, w - 8, fade), 8);
+            }
+            if (keys && area == SettingsNav.GROUPS && i == (links ? cursor : nav.group())) {
+                focusRing(ctx, x + 2, y, w - 4, LIST_H, R, fade);
             }
             Row link = links ? tiles.get(0).rows().get(i) : null;
             Row main = links ? null : tiles.get(i).main();
@@ -424,13 +507,19 @@ public class SettingsScreen extends Screen {
         int clipTop = top + HEAD_H, clipBottom = top + panelH - 4;
         boolean inside = live && dragging == null && in(mouseX, mouseY, x, clipTop, w, clipBottom - clipTop);
         ctx.enableScissor(x, clipTop, x + w, clipBottom);
-        int y = clipTop - Math.round(scroll);
+        int y = clipTop - Math.round(scroll), index = 0;
+        boolean focus = keys && area == SettingsNav.SETTINGS;
         for (Section s : sections) {
             if (s.heading() != null) {
                 ctx.drawText(textRenderer, s.heading(), x + PAD, y + 8, Hypr.alpha(Hypr.MUTED, fade), false);
                 y += 20;
             }
             for (Row r : s.rows()) {
+                boolean focused = focus && index++ == cursor;
+                if (focused && reveal) {
+                    scrollTarget = SettingsNav.reveal(Math.round(scrollTarget), y + Math.round(scroll) - clipTop, ROW_H, view);
+                    reveal = false;
+                }
                 if (y + ROW_H < clipTop || y > clipBottom) { // rows scrolled out of view cost nothing and cannot be clicked
                     r.y = -9999;
                     y += ROW_H;
@@ -446,6 +535,9 @@ public class SettingsScreen extends Screen {
                 r.hot = Hypr.approach(r.hot, hover || r == dragging ? 1 : 0, dt, 20);
                 if (r.hot > 0.02f) {
                     Hypr.rrect(ctx, x + 3, y + 1, w - 6, ROW_H - 2, 3, Hypr.alpha(Hypr.OVERLAY, 0.4f * r.hot * fade));
+                }
+                if (focused) {
+                    focusRing(ctx, x + 2, y, w - 4, ROW_H, 3, fade);
                 }
                 int cw = r.width(textRenderer);
                 ctx.drawTextWithShadow(textRenderer, fit(r.label, w - 2 * PAD - cw - 8), x + PAD, y + 7, Hypr.alpha(Hypr.mix(Hypr.SUB, Hypr.TEXT, r.hot), fade));

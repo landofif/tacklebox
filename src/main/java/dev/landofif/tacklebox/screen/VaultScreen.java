@@ -4,9 +4,11 @@ import dev.landofif.tacklebox.menu.FishMenu;
 import dev.landofif.tacklebox.menu.Vaults;
 import dev.landofif.tacklebox.ui.TackleboxScreen;
 import dev.landofif.tacklebox.ui.Foe;
+import dev.landofif.tacklebox.ui.Hypr;
 import dev.landofif.tacklebox.util.Glyphs;
 import dev.landofif.tacklebox.display.Rarity;
 import net.minecraft.client.gui.Click;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.screen.ScreenHandler;
@@ -19,6 +21,7 @@ import net.minecraft.component.DataComponentTypes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.Registries;
 import net.minecraft.text.Text;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
@@ -62,7 +65,7 @@ public class VaultScreen extends TackleboxScreen {
     @Override
     protected void init() {
         search = new TextFieldWidget(textRenderer, vx() + PAD, vy() + 20, 220, 18, Foe.text("search"));
-        search.setPlaceholder(Foe.text("search all vaults...").withColor(Foe.FAINT & 0xFFFFFF));
+        search.setPlaceholder(Foe.text("search all vaults...").withColor(Foe.DIM & 0xFFFFFF));
         search.setMaxLength(64);
         addDrawableChild(search);
         setInitialFocus(search);
@@ -157,12 +160,12 @@ public class VaultScreen extends TackleboxScreen {
                 cells.add(new Spot(x, y, gridW, cellH, n));
             }
             String label = "vault " + n + (n == current ? " (open)" : "") + (!query.isEmpty() && items != null ? "  " + found + " found" : "");
-            ctx.drawText(textRenderer, Foe.text(label), x, y, n == current || hot || found > 0 ? Foe.ACCENT : Foe.DIM, false);
+            ctx.drawText(textRenderer, Foe.text(label), x, y, n == current || hot || found > 0 ? Hypr.acc2() : Foe.DIM, false);
             if (n == current) {
-                ctx.drawStrokedRectangle(x - 3, y - 2, gridW + 5, cellH + 4, Foe.ACCENT);
+                ctx.drawStrokedRectangle(x - 3, y - 2, gridW + 5, cellH + 4, Hypr.acc2());
             }
             if (items == null) {
-                ctx.drawCenteredTextWithShadow(textRenderer, Foe.text("click to load (/pv " + n + ")").withColor((hot ? Foe.ACCENT : Foe.DIM) & 0xFFFFFF), x + gridW / 2, y + LABEL + 2 * slot, 0xFFFFFFFF);
+                ctx.drawCenteredTextWithShadow(textRenderer, Foe.text("click to load (/pv " + n + ")").withColor((hot ? Hypr.acc2() : Foe.DIM) & 0xFFFFFF), x + gridW / 2, y + LABEL + 2 * slot, 0xFFFFFFFF);
                 continue;
             }
             for (int i = 0; i < Vaults.SLOTS; i++) {
@@ -176,7 +179,7 @@ public class VaultScreen extends TackleboxScreen {
                     item(ctx, st, sx, sy, slot - 1);
                     if (!query.isEmpty()) {
                         if (matches(st, query)) {
-                            ctx.drawStrokedRectangle(sx, sy, slot - 1, slot - 1, Foe.ACCENT);
+                            ctx.drawStrokedRectangle(sx, sy, slot - 1, slot - 1, Hypr.acc2());
                         } else {
                             ctx.fill(sx, sy, sx + slot - 1, sy + slot - 1, 0xB0000000);
                         }
@@ -215,7 +218,7 @@ public class VaultScreen extends TackleboxScreen {
             }
         }
         if (vw() > 520) {
-            ctx.drawText(textRenderer, Foe.sentence("Click another vault to open it with /pv."), vx() + PAD + 230, vy() + 25, Foe.DIM, false);
+            ctx.drawText(textRenderer, Foe.sentence("Click another vault, or Alt+its number, to open it with /pv."), vx() + PAD + 230, vy() + 25, Foe.DIM, false);
         }
         ItemStack held = handler.getCursorStack();
         if (!held.isEmpty()) {
@@ -224,6 +227,20 @@ public class VaultScreen extends TackleboxScreen {
         } else if (!tip.isEmpty()) {
             ctx.drawItemTooltip(textRenderer, tip, mouseX, mouseY);
         }
+    }
+
+    @Override
+    public boolean keyPressed(KeyInput input) {
+        int n = input.key() - GLFW.GLFW_KEY_0;
+        if ((input.modifiers() & GLFW.GLFW_MOD_ALT) != 0 && n > 0 && n <= 9) {
+            for (Spot c : cells) {
+                if (c.id == n) {
+                    client.player.networkHandler.sendChatCommand("pv " + n);
+                    return true;
+                }
+            }
+        }
+        return super.keyPressed(input);
     }
 
     @Override

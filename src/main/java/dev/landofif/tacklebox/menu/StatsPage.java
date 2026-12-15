@@ -13,7 +13,7 @@ import java.util.regex.Pattern;
  * The fishonmc /stats page (your own and {@code /stats <player>}) read into the pieces of the profile layout.
  * Gear is told apart by its custom_data {@code type} ({@code hat}, {@code armor} with {@code piece}, {@code reel},
  * {@code pole}, {@code line}, {@code pet}, {@code bait} or {@code lure}); the buttons have no custom_data, so by their
- * name; the five showcase items by their slots 2-6. Slot map: docs/fishonmc-research.md (luna's dump 2026-10-30).
+ * name; the five showcase items by their slots 2-6. Slot map: docs/fishonmc-research.md (from a menu dump).
  */
 public final class StatsPage {
     /** One chest item: its slot, raw name, raw lore lines and custom_data (empty when it has none). */

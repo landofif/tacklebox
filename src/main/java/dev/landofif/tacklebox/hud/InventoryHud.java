@@ -9,7 +9,7 @@ import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.item.ItemStack;
 
 /**
- * Your inventory on the hud, without opening it (luna, 2026-11-15): the 27 slots above the hotbar as three rows of nine, items
+ * Your inventory on the hud, without opening it: the 27 slots above the hotbar as three rows of nine, items
  * with their counts. Display only, nothing can be clicked. Hidden while a chest or inventory screen is open, which shows it anyway.
  */
 public final class InventoryHud {

@@ -10,7 +10,7 @@ import net.minecraft.client.gui.DrawContext;
 
 /**
  * The timers hud ({@link Timers} decides what it says) and the titles for a tackle shop restock and a cosmetic store reset.
- * The titles always show, whether the hud is on or not (luna, 2026-11-15).
+ * The titles always show, whether the hud is on or not.
  */
 public final class TimersHud {
     private static int ticks;

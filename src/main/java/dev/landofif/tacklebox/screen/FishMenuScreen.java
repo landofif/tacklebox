@@ -37,13 +37,8 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * The fishonmc main menu, /travel and the button menus (quests, stats, crew) as one dark panel of the mods own:
- * an accent line on top, tabs that run the menu commands, and every server button as a row with its icon, one
- * line about it and a bar when its lore has a count. It reads the real chest the server opened (its slots keep
- * updating) and a click sends the plain click on that slot, like pressing the button in the chest would.
- *
- * The collections overview, places (/travel, compendium) and level pages are tiles instead of rows (luna, 2026-11-01):
- * a grid with the level big on each tile and the details in a hover box.
+ * The fishonmc menus as one panel of the mod's own (docs/menus/fish-menu-and-presets.md). It reads the real chest the server
+ * opened, and a click sends the plain click on that slot, like pressing the button in the chest.
  */
 public class FishMenuScreen extends TackleboxScreen {
     private static final int HEADER = 46, FOOTER = 16, ROW = 22, PAD = 10, GAP = 14;
@@ -146,7 +141,7 @@ public class FishMenuScreen extends TackleboxScreen {
         super.removed();
     }
 
-    // ---- model ----
+    // model
 
     /** The level from the tooltip, which the compendium has and /travel does not: remembered, and used when it is missing. */
     private static FishMenu.Info levelOf(Locations.Location loc, ItemStack stack) {
@@ -194,7 +189,7 @@ public class FishMenuScreen extends TackleboxScreen {
         }
     }
 
-    // ---- input ----
+    // input
 
     @Override
     public boolean mouseClicked(Click click, boolean doubled) {
@@ -253,7 +248,7 @@ public class FishMenuScreen extends TackleboxScreen {
         return TackleboxSettings.get().menuSize;
     }
 
-    // ---- drawing ----
+    // drawing
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
@@ -308,7 +303,7 @@ public class FishMenuScreen extends TackleboxScreen {
 
         boolean wheel = stats == null && (grid == null || gridScrolls);
         Text hint = Foe.text(wheel ? "esc = back · wheel = scroll · hover for details" : "esc = back · hover for details");
-        ctx.drawText(textRenderer, hint, x + w - PAD - textRenderer.getWidth(hint), y + h - 12, Foe.FAINT, false);
+        ctx.drawText(textRenderer, hint, x + w - PAD - textRenderer.getWidth(hint), y + h - 12, Foe.DIM, false);
         if (tip != null) {
             drawTip(ctx, tip, mouseX, mouseY);
         } else if (hover != null) {
@@ -503,7 +498,7 @@ public class FishMenuScreen extends TackleboxScreen {
         return y + 16;
     }
 
-    // ---- event page ----
+    // event page
 
     /** /event: the reward thresholds with their bars on the left, the missions from the book on the right, the other items below the thresholds. */
     private Tile drawEvent(DrawContext ctx, int x, int y, int w, int h, int mouseX, int mouseY) {
@@ -555,7 +550,7 @@ public class FishMenuScreen extends TackleboxScreen {
         return hover;
     }
 
-    // ---- stats page ----
+    // stats page
 
     /** The chest items as the stats page reads them: slot id, name, lore and custom_data. */
     private List<StatsPage.Piece> pieces() {
@@ -766,11 +761,11 @@ public class FishMenuScreen extends TackleboxScreen {
         return box;
     }
 
-    // ---- best location ----
+    // best location
 
-    // ---- tile pages ----
+    // tile pages
 
-    /** The tile page of this menu, or null when it is rows. Places keep the server's order (luna, 2026-11-01). */
+    /** The tile page of this menu, or null when it is rows. Places keep the server's order. */
     private Grid grid(String menu, boolean places) {
         if (places) {
             int max = 0;
@@ -886,7 +881,7 @@ public class FishMenuScreen extends TackleboxScreen {
         }
         int nx = x + 6, ny = y + 6;
         if (collection) {
-            // the icon and the level on top, the name across the tile under them (luna, 2026-11-01): beside them an
+            // the icon and the level on top, the name across the tile under them: beside them an
             // 80 wide tile had room for about five letters, so most names were split in a word
             ctx.drawItem(t.stack, x + 5, y + 5);
             ny = y + 22;

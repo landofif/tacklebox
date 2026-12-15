@@ -11,11 +11,8 @@ import net.minecraft.util.Identifier;
 import java.util.Set;
 
 /**
- * Flat leaves (ported from fishutils). The fishonmc pack swaps the leaf block model for a 3d "leaves on
- * every side" one, and a client pack cant override a server pack, so this replaces the loaded model of
- * every leaf block with a flat one shipped in the mod ({@code tacklebox:block/<type>_leaves_flat}),
- * which wins whichever pack supplied the original. The flat model keeps tintindex 0 for biome colours.
- * Models are only rebuilt on a resource reload, so the setting reloads resources when it changes.
+ * Flat leaves (from fishutils): a client pack cannot override the server pack's 3d leaves, so the loaded leaf models are
+ * swapped for flat ones in the mod (tintindex 0 keeps biome colours). Models only rebuild on a resource reload.
  */
 public final class FlatLeaves {
     private static final Set<String> KNOWN_LEAVES = Set.of(

@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.function.Function;
 
 /**
- * Tacklebox's own hud mover (2026-10-30, it used to sit in foecollab's): the quests left box, the chat, every chat box and the
+ * Tacklebox's own hud mover, not foecollab's: the quests left box, the chat, every chat box and the
  * other huds of the mod can be dragged here. Right click puts one back; scroll a hud to resize it, a chat box for more or fewer
  * lines, shift + scroll for its width, or drag its edges (the chat's own chat window sizes, closed and open). While the mover
  * is open the mods huds draw here instead of in the game, so they show once. Foecollab's own huds stay in foecollab's mover.
@@ -228,7 +228,7 @@ public final class HudMover extends Screen {
         return r;
     }
 
-    // ------------------------------------------------------------------ resizing from the edges
+    // resizing from the edges
 
     /** The default chat as it is while chat is open (the focused height), from the closed rectangle. */
     private static int[] chatOpen(int[] closed) {

@@ -11,9 +11,11 @@ import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Util;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,6 +23,8 @@ import java.util.List;
 /**
  * Every trigger as a tile (the look of {@link SettingsScreen}). Click the dot to switch one on or off, the name to edit
  * it, the arrows to reorder, share to copy a code, the red dot to delete. New, import, reload and done are in the bar below.
+ * Keys: Tab or the arrows walk the rows and the bar, Enter edits or presses, Space switches, Shift+arrows reorder,
+ * Ctrl+C shares, Delete deletes.
  */
 public class TriggerListScreen extends Screen {
     private static final int ROW_H = 28, PITCH = 32, TOP = 44, PAD = 6, R = 4;
@@ -34,6 +38,9 @@ public class TriggerListScreen extends Screen {
     private String status = "";
     private int statusColor;
     private int[] barBox = new int[BAR.length * 2];
+    /** Keyboard focus: a row, or past the rows a bar button; drawn only once a key moved it. */
+    private int sel;
+    private boolean keys;
 
     public TriggerListScreen(Screen parent) {
         super(Foe.text("tacklebox · chat triggers"));
@@ -72,10 +79,11 @@ public class TriggerListScreen extends Screen {
         statusUntil = System.currentTimeMillis() + 3500;
     }
 
-    // ---- input
+    // input
 
     @Override
     public boolean mouseClicked(Click click, boolean doubled) {
+        keys = false;
         double mx = click.x(), my = click.y();
         if (my >= height - 32 && my < height - 12) {
             for (int i = 0; i < BAR.length; i++) {
@@ -110,6 +118,51 @@ public class TriggerListScreen extends Screen {
             }
         }
         return super.mouseClicked(click, doubled);
+    }
+
+    /** Focus {@code f} moved by {@code delta} through {@code size} places, wrapping at both ends. */
+    static int wrap(int f, int delta, int size) {
+        return size <= 0 ? 0 : Math.floorMod(f + delta, size);
+    }
+
+    @Override
+    public boolean keyPressed(KeyInput input) {
+        int key = input.key();
+        boolean shift = (input.modifiers() & GLFW.GLFW_MOD_SHIFT) != 0, ctrl = (input.modifiers() & GLFW.GLFW_MOD_CONTROL) != 0;
+        List<Trigger> all = TriggerStore.all();
+        int n = all.size();
+        sel = Math.min(sel, n + BAR.length - 1);
+        boolean row = sel < n;
+        int move = key == GLFW.GLFW_KEY_TAB ? (shift ? -1 : 1) : key == GLFW.GLFW_KEY_UP ? -1 : key == GLFW.GLFW_KEY_DOWN ? 1 : 0;
+        if (move != 0 && shift && key != GLFW.GLFW_KEY_TAB && row) {
+            if (sel + move >= 0 && sel + move < n) {
+                TriggerStore.move(sel, move);
+                sel += move;
+            }
+        } else if (move != 0) {
+            sel = keys ? wrap(sel, move, n + BAR.length) : sel;
+        } else if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) {
+            if (row) {
+                client.setScreen(new TriggerEditScreen(this, all.get(sel).copyKeepId(), false));
+            } else {
+                barAction(sel - n);
+            }
+        } else if (key == GLFW.GLFW_KEY_SPACE && row) {
+            all.get(sel).enabled = !all.get(sel).enabled;
+            TriggerStore.save();
+        } else if (key == GLFW.GLFW_KEY_C && ctrl && row) {
+            client.keyboard.setClipboard(TriggerStore.exportCode(all.get(sel)));
+            setStatus("copied \"" + all.get(sel).name + "\" share code to clipboard", Formatting.GREEN);
+        } else if (key == GLFW.GLFW_KEY_DELETE && row) {
+            confirmDelete(all.get(sel));
+        } else {
+            return super.keyPressed(input);
+        }
+        keys = true;
+        if (sel < n) {
+            target = SettingsNav.reveal(Math.round(target), sel * PITCH, ROW_H, bottom() - TOP);
+        }
+        return true;
     }
 
     private void barAction(int i) {
@@ -154,7 +207,7 @@ public class TriggerListScreen extends Screen {
         client.setScreen(parent);
     }
 
-    // ---- drawing
+    // drawing
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
@@ -165,10 +218,10 @@ public class TriggerListScreen extends Screen {
         if (focus.length != all.size()) {
             focus = java.util.Arrays.copyOf(focus, all.size());
         }
-        float head = Bezier.OUT_QUINT.at((now - born) / 450f);
-        ctx.drawTextWithShadow(textRenderer, Foe.bold("chat triggers"), listX() + 2, 14 - Math.round((1 - head) * 8), Hypr.alpha(Hypr.acc2(), head));
+        float head = Bezier.OUT_QUINT.at((now - born) / 200f); // one fade in for the whole screen, nothing moves
+        ctx.drawTextWithShadow(textRenderer, Foe.bold("chat triggers"), listX() + 2, 14, Hypr.alpha(Hypr.acc2(), head));
         String sub = Foe.smallCaps("show your own titles and sounds when a chat message appears");
-        ctx.drawText(textRenderer, sub, listX() + 2, 26 - Math.round((1 - head) * 8), Hypr.alpha(Hypr.MUTED, head), false);
+        ctx.drawText(textRenderer, sub, listX() + 2, 26, Hypr.alpha(Hypr.MUTED, head), false);
 
         int top = TOP, bottom = bottom();
         target = Math.max(0, Math.min(Math.max(0, all.size() * PITCH - PAD - (bottom - top)), target));
@@ -182,21 +235,16 @@ public class TriggerListScreen extends Screen {
                 continue;
             }
             Trigger t = all.get(i);
-            float p = (now - born - Math.min(i, 12) * 35L) / 400f;
-            float a = Bezier.OUT_QUINT.at(p);
-            float scale = 0.9f + 0.1f * Bezier.OVERSHOOT.at(p);
+            float a = head;
             boolean over = mouseY >= Math.max(top, y) && mouseY < Math.min(bottom, y + ROW_H) && mouseX >= x && mouseX < x + w;
             focus[i] = Hypr.approach(focus[i], over ? 1 : 0, dt, 14);
             if (a < 0.02f) {
                 continue;
             }
-            var m = ctx.getMatrices();
-            m.pushMatrix();
-            m.translate(x + w / 2f, y + ROW_H / 2f);
-            m.scale(scale, scale);
-            m.translate(-x - w / 2f, -y - ROW_H / 2f);
             List<Text> t1 = drawRow(ctx, t, i, all.size(), x, y, w, a, over, mouseX, now);
-            m.popMatrix();
+            if (keys && sel == i) {
+                Hypr.ring(ctx, x - 2, y - 2, w + 4, ROW_H + 4, R + 1, 1, Hypr.alpha(Hypr.TEXT, a));
+            }
             if (t1 != null) {
                 tip = t1;
             }
@@ -286,7 +334,7 @@ public class TriggerListScreen extends Screen {
             total += ws[i] + 2;
         }
         total += 6;
-        int bx = (width - total) / 2, by = height - 34 + Math.round((1 - a) * 12);
+        int bx = (width - total) / 2, by = height - 34;
         Hypr.rrect(ctx, bx, by, total, 24, 5, Hypr.alpha(Hypr.BAR, a));
         int x = bx + 4;
         for (int i = 0; i < BAR.length; i++) {
@@ -295,6 +343,9 @@ public class TriggerListScreen extends Screen {
             boolean hot = mouseX >= x && mouseX < x + ws[i] && mouseY >= by && mouseY < by + 24;
             if (hot) {
                 Hypr.rrect(ctx, x, by + 5, ws[i], 14, 7, Hypr.horizontal(Hypr.acc1(), Hypr.acc2(), x, ws[i], a), 8);
+            }
+            if (keys && sel == TriggerStore.all().size() + i) {
+                Hypr.ring(ctx, x, by + 5, ws[i], 14, 7, 1, Hypr.alpha(Hypr.TEXT, a));
             }
             ctx.drawText(textRenderer, Foe.smallCaps(BAR[i]), x + 9, by + 8, Hypr.alpha(hot ? Hypr.CRUST : Hypr.SUB, a), false);
             x += ws[i] + 2;

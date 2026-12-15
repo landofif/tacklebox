@@ -21,7 +21,7 @@ public final class TotemPop {
     static Object shown;
     /** Ticks vanilla's floating item animation lasts. */
     static final int TICKS = 40;
-    /** How far the item keeps turning while it leaves (vanilla turns 900 back). luna: "it should spin like 300 degrees". */
+    /** How far the item keeps turning while it leaves (vanilla turns 900 back; this is about 300). */
     static final float LEAVE_SPIN = 300f;
 
     /** How long a pop waits for a caught item to land in the inventory. */

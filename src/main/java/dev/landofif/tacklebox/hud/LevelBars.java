@@ -108,7 +108,7 @@ public final class LevelBars {
 
     /**
      * The location xp of {@link XpEstimate#toNext}: into the level and what it takes ({@code 3.35K/4.20Klxp}), at level 20, the top,
-     * only the xp past the max ({@code 14.4M}, luna: "biwa [20] 14.4m").
+     * only the xp past the max ({@code 14.4M}, as in "biwa [20] 14.4m").
      */
     public static String locationXp(double[] at, boolean decimals) {
         double next = XpEstimate.need((int) at[0] + 1), into = next - at[1];

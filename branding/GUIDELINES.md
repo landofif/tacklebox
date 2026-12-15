@@ -69,7 +69,7 @@ On `#0e1318`-dark surfaces the plain tile blends into the background and only th
 - No trademark or reverse-image search was done. A fish hook is a common symbol; do a search before relying on the name or mark commercially.
 - Reversed (white on dark) versions are not thinned by hand; the hook is bold enough that it looks fine, but check it at small sizes.
 - The 128 px icon is wired into the mod as its Mod Menu icon (`assets/tacklebox/icon.png`). After changing the logo, copy the new `png/tacklebox-icon-128.png` over it. See `docs/dev/logo.md`.
-- The mockups on the board come from a generic software template, so text like the terminal line is placeholder.
+- The board's "in use" slide shows only real uses: the Mod Menu icon and the social preview file.
 
 ## 8. Rebuild
 

@@ -6,7 +6,7 @@ package dev.landofif.tacklebox.display;
  * {@link ChummerRing} feeds the vertices to the world renderer.
  */
 public final class ChummerRingGeometry {
-    /** The chummer's range, horizontal, measured from the middle of the hologram (luna measured 20.05 to the server's own circle). */
+    /** The chummer's range, horizontal, measured from the middle of the hologram (measured in game: 20.05 to the server's own circle). */
     public static final double RADIUS = 20.0;
     /** The wall is this tall, standing on the ground. */
     public static final int SEGMENTS = 128;

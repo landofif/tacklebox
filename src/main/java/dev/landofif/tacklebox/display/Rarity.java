@@ -8,7 +8,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 
 /** An items rarity colour from its own custom_data {@code rarity} (fishing rods excepted, like foecollab). -1 if the server
- * gave it no rarity, which is every filler, button and arrow of a menu. Read by tacklebox itself since 2026-10-30. */
+ * gave it no rarity, which is every filler, button and arrow of a menu. Read by tacklebox itself. */
 public final class Rarity {
     private Rarity() {}
 

@@ -7,8 +7,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Flat rings on the water at your own bobber (2026-11-17, luna: "water effects, for when a fish is coming to bite";
- * docs/display/catch-effects.md). While a fish swims in, rings at the bobber that come quicker as it nears and one bigger
+ * Flat rings on the water at your own bobber (docs/display/catch-effects.md). While a fish swims in, rings at the bobber that come quicker as it nears and one bigger
  * ring on the bite; a wake of small rings behind the fish; one ring where the bobber was when you catch a fish, in its
  * rarity colour. Each ring grows and fades, nothing flashes. Pure numbers and state, no Minecraft classes:
  * {@link WaterRingRenderer} feeds it the bobber and the water top, and draws it.
@@ -76,7 +75,7 @@ public final class WaterRings {
 
     private WaterRings() {}
 
-    // ---------------------------------------------------------------- numbers
+    // numbers
 
     /** Seconds between the bite rings with {@code secondsLeft} until the bite: 1 s far out, 0.25 s right before it. */
     public static double interval(double secondsLeft) {
@@ -116,7 +115,7 @@ public final class WaterRings {
         return TackleboxSettings.get().waterOpacity / 100f * kind;
     }
 
-    // ---------------------------------------------------------------- what happens
+    // what happens
 
     /** Your bobber is out, its water top at {@code y}; called every tick. */
     public static void onBobber(double x, double y, double z, long now) {
@@ -215,7 +214,7 @@ public final class WaterRings {
         wakeX = wakeZ = Double.NaN;
     }
 
-    // ---------------------------------------------------------------- shape
+    // shape
 
     /** A flat ring around {@code (cx, y, cz)}: {@link #SEGMENTS} quads, {@link #WIDTH} wide, centred on {@code radius}. */
     public static void emit(float cx, float y, float cz, float radius, Sink sink) {

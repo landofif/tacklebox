@@ -5,11 +5,12 @@ import net.minecraft.client.gui.DrawContext;
 /**
  * The look of the settings screen, borrowed from a hyprland desktop: rounded tiles with gaps, a 2 colour gradient on
  * the focused one's border (hyprland's default cyan to green), a catppuccin style dark palette, and its animation
- * curves. Only {@code SettingsScreen} uses it; the rest of the mod keeps {@link Foe}.
+ * curves. The settings screen and trigger list are drawn with it; {@link Foe}'s buttons, titles and text fields take its accent.
  */
 public final class Hypr {
     public static final int BASE = 0xB41E1E2E, BAR = 0xBE181825, SURFACE = 0xFF313244, OVERLAY = 0xFF45475A;
-    public static final int TEXT = 0xFFCDD6F4, SUB = 0xFFA6ADC8, MUTED = 0xFF6C7086, CRUST = 0xFF11111B, RED = 0xFFF38BA8;
+    public static final int TEXT = 0xFFCDD6F4, SUB = 0xFFA6ADC8, MUTED = 0xFF9AA0B9, CRUST = 0xFF11111B, RED = 0xFFF38BA8;
+    // MUTED is the faintest text colour: 4.8:1 on SURFACE, the lightest fill text sits on.
     /** hyprland's default inactive border, rgba(595959aa). */
     public static final int INACTIVE = 0xAA595959;
 
@@ -32,8 +33,6 @@ public final class Hypr {
     /** A cubic bezier like hyprland's {@code bezier = name, x1, y1, x2, y2}: time in, progress out (may overshoot). */
     public static final class Bezier {
         public static final Bezier OUT_QUINT = new Bezier(0.23, 1, 0.32, 1);
-        /** The overshooting curve from hyprland's example config (it is what makes windows pop). */
-        public static final Bezier OVERSHOOT = new Bezier(0.05, 0.9, 0.1, 1.05);
         private static final int N = 128;
         private final float[] table = new float[N + 1];
 

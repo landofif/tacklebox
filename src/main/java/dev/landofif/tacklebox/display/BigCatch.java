@@ -9,7 +9,7 @@ import net.minecraft.util.Identifier;
 import java.util.List;
 
 /**
- * The big catch moment (2026-11-17, luna: "do number 1 first"; docs/display/catch-effects.md): when you catch a fabled,
+ * The big catch moment (docs/display/catch-effects.md): when you catch a fabled,
  * trophy, mythical or gigantic fish, a soft glow in its colour fades in and out at the screen edges, one light band sweeps
  * across the catch title's name ({@link CatchTitle}) and a sound plays. Nothing moves, shakes or flashes. The catch comes from
  * {@link CatchWatch}: the fish item, or the server's subtitle when the inventory is full.
@@ -42,7 +42,7 @@ public final class BigCatch {
 
     private BigCatch() {}
 
-    // ---------------------------------------------------------------- which fish
+    // which fish
 
     /** The first kind this fish fits that is switched on, or null (a normal fish, or its kinds are off). */
     public static Kind kind(String rarity, String variant, String size, TackleboxSettings s) {
@@ -81,7 +81,7 @@ public final class BigCatch {
         };
     }
 
-    // ---------------------------------------------------------------- when
+    // when
 
     /** A catch of yours: starts the moment when it is a kind that counts and plays its sound. Returns the kind, or null. */
     public static Kind onCatch(String rarity, String variant, String size, long now) {
@@ -131,7 +131,7 @@ public final class BigCatch {
         at = 0;
     }
 
-    // ---------------------------------------------------------------- how strong
+    // how strong
 
     /** The edge glow {@code t} ms into the moment, {@code peak} at most: fades in, holds, fades out, each step eased. */
     public static float glow(long t, float peak) {
@@ -164,7 +164,7 @@ public final class BigCatch {
         return x * x * (3 - 2 * x);
     }
 
-    // ---------------------------------------------------------------- drawing
+    // drawing
 
     /** How strong the edge glow is at {@code now}: 0 with no moment, or with the glow switched off. */
     public static float glowAlpha(long now) {

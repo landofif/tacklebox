@@ -8,6 +8,7 @@ import dev.landofif.tacklebox.menu.Power.Row;
 import dev.landofif.tacklebox.ui.TackleboxScreen;
 import dev.landofif.tacklebox.ui.Foe;
 import net.minecraft.client.gui.Click;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.entity.EquipmentSlot;
@@ -15,6 +16,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Util;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -82,6 +84,23 @@ public class PowerScreen extends TackleboxScreen {
     @Override
     public boolean mouseScrolled(double mx, double my, double horizontal, double vertical) {
         scroll = Math.max(0, Math.min(Math.max(0, contentH - (height - 8 - TOP)), scroll - (int) (vertical * 24)));
+        return true;
+    }
+
+    /** Tab and the side arrows pick the sort, Enter opens or closes the collections list, up and down scroll. */
+    @Override
+    public boolean keyPressed(KeyInput input) {
+        int key = input.key();
+        boolean back = key == GLFW.GLFW_KEY_LEFT || key == GLFW.GLFW_KEY_TAB && (input.modifiers() & GLFW.GLFW_MOD_SHIFT) != 0;
+        if (key == GLFW.GLFW_KEY_TAB || key == GLFW.GLFW_KEY_LEFT || key == GLFW.GLFW_KEY_RIGHT) {
+            sort = TriggerListScreen.wrap(sort, back ? -1 : 1, SORTS.length);
+        } else if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER || key == GLFW.GLFW_KEY_SPACE) {
+            allCollections = !allCollections;
+        } else if (key == GLFW.GLFW_KEY_UP || key == GLFW.GLFW_KEY_DOWN) {
+            return mouseScrolled(0, 0, 0, key == GLFW.GLFW_KEY_UP ? 1 : -1);
+        } else {
+            return super.keyPressed(input);
+        }
         return true;
     }
 

@@ -8,7 +8,7 @@ import net.minecraft.client.gui.DrawContext;
 import java.util.List;
 
 /**
- * "Slots left" (luna, 2026-11-15): how many of your 36 inventory slots (hotbar and the 27 above it) are empty, shown once that
+ * "Slots left": how many of your 36 inventory slots (hotbar and the 27 above it) are empty, shown once that
  * is at or under a number you set ({@code slotsLeftAt}; 36 shows it always). Red at 0.
  */
 public final class SlotsLeft {

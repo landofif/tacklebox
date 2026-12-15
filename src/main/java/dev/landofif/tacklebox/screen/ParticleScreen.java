@@ -60,7 +60,7 @@ public class ParticleScreen extends TackleboxScreen {
         super.render(ctx, mouseX, mouseY, delta);
         List<OrderedText> hint = textRenderer.wrapLines(Foe.sentence("Click a particle to switch it off or back on. The list has every particle seen since the game started, with how many, so open it after the effect you want gone. A switched off particle is hidden for everyone, your own too."), width - 2 * LEFT);
         for (int i = 0; i < hint.size(); i++) {
-            ctx.drawTextWithShadow(textRenderer, hint.get(i), LEFT, height - 6 - (hint.size() - i) * 10, Foe.FAINT);
+            ctx.drawTextWithShadow(textRenderer, hint.get(i), LEFT, height - 6 - (hint.size() - i) * 10, Foe.DIM);
         }
     }
 

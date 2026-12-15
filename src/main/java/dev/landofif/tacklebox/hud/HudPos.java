@@ -3,11 +3,8 @@ package dev.landofif.tacklebox.hud;
 import java.util.function.BiFunction;
 
 /**
- * Where a hud or chat box sits, kept as the distance to the nearest sides of the window instead of a fixed
- * spot, so it stays against the same edges when the window changes size (F11, split screen). On each axis it
- * is stuck to the side it is closer to: the left or right edge, the top or bottom edge. A hud stuck to the
- * right or bottom keeps its own far edge at that distance, so it stays put when its width changes too.
- * All numbers are gui pixels, hud scale included. Whatever the window does, a hud is pushed back inside it.
+ * Where a hud sits, as the distance to its nearest window edges, so it keeps to them when the window resizes
+ * (docs/huds/positions.md). Gui pixels, hud scale included; a hud is always pushed back inside the window.
  */
 public final class HudPos {
     /** The gap to the left edge, or to the right edge while {@link #right} (the hud's right edge then). */

@@ -64,6 +64,13 @@ public final class SettingsPages {
 
         public void click(double mx, int button) {}
 
+        /** A key on the focused row: {@code dir} 0 for Enter or Space, -1 and 1 for the left and right arrows. */
+        public void key(int dir) {
+            if (dir == 0) {
+                click(0, 0);
+            }
+        }
+
         public void drag(double mx) {}
 
         public boolean drags() {
@@ -108,6 +115,11 @@ public final class SettingsPages {
         public void click(double mx, int button) {
             set.accept(!get.getAsBoolean());
         }
+
+        @Override
+        public void key(int dir) {
+            set.accept(dir == 0 ? !get.getAsBoolean() : dir > 0);
+        }
     }
 
     private static final class Cycle<E extends Enum<E>> extends Row {
@@ -145,6 +157,11 @@ public final class SettingsPages {
         @Override
         public void click(double mx, int button) {
             set.accept(values[Math.floorMod(get.get().ordinal() + (button == 1 ? -1 : 1), values.length)]);
+        }
+
+        @Override
+        public void key(int dir) {
+            click(0, dir < 0 ? 1 : 0);
         }
     }
 
@@ -201,6 +218,12 @@ public final class SettingsPages {
         @Override
         public boolean drags() {
             return true;
+        }
+
+        @Override
+        public void key(int dir) {
+            double v = min + (Math.round((get.getAsDouble() - min) / step) + dir) * step;
+            set.accept(Math.max(min, Math.min(max, v)));
         }
     }
 

@@ -11,13 +11,8 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Shorter tooltips for caught fish (setting shortFishTooltips, docs/display/item-tooltips.md). Display only:
- * the item and its lore are never touched, only the list of lines the client is about to draw.
- *
- * <p>The server starts every lore line with a window prefix (art glyphs in the rarity colour), so a line that
- * is removed takes its slice of the window with it and the rest stays whole. Lines are found by their label
- * or their shape, never by index, because foecollab and F3+H also change the list. A line that is not
- * recognised is left alone.
+ * Shorter tooltips for caught fish (docs/display/item-tooltips.md); only the lines about to be drawn change, never the item.
+ * Lines are found by label or shape, never by index, because foecollab and F3+H also change the list.
  */
 public final class FishTooltip {
     /** How the window prefix on the first segment of every lore line starts. */

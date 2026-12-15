@@ -11,7 +11,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Starting a quest again in /quests (luna 2026-10-30): the difficulty and tier buttons that the quest clicked last had are marked,
+ * Starting a quest again in /quests: the difficulty and tier buttons that the quest clicked last had are marked,
  * so picking the same quest again is two clicks on the marked buttons. The quest list is read while it is drawn (lore
  * {@code ʜᴀʀᴅ ǫᴜᴇsᴛ} and {@code Catch 71x Rare fish}), the start chat line is the fallback. Display only, nothing is clicked.
  */
@@ -24,7 +24,7 @@ public final class QuestRedo {
     private static final Pattern TIER = Pattern.compile("\\bcatch \\d+x (adult|large|rare|epic|legendary)\\b");
     // QUEST » Started a new Hard fishing quest to catch 29x Epic at Cypress Lake
     private static final Pattern STARTED = Pattern.compile("QUEST [>»] Started a new (Easy|Medium|Hard) fishing quest to catch \\d+x (Adult|Large|Rare|Epic|Legendary)\\b");
-    /** The quest list's slots in order (dump 2026-10-29), for a quest item whose name has no number. */
+    /** The quest list's slots in order (from a menu dump), for a quest item whose name has no number. */
     private static final List<Integer> SLOTS = List.of(12, 13, 14, 20, 21, 22, 23, 24);
 
     private static final Map<Integer, Quest> SEEN = new HashMap<>();

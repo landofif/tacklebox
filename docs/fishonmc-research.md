@@ -1,13 +1,13 @@
-# FishOnMC server data — research for a stats + cosmetics mod
+# FishOnMC server data: research for a stats + cosmetics mod
 
 Compiled 2026-10-02 from the two FishOnMC repos in this project:
 
-- **landofif/FOECollab** (`master` @ 47af3e6) — "FishonMC Extras Collab", a mature Fabric QoL mod (v2.6.2). Most server knowledge lives here. Paths below are relative to `src/client/java/io/github/foecollab/`.
-- **landofif/fishonmc-autofish** (@ 6a72173) — used **only as a data source** (resource-pack font map, menu layouts, chat lines). None of its automation (`auto/`, `control/`, `MenuRobot`, `SteerController`) is carried forward.
+- **landofif/FOECollab** (`master` @ 47af3e6): "FishonMC Extras Collab", a mature Fabric QoL mod (v2.6.2). Most server knowledge lives here. Paths below are relative to `src/client/java/io/github/foecollab/`.
+- **landofif/fishonmc-autofish** (@ 6a72173): used **only as a data source** (resource-pack font map, menu layouts, chat lines). None of its automation (`auto/`, `control/`, `MenuRobot`, `SteerController`) is carried forward.
 
 Other repos visible to this account (`mccisland-autofish`, `hypixel-autofish`) are not FishOnMC and were skipped. FOECollab credits two upstreams worth knowing about but not cloned here: `DannyPX/FishOnMC-Extras-R` (GPL-3.0) and the public `FOECollab/FOE-Collab`.
 
-> **Scope guard for the new mod:** read-only observation of chat, titles, scoreboard, tab, boss bar, item NBT and container screens; render-only cosmetics. No input simulation, no auto-clicking menus, no auto-sent commands (FOECollab itself auto-sends `/contest` and `/pay` in places — see §12 — don't copy those).
+> **Scope guard for the new mod:** read-only observation of chat, titles, scoreboard, tab, boss bar, item NBT and container screens; render-only cosmetics. No input simulation, no auto-clicking menus, no auto-sent commands (FOECollab itself auto-sends `/contest` and `/pay` in places, see §12; don't copy those).
 
 > **Style requirement (from luna, 2026-10-02):** all mod-rendered text uses a monospaced, typewriter-style font. Ship it as a font provider under `assets/<modid>/font/` (a TTF with a permissive license, e.g. Courier Prime (OFL) or Special Elite (Apache 2.0)) and apply it with `Style.withFont(...)` on every mod-drawn `Text` (HUDs, screens, title popups, mod chat lines). Leave server glyph text (rarity/rank tags, `U+E000`+ icons) in its original font so the private-use glyphs still render.
 
@@ -24,7 +24,7 @@ Other repos visible to this account (`mccisland-autofish`, `hypixel-autofish`) a
 | Loom | 1.14.7 | 1.17.20 (needs Gradle 9.5+) |
 | Java | 21 | 21 |
 | Config UI | Cloth Config 21.11.153 + ModMenu 17.0.0 | ModMenu optional |
-| Extra | DiscordIPC (rich presence), ProxLib 0.2.1 (vendored, relaxed MC pin) | — |
+| Extra | DiscordIPC (rich presence), ProxLib 0.2.1 (vendored, relaxed MC pin) | - |
 | License | AGPL-3.0-only (+ GPL-3.0 parts from FOE-R) | MIT |
 
 - Server address check: `getCurrentServerEntry().address` contains `fishonmc.net` (`handler/LoadingHandler.java`). Hostname is `play.fishonmc.net`.
@@ -254,7 +254,7 @@ Player level and progress = vanilla `experienceLevel` / `experienceProgress` (Fi
 | lofotenislands | Lofoten Islands | subarctic | salt | gradient |
 | cairns | Cairns | monsoon | salt | A1C2FB |
 | nile | Nile River | arid (from the hippo pet) | fresh | |
-| crewisland | Crew Island | — | — | |
+| crewisland | Crew Island | - | - | |
 
 Spawn hub bounding box: x 95..145, z −58..38 (treated as Cypress Lake).
 
@@ -298,7 +298,7 @@ Still unknown (get an F8 dump, see CLAUDE.md): the `/travel` tooltip format (lev
 
 Additions that the data supports: money from `SELL »`, per-location and per-species counts (`fish`, `location`), heaviest/longest per species (personal records), rod used, weather/moon at catch time, catch rate from scoreboard.
 
-## 10. "Achievements" — what can be detected
+## 10. "Achievements": what can be detected
 
 No explicit server achievement messages or menu were found in either repo. Milestones the mod can detect reliably and turn into cosmetic unlocks:
 

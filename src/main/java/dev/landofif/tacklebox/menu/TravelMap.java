@@ -5,13 +5,8 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * The travel map's geometry (luna, 2026-11-15): the continents as rough outlines drawn in code (no picture file), where each
- * location sits, and the view (zoom and pan). Pure, so the tests run it: {@code screen/TravelMapScreen} draws it over the
- * server's travel menu. The idea of the travel menu as a world map comes from FOE+ (itshaxr/FOE-Plus, TravelMapHandler), which
- * builds on FOE-R (DannyPX) and FOECollab (Kimberlyow); the outlines and positions here are tacklebox's own. No code was copied.
- * <p>
- * The map is a plain longitude/latitude grid from 180 west to 180 east and {@link #TOP} north to {@link #BOTTOM} south; a
- * point on it is (u, v), both 0 to 1.
+ * The travel map's geometry: continent outlines, place positions and the view (docs/menus/travel-map.md). Pure, so the tests
+ * run it. Idea from FOE+ (itshaxr/FOE-Plus, TravelMapHandler); the outlines and positions are tacklebox's own, no code copied.
  */
 public final class TravelMap {
     public static final double TOP = 78, BOTTOM = -58;
@@ -124,13 +119,7 @@ public final class TravelMap {
         return out;
     }
 
-    /**
-     * Pins that would sit on top of each other are pushed apart until each pair is at least {@code min} pixels apart (as far
-     * as 40 rounds get it), so the Gulf coast's five places can all be clicked with the whole world in view. Pins with room
-     * stay where they are.
-     *
-     * @param pts {x, y} per pin, changed in place
-     */
+    /** Pushes pins apart until each pair is {@code min} pixels apart (at most 40 rounds), so crowded coasts stay clickable. In place. */
     public static void spread(double[][] pts, double min) {
         for (int round = 0; round < 40; round++) {
             boolean moved = false;

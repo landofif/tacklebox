@@ -10,14 +10,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * The mini event (luna, 2026-11-15): what the server answers to /minievent, kept for the mini event hud. Pure, so the tests
- * run it: {@link MiniEventHud} feeds it the chat and the catches and sends the command when {@link #due} says so. The idea and
- * the timing (every 10 minutes, shortly after a catch, the answer hidden) come from FOE+ (itshaxr/FOE-Plus, MiniEventHandler),
- * which builds on FOE-R (DannyPX) and FOECollab (Kimberlyow); the answer's format is from luna's logs. No code was copied.
- * <p>
- * An answer is a header ({@code MED SEA MINI EVENT » Ends in 2d 1h 13m 26s}), {@code Daily missions reroll in 18h 13m 26s},
- * then one message per mission, two lines each: {@code  - 🎣 Mediterranean Sea  ✔} and {@code     ┗ (59/100) ∞ x25}
- * (the marks are {@code ∞ xN}, {@code One Timer} and {@code Daily}; a variant is a badge glyph in the name).
+ * The mini event: the server's answer to /minievent (format in docs/huds/mini-event.md). Pure, so the tests run it.
+ * Idea and timing from FOE+ (itshaxr/FOE-Plus), which builds on FOE-R (DannyPX) and FOECollab (Kimberlyow); no code was copied.
  */
 public final class MiniEvent {
     /** How often the command is sent while an event is on, and while none is. */
@@ -144,7 +138,7 @@ public final class MiniEvent {
 
     /**
      * Any other answer to the quiet command: a server line about the mini event that is none of the known announcements.
-     * The server's wording with no event on is not in luna's logs, so this is a guess.
+     * The server's wording with no event on is not in the logs, so this is a guess.
      */
     private static boolean isNoEventReply(String s) {
         String l = s.toLowerCase(Locale.ROOT);
@@ -235,7 +229,7 @@ public final class MiniEvent {
         return missions;
     }
 
-    // ---------------------------------------------------------------- catches
+    // catches
 
     /** What a caught fish is: the location id, variant, size, rarity and fish group from its item data, and its name. */
     public record Fish(String location, String variant, String size, String rarity, String group, String name) {}
@@ -296,7 +290,7 @@ public final class MiniEvent {
         return s == null ? "" : s.toLowerCase(Locale.ROOT).replaceAll("[^a-z]", "");
     }
 
-    // ---------------------------------------------------------------- when to ask
+    // when to ask
 
     /**
      * Called every tick while the hud is on: true when /minievent is to be sent now. The first send is {@link #FIRST} after
@@ -326,7 +320,7 @@ public final class MiniEvent {
         }
     }
 
-    // ---------------------------------------------------------------- the hud
+    // the hud
 
     /** The hud's title: the event as the server names it, "mini event" before the first answer. */
     public static String title() {

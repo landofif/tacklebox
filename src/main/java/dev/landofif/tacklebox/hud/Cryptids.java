@@ -9,14 +9,14 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * What can be caught where right now, and when the next chance comes (luna, 2026-11-01): the cryptids of moons, rainbows and
+ * What can be caught where right now, and when the next chance comes: the cryptids of moons, rainbows and
  * the in-game clock, lightning in a bottle in storms, and the fabled fish. Pure, so the tests run it: {@link CryptidHud} feeds it
  * the chat state, the clock and the time.
  */
 public final class Cryptids {
-    /** A moon rises every 160 minutes to the second and lasts 600 seconds (luna's logs, 75 moons 2026-09-05 to 11-01). */
+    /** A moon rises every 160 minutes to the second and lasts 600 seconds (75 logged moons, 2026-09-05 to 11-01). */
     public static final long CYCLE = 160 * 60_000L, MOON_LENGTH = 600_000L;
-    /** The last moonrise in luna's logs (2026-11-01 18:42:55 Middle European time), until the mod sees one itself. */
+    /** The last logged moonrise (2026-11-01 18:42:55 Middle European time), until the mod sees one itself. */
     public static final long SEEN_RISE = 1_793_554_975_000L;
     /** Real milliseconds per in-game minute: a game day is 20 real minutes, like vanilla (assumed; 8 days are the 160 minute cycle). */
     static final double MS_PER_GAME_MINUTE = 1_200_000 / 1440.0;

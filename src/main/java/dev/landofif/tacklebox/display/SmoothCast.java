@@ -7,11 +7,8 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.projectile.FishingBobberEntity;
 
 /**
- * Smooth cast (from fishutils). The client simulates your bobber's flight itself, but every tick it also
- * lerps toward the last position the server sent, which lags behind on a slow connection: the bobber
- * jerks back, then flies the whole path again. While your own bobber is in the air the server updates
- * are ignored (see EntityInterpolationMixin); once it touches water or ground they apply again, so where
- * it rests stays exact. Other entities, other players bobbers included, are never touched.
+ * Smooth cast (from fishutils): server updates for your own bobber are ignored while it flies (EntityInterpolationMixin), so
+ * it does not jerk back on a slow connection; they apply again once it lands. Other entities are never touched.
  */
 public final class SmoothCast {
     private static int trackedId = -1;

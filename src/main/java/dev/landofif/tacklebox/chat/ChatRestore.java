@@ -34,11 +34,8 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Chat back after a reconnect or a restart (fishonmc only): when vanilla clears chat on disconnect
- * (ChatHudMixin, top of ChatHud.clear) the newest lines of vanilla chat and every box's lines are
- * written to config/tacklebox/chat-restore.json. On the next join, empty chat and empty boxes get
- * them back under a gray line with the date they were saved. Restored lines skip hide rules,
- * triggers, stacking and box routing: they go straight into the lists.
+ * Chat back after a reconnect or restart (fishonmc only, docs/chat/chat.md): saved when vanilla clears chat, given back on the
+ * next join. Restored lines skip hide rules, triggers, stacking and box routing.
  */
 public final class ChatRestore {
     private static final Logger LOG = LoggerFactory.getLogger("tacklebox");
@@ -70,7 +67,7 @@ public final class ChatRestore {
         return Foe.text("── " + DATE.withZone(zone).format(Instant.ofEpochMilli(savedAt)).toLowerCase(Locale.ROOT) + " ──").formatted(Formatting.DARK_GRAY);
     }
 
-    // ------------------------------------------------------------------ game side
+    // game side
 
     /** On join: remember the server, and put the saved chat back. */
     public static void join(RegistryWrapper.WrapperLookup lookup) {
@@ -130,7 +127,7 @@ public final class ChatRestore {
         return registries == null ? JsonOps.INSTANCE : registries.getOps(JsonOps.INSTANCE);
     }
 
-    // ------------------------------------------------------------------ file
+    // file
 
     static void write(Path path, Snapshot snap, DynamicOps<JsonElement> ops) {
         JsonObject root = new JsonObject();

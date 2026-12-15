@@ -59,7 +59,7 @@ public class TackleboxSettings {
         }
     }
 
-    // ---- look (foecollabs, see ui/Foe) ----
+    // look (foecollabs, see ui/Foe)
     /** Chests, the inventory and fishonmc menus as one box with no slot boxes (drops the server's menu art). */
     public boolean flatMenus;
     /** What shows behind the box-less menus (display/MenuBackground): a colour and a picture, each in percent opacity (0 = none). */
@@ -118,7 +118,7 @@ public class TackleboxSettings {
     public boolean equipHud;
     public int lookVersion = 1;
 
-    // ---- fishonmc menu (see menu/FishMenu) ----
+    // fishonmc menu (see menu/FishMenu)
     /** Show the main menu and /travel as the mods own screens instead of the chest gui. */
     public boolean fishMenu;
     /**
@@ -129,7 +129,7 @@ public class TackleboxSettings {
     public HudPos questsPos, levelBarsPos, boostsPos, nowPlayingPos, serverHudPos, eventPos, cryptidPos;
     /** The quests left hud: whether it shows. */
     public boolean questsHud;
-    /** The "quests left" title above the hud; off by default, like every hud heading (luna, 2026-11-17: "remove those titles by default"). */
+    /** The "quests left" title above the hud; off by default, like every hud heading. */
     public boolean questsHeading;
     public int questsX = 4;
     public int questsScale = 100;
@@ -153,7 +153,7 @@ public class TackleboxSettings {
     public HudAlign levelBarsAlign = HudAlign.LEFT;
     /** The active boosts hud (hud/BoostsHud): boosters, chummer, weather events and moon, where it sits. */
     public boolean boostsHud;
-    /** The "active" title above the hud; off by default, like every hud heading (luna, 2026-11-17: "remove those titles by default"). */
+    /** The "active" title above the hud; off by default, like every hud heading. */
     public boolean boostsHeading;
     public int boostsX = 182;
     public int boostsScale = 100;
@@ -161,7 +161,7 @@ public class TackleboxSettings {
     public HudAlign boostsAlign = HudAlign.LEFT;
     /** The event hud (hud/EventHud): points, next threshold and its rewards, placement, read from /event. */
     public boolean eventHud;
-    /** The event's name above the hud; off by default, like every hud heading (luna, 2026-11-17: "remove those titles by default"). */
+    /** The event's name above the hud; off by default, like every hud heading. */
     public boolean eventHeading;
     /** Whether the event hud lists the missions you have progressed, and the finished ones too. */
     public boolean eventMissions = true;
@@ -180,7 +180,7 @@ public class TackleboxSettings {
     public boolean dropsMigrated;
     /** The cryptids hud (hud/CryptidHud): what can be caught where now and what comes next; the popups when an event starts. */
     public boolean cryptidHud;
-    /** The "cryptids" title above the hud; off by default, like every hud heading (luna, 2026-11-17: "remove those titles by default"). */
+    /** The "cryptids" title above the hud; off by default, like every hud heading. */
     public boolean cryptidHeading;
     public boolean cryptidPopups = true;
     /** The kinds of event switched off, from {@code Cryptids.KINDS}: hidden from the hud and the popups. */
@@ -297,7 +297,7 @@ public class TackleboxSettings {
     public int menuSize = 100;
     public int presetsSize = 100;
 
-    // ---- chat ----
+    // chat
     /** Lines matching one of these never show in chat. */
     public java.util.List<dev.landofif.tacklebox.chat.ChatFilter> chatFilters = new java.util.ArrayList<>();
     /**
@@ -332,11 +332,11 @@ public class TackleboxSettings {
     /** Command aliases, see input/CommandAliases. */
     public java.util.List<dev.landofif.tacklebox.input.CommandAliases.Entry> aliases = new java.util.ArrayList<>();
 
-    // ---- word swaps (see display/WordSwap) ----
+    // word swaps (see display/WordSwap)
     public boolean wordSwap = true;
     public java.util.List<dev.landofif.tacklebox.display.WordSwap.Entry> words = new java.util.ArrayList<>();
 
-    // ---- bobber behaviour (only you see these) ----
+    // bobber behaviour (only you see these)
     /** Hold the bobber still on the water instead of bobbing (it still dips on a bite). */
     public boolean stillBobber;
     /** Show your own cast flying smoothly instead of snapping back on a laggy server. */
@@ -344,7 +344,7 @@ public class TackleboxSettings {
     /** Hide other players bobbers and their lines. */
     public boolean hideOtherBobbers = false;
 
-    // ---- world (only you see these) ----
+    // world (only you see these)
     /** Hide the rank / name / power tag the server puts over your own head. */
     public boolean hideOwnNametag = false;
     /** Hide every players nametag, the servers and the vanilla one. */
@@ -373,7 +373,7 @@ public class TackleboxSettings {
     /** After F2, copy the screenshot to the clipboard (wl-copy) and show it in the top right with an open button (display/ScreenshotPreview). */
     public boolean screenshotPreview;
 
-    // ---- bobber looks (only you see these) ----
+    // bobber looks (only you see these)
     public BobberSkin bobberSkin = BobberSkin.DEFAULT;
     /** Also show your skin on other players' bobbers. */
     public boolean skinEveryone = false;
@@ -381,7 +381,7 @@ public class TackleboxSettings {
     /** RGB of your own fishing line. */
     public int lineColor = 0x3FA9F5;
 
-    // ---- bobber timer and bite notification (display/BobberTimer, screen/BobberScreen) ----
+    // bobber timer and bite notification (display/BobberTimer, screen/BobberScreen)
     public TimerMode timerMode = TimerMode.HUD;
     /** Count up from the cast, or count down to the predicted bite (display/BiteCountdown). */
     public TimerStyle timerStyle = TimerStyle.UP;
@@ -443,7 +443,7 @@ public class TackleboxSettings {
         }
     }
 
-    // ---- catch title (display/CatchTitle): the caught fish's picture over two lines ----
+    // catch title (display/CatchTitle): the caught fish's picture over two lines
     public boolean catchTitle = false;
     /** The server's fish art on top, and how tall it is in percent (100 = 32 pixels at size 100). */
     public boolean catchImage = true;
@@ -471,7 +471,7 @@ public class TackleboxSettings {
     /** Hide the server's own catch title and subtitle while the catch title is on. */
     public boolean catchHideTitle = true;
 
-    // ---- water rings (display/WaterRings): at your own bobber while a fish swims in, behind the fish, where you caught it ----
+    // water rings (display/WaterRings): at your own bobber while a fish swims in, behind the fish, where you caught it
     public boolean waterFx = false;
     public boolean waterBiteRings = true;
     public boolean waterWake = true;
@@ -482,7 +482,7 @@ public class TackleboxSettings {
     /** RGB of the bite rings and the wake; the catch ring takes the fish's rarity colour. */
     public int waterColor = 0xD8F0FF;
 
-    // ---- big catch moment (display/BigCatch): fabled, trophy, mythical and gigantic fish ----
+    // big catch moment (display/BigCatch): fabled, trophy, mythical and gigantic fish
     public boolean bigCatch = false;
     public boolean bigFabled = true;
     public boolean bigTrophy = true;
@@ -494,7 +494,7 @@ public class TackleboxSettings {
     /** Percent; how strong the edge glow gets at its peak. */
     public int bigGlowOpacity = 35;
 
-    // ---- viewmodel (held item) ----
+    // viewmodel (held item)
     public boolean viewmodel = false;
     public double vmScale = 1.0;
     public double vmX = 0;

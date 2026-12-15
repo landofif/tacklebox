@@ -8,7 +8,7 @@ import java.util.Locale;
 
 /**
  * The 17 fishing locations (docs/fishonmc-research.md section 7, minus crew island) and the bait strategies
- * luna and a friend noted down. The pictures are the items the server puts in the menu.
+ * two players noted down. The pictures are the items the server puts in the menu.
  */
 public final class Locations {
     /** {@code name} is the short name that is shown; {@code key} is matched against a menu item's name; {@code wiki} is the wiki table's spelling. */
@@ -38,7 +38,7 @@ public final class Locations {
             new Location("nile", "nile", "nile", "nile river"));
 
     /**
-     * The server's names that are shown shorter, lowercase and as the server writes them: the names luna chose on 2026-11-15, the
+     * The server's names that are shown shorter, lowercase and as the server writes them: the owner's chosen names, the
      * ones foecollab uses. Longest first, so "toledo bend reservoir" goes before "toledo bend".
      */
     private static final String[][] SHORT = both(
@@ -91,7 +91,7 @@ public final class Locations {
     /** The /travel colours: the server adds "*FRENZY!*" to the name of a place in a frenzy; the fabled event's place is from chat. */
     public static final int FRENZY = 0xFF2E8B3A, FABLED = 0xFFE0413A;
 
-    /** The colour of a /travel item by its full name (all fonts), 0 for none. A frenzy goes before the fabled event (luna 2026-10-29). */
+    /** The colour of a /travel item by its full name (all fonts), 0 for none. A frenzy goes before the fabled event. */
     public static int mark(String name, String fabledPlace) {
         if (name.toLowerCase(Locale.ROOT).contains("frenzy")) {
             return FRENZY;

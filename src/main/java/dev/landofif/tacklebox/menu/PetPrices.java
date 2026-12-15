@@ -16,11 +16,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The pet price table (luna, 2026-11-15) from the FishOnMC community's pet price sheet, a Google Sheet: rating bands down
- * the side, rarities across, a "Max Scale/Luck" column and notes. Downloaded as CSV at most once a day and kept on disk
- * ({@code config/tacklebox/petprices.csv}), so a restart does not download it again. The cells are shown exactly as the
- * sheet writes them. The screen, the once a day rule and the sheet come from FOE+ (itshaxr/FOE-Plus, PetPriceSheetHandler),
- * which builds on FOE-R (DannyPX) and FOECollab (Kimberlyow); no code was copied.
+ * The community pet price sheet, downloaded as CSV at most once a day and kept on disk (docs/menus/pet-prices.md).
+ * From FOE+ (itshaxr/FOE-Plus, PetPriceSheetHandler), which builds on FOE-R and FOECollab; no code was copied.
  */
 public final class PetPrices {
     /** The sheet, for the credit on the screen. */
@@ -36,7 +33,7 @@ public final class PetPrices {
 
     private PetPrices() {}
 
-    // ---------------------------------------------------------------- pure
+    // pure
 
     /** A CSV text as rows of cells: quoted cells with commas, doubled quotes and line breaks, CRLF or LF. */
     public static List<List<String>> parse(String csv) {
@@ -126,7 +123,7 @@ public final class PetPrices {
         return "updated " + (min < 1 ? "just now" : min < 60 ? min + "m ago" : min < 48 * 60 ? min / 60 + "h ago" : min / 1440 + "d ago");
     }
 
-    // ---------------------------------------------------------------- disk and download
+    // disk and download
 
     static List<List<String>> load(Path file) {
         try {

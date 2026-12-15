@@ -20,6 +20,11 @@ luna found triggers late and plain next to skyblock mods. Before, every trigger 
 - **Different trigger replaces.** It clears the screen and shows alone (luna: "if its two different ones then just show the later one"). There is no queue.
 - **Entrance.** Every animation starts at 40% opacity and reaches full over the fade-in. POP starts at 70% size and settles with a small overshoot. Total time is still in + stay + out.
 
+## Trigger list (`screen/TriggerListScreen`)
+
+- One 200 ms fade in, nothing slides, staggers or pops (2026-12-14; the rows used to pop in one after another with an overshoot).
+- Keys: Tab or up and down walk the rows and then the bar buttons, Enter edits a row or presses a button, Space switches a row on or off, Shift+up and down reorder, Ctrl+C copies the share code, Delete asks to delete. A light ring marks the focus once a key moved it. Test: `TriggerListKeysTest`. Not run in game yet.
+
 ## Totem item lookup
 
 `TotemPop.show(spec)` gets the totem field after placeholders are filled:

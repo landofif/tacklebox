@@ -19,7 +19,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Your catches, read by tacklebox itself (2026-10-30, it used foecollab's catch hook before): a title that is one glyph in
+ * Your catches, read by tacklebox itself, not from foecollab's catch hook: a title that is one glyph in
  * U+E000-E999 is the caught fish's icon, then within 3 seconds a fish stack turns up in your inventory whose {@code catcher}
  * is you and whose {@code id} was not there when the title came (research section 3). A catch with a full inventory (the
  * fish drops on the ground) is missed.

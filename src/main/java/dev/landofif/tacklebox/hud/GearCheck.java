@@ -9,7 +9,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Wrong pet and wrong armor for the place you are at (luna, 2026-11-15). Pure, so the tests run it: {@link GearWarning} feeds
+ * Wrong pet and wrong armor for the place you are at. Pure, so the tests run it: {@link GearWarning} feeds
  * it the location, the chat and what you wear. Every location has one pet of its own, and armor fits a climate; the table and
  * the idea come from FOE+ (itshaxr/FOE-Plus, FEATURES.md and its gear warning), which builds on FOE-R (DannyPX) and FOECollab
  * (Kimberlyow, whose own warning this stands in for). No code was copied.
@@ -89,13 +89,7 @@ public final class GearCheck {
     /** A worn armor piece: which one ("chestplate") and the climate id from its item data. */
     public record Armor(String piece, String climate) {}
 
-    /**
-     * The hud rows for what does not fit at {@code here}; empty when all is fine, when {@code here} is null, or when no pet is
-     * known and the armor fits.
-     *
-     * @param pet      the equipped pet's id, "" when none or not known yet
-     * @param hasRight whether the place's own pet is in the inventory
-     */
+    /** The hud rows for what does not fit at {@code here}; {@code pet} is "" when none or not known yet. Empty when all is fine. */
     public static List<TextHud.Row> rows(Place here, String pet, boolean hasRight, List<Armor> worn) {
         List<TextHud.Row> rows = new ArrayList<>();
         if (here == null) {

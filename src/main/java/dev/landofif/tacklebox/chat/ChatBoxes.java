@@ -1,6 +1,7 @@
 package dev.landofif.tacklebox.chat;
 
 import dev.landofif.tacklebox.ui.Foe;
+import dev.landofif.tacklebox.ui.Hypr;
 import dev.landofif.tacklebox.TackleboxSettings;
 import dev.landofif.tacklebox.hud.HudPos;
 import dev.landofif.tacklebox.trigger.Trigger;
@@ -83,7 +84,7 @@ public final class ChatBoxes {
 
     /**
      * A saved crew box that still has only the default crew chat rule gets the crews tag rule too.
-     * One that luna edited (other rules, or the crews rule already there) is left alone.
+     * One the player edited (other rules, or the crews rule already there) is left alone.
      */
     public static void addCrewsRule(List<ChatBox> list) {
         for (ChatBox b : list) {
@@ -151,7 +152,7 @@ public final class ChatBoxes {
         return true;
     }
 
-    // ------------------------------------------------------------------ layout
+    // layout
 
     /** Where a box is on screen: x, y, width, height in gui units. */
     public static int[] rect(ChatBox box, int screenW, int screenH) {
@@ -244,7 +245,7 @@ public final class ChatBoxes {
         return all.subList(start, end);
     }
 
-    // ------------------------------------------------------------------ drawing
+    // drawing
 
     /** Chat is open, or the peek key is held (chat/ChatPeek). */
     public static boolean chatOpen() {
@@ -284,7 +285,7 @@ public final class ChatBoxes {
 
         if (highlight) { // the move screen outlines the box and names it, so you can find it
             ctx.drawStrokedRectangle(x, y, w, h, Foe.ACCENT);
-            Text title = Foe.text(box.name.isBlank() ? "chat" : box.name).withColor(Foe.TITLE & 0xFFFFFF);
+            Text title = Foe.text(box.name.isBlank() ? "chat" : box.name).withColor(Hypr.acc2() & 0xFFFFFF);
             ctx.drawTextWithShadow(tr, title, x, y >= 11 ? y - 11 : y + h + 2, 0xFFFFFFFF);
         }
 
@@ -332,7 +333,7 @@ public final class ChatBoxes {
         return r;
     }
 
-    // ------------------------------------------------------------------ chat open: mouse
+    // chat open: mouse
 
     /** The enabled, shown box under the mouse, or null. */
     public static ChatBox at(double mx, double my) {

@@ -6,11 +6,8 @@ import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
 /**
- * Turns a trigger's pattern into a compiled regex and matches chat lines against it.
- *
- * <p>Chat lines are normalised first: FishOnMC's private-use icon glyphs are removed, runs of
- * whitespace collapse to one space, and {@code »} is treated the same as {@code >} so people can
- * type {@code QUESTS > Quest} on a normal keyboard.
+ * A trigger's pattern as a regex. Chat lines are normalised first: icon glyphs removed, whitespace collapsed, and {@code »}
+ * read as {@code >} so people can type it on a normal keyboard.
  */
 public final class Matcher {
     /** Result of a match: the captured values by name (plus "message"), and where each one is in the normalized line ({start, end}). */

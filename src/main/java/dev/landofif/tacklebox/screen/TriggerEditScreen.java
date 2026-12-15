@@ -22,15 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
-/**
- * Edits one trigger in three steps, shown as tabs:
- * <ol>
- *   <li><b>When</b>: which chat message to react to, with a live "does it match?" tester.</li>
- *   <li><b>Title</b>: what to show on screen and how it animates.</li>
- *   <li><b>Sound</b>: what to play.</li>
- * </ol>
- * Changes go into a draft; nothing is saved until "Save". "Preview" fires the draft right here.
- */
+/** Edits one trigger in three tabs (when, title, sound). Changes go into a draft: nothing is saved until "save". */
 public class TriggerEditScreen extends TackleboxScreen {
     private enum Tab {
         WHEN("1. when"), TITLE("2. title"), TOTEM("3. totem"), SOUND("4. sound");
@@ -126,7 +118,7 @@ public class TriggerEditScreen extends TackleboxScreen {
                 .dimensions(left + (bw + 4) * 2, by, bw, 20).build());
     }
 
-    // ------------------------------------------------------------------ tabs
+    // tabs
 
     private void initWhen() {
         int y = FIRST_ROW;
@@ -278,7 +270,7 @@ public class TriggerEditScreen extends TackleboxScreen {
         addDrawableChild(new ValueSlider(left + half + 4, y, half, 20, "gap", 0.05, 2, 0.05, "s", s.secondsBetween, v -> s.secondsBetween = v));
     }
 
-    // ------------------------------------------------------------------ actions
+    // actions
 
     private void switchTab(Tab next) {
         this.tab = next;
@@ -323,7 +315,7 @@ public class TriggerEditScreen extends TackleboxScreen {
         client.setScreen(parent);
     }
 
-    // ------------------------------------------------------------------ rendering
+    // rendering
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
@@ -438,7 +430,7 @@ public class TriggerEditScreen extends TackleboxScreen {
         return String.format(java.util.Locale.ROOT, "#%06x", rgb & 0xFFFFFF);
     }
 
-    // ------------------------------------------------------------------ helpers
+    // helpers
 
     private TextFieldWidget textField(int y, String value, int maxLength, Consumer<String> onChange, String placeholder) {
         TextFieldWidget f = new TextFieldWidget(textRenderer, fieldX, y, fieldW, 20, Text.empty());

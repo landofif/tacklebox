@@ -135,7 +135,7 @@ public final class BobberTimer {
         return String.format(java.util.Locale.ROOT, "%." + s.timerDecimals + "f", seconds) + (s.timerSuffix ? "ꜱ" : "");
     }
 
-    // ---------------------------------------------------------------- hud
+    // hud
 
     public static void renderHud(DrawContext ctx) {
         MinecraftClient client = MinecraftClient.getInstance();
@@ -232,7 +232,7 @@ public final class BobberTimer {
         return new int[]{Math.round(cx - w * scale / 2), Math.round(cy - h * scale / 2), Math.round(w * scale), Math.round(h * scale)};
     }
 
-    // ---------------------------------------------------------------- over the bobber
+    // over the bobber
 
     /**
      * The timer over the bobber, drawn in the hud at the bobber's projected spot: text drawn in the world is

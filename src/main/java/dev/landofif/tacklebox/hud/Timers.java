@@ -7,14 +7,8 @@ import java.util.function.LongFunction;
 import java.util.regex.Pattern;
 
 /**
- * The server's shop clocks and your votes (pure, the tests run it). The idea and the cosmetic store and vote facts come from
- * FOE+ (itshaxr/FOE-Plus, StoreTimerHandler); the tackle shop grid is checked against luna's logs.
- * <p>
- * Tackle shop: restocks every 4 hours at 23, 3, 7, 11, 15 and 19 UTC. All 52 {@code TACKLE SHOP » » Tackle items restocked!} lines
- * in luna's logs (2026-10-07 to 11-14) are on that grid, through both the EU and the US clock change, so it is a fixed UTC grid
- * and needs no saved anchor. Cosmetic store: resets at midnight UTC (from FOE+, no chat line for it, not seen in game yet).
- * Votes: every {@code VOTE » You received ...} line is one vote and counts until midnight UTC, when the votes reset (luna, 2026-11-17);
- * 7 sites (from FOE+).
+ * The server's shop clocks and your votes (docs/huds/timers.md); pure, so the tests run it. The tackle shop is a fixed UTC grid,
+ * so it needs no saved anchor. Idea and store and vote facts from FOE+ (itshaxr/FOE-Plus, StoreTimerHandler).
  */
 public final class Timers {
     public static final long TACKLE_PERIOD = 4L * 60 * 60 * 1000;

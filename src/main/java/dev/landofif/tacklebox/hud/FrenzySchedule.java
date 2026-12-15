@@ -7,7 +7,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.function.LongFunction;
 
 /**
- * The fish frenzy cycles (luna's sheet, in Middle European time): a cycle starts every 3 hours at 01, 04, ... 22 o'clock, a frenzy
+ * The fish frenzy cycles (from a player's sheet, in Middle European time): a cycle starts every 3 hours at 01, 04, ... 22 o'clock, a frenzy
  * can spawn in the first 2 hours of it and then lasts 1 hour from its own spawn, so the next window always opens on time.
  */
 final class FrenzySchedule {

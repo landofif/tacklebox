@@ -8,13 +8,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Reads the hologram a placed chummer carries (docs/huds/chummer-range.md): a text display whose lines are
- * {@code Chummer™}, the rarity tag glyph, {@code Activated by <name>}, a blank line, {@code Bite Speed: +75} and
- * {@code 14m 55s Remaining}. Pure string code, so the tests run it without the game.
- *
- * <p>A chummer is found by its first line plus the {@code Activated by} line, never by the player head under it
- * (the same skin and name show up on a lot of decoration). Server glyphs (private use and hangul) are dropped
- * from every line before matching; the rarity glyph is read from the raw line first.
+ * Reads a placed chummer's hologram (docs/huds/chummer-range.md). Found by its first line plus {@code Activated by}, never by
+ * the player head under it, which decorations reuse. Pure string code, so the tests run it.
  */
 public final class ChummerText {
     private static final String HEADER = "chummer™";

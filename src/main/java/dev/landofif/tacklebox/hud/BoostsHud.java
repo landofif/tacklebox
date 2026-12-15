@@ -20,7 +20,7 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
- * What is switched on right now, read from chat lines only (the boss bar and scoreboard are not reliable, luna 2026-10-09): player
+ * What is switched on right now, read from chat lines only (the boss bar and scoreboard are not reliable): player
  * boosters with a countdown (the line names the length), the chummer, and the weather events and moon that {@link ServerHud}
  * already tracks. Text with a shadow and no box, like the quests left hud.
  */
@@ -142,7 +142,7 @@ public final class BoostsHud {
         chummerEnd = 0;
     }
 
-    /** Each row's words in the colours chat gives them (luna 2026-10-28), so the timers stay white. */
+    /** Each row's words in the colours chat gives them, so the timers stay white. */
     static List<Row> rows() {
         long now = System.currentTimeMillis();
         List<Row> rows = new ArrayList<>();

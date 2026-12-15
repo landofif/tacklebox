@@ -10,13 +10,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Dry streak chat messages (luna, 2026-11-15): when a rare drop finally lands, a chat line says how many catches it took,
- * the catch that brought it included. Pure, so the tests run it: {@link DryStreakChat} feeds it the catches and the chat.
- * The idea comes from FOE+ (itshaxr/FOE-Plus), which builds on FOE-R (DannyPX) and FOECollab (Kimberlyow); no code was copied.
- * <p>
- * Pets, shards, infusion capsules and lightning bottles are announced by the server's own {@code PET DROP!} and
- * {@code RARE CATCH!} lines; variants and gigantic fish are read from the caught fish. Capsules only count catches in a
- * blood moon and bottles only catches in a storm, since that is when they drop.
+ * Dry streak chat messages (docs/chat/dry-streaks.md). Pure, so the tests run it; {@link DryStreakChat} feeds it.
+ * Idea from FOE+ (itshaxr/FOE-Plus), which builds on FOE-R (DannyPX) and FOECollab (Kimberlyow); no code was copied.
  */
 public final class DryStreaks {
     /** A kind of drop with its own switch and text. */
@@ -70,13 +65,7 @@ public final class DryStreaks {
         return kind == null ? null : new Drop(kind, item, m.group(1) == null ? 1 : Integer.parseInt(m.group(1)), "");
     }
 
-    /**
-     * An own catch: counts it for every kind and returns the chat lines for a variant or gigantic fish (kinds in {@code on} only).
-     *
-     * @param dry  the saved counts, changed here
-     * @param text the edited texts by kind; a kind without one uses its default
-     * @param name the fish's name for the line
-     */
+    /** An own catch: counts it for every kind (changing {@code dry}) and returns the lines for a variant or gigantic fish in {@code on}. */
     public static List<String> onCatch(Map<String, Integer> dry, Set<String> on, Map<String, String> text, String name, String variant,
                                        String size, boolean bloodMoon, boolean storm, long now) {
         for (String kind : LINE_KINDS) {

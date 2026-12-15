@@ -11,14 +11,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Parses user-typed text with colour codes into styled segments rendered in the game font.
- *
- * <p>Supported codes: {@code &0-&9 &a-&f} (colours), {@code &l} bold, {@code &o} italic,
- * {@code &n} underline, {@code &m} strikethrough, {@code &r} reset, and {@code &#RRGGBB} for any
- * hex colour. Use {@code &&} for a literal ampersand.
- *
- * <p>Segments are kept (rather than only a {@link Text}) so the typewriter animation can reveal
- * the text one character at a time without losing styles.
+ * User text with colour codes as styled segments: {@code &0-&9 &a-&f}, {@code &l &o &n &m &r}, {@code &#RRGGBB}, {@code &&}
+ * for a literal ampersand. Kept as segments so the typewriter animation can reveal it a character at a time.
  */
 public final class RichText {
     public record Segment(String text, Style style) {}

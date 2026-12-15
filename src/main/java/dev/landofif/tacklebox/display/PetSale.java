@@ -23,13 +23,8 @@ import java.util.WeakHashMap;
 import java.util.function.Supplier;
 
 /**
- * What the pet store would pay for a pet in the auction house, next to what it costs (setting petProfitMarks,
- * docs/display/pet-profit.md). Display only: it reads the listing's item data and changes the tooltip lines
- * and a tint the client draws, never the item.
- *
- * <p>The payout was worked out from luna's pasted {@code SELL} lines (2026-10-16): it only depends on the pet's
- * rating (the average of its four {@code percent_max} stats, the same number the lore shows as "rating") and
- * its rarity, and it doubles with every 10 points of rating.
+ * What the pet store pays for an auction house pet, next to its price (docs/display/pet-profit.md); tooltip and tint only.
+ * The payout depends only on rating and rarity, and doubles with every 10 points of rating.
  */
 public final class PetSale {
     /** What the store pays for a 50% pet. Rarities not in here have no sell samples yet, so they get no mark. */
@@ -90,7 +85,7 @@ public final class PetSale {
 
     /**
      * Slots are asked every frame and the item data is big, so each stack is read once (stacks are replaced when the
-     * page changes). Synchronized: a bare WeakHashMap here froze the client in an endless get() on 2026-10-16.
+     * page changes). Synchronized: a bare WeakHashMap here froze the client in an endless get().
      */
     private static final Map<Object, Optional<Sale>> CACHE = Collections.synchronizedMap(new WeakHashMap<>());
 

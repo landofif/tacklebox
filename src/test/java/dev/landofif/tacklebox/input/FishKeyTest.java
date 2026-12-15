@@ -223,4 +223,17 @@ class FishKeyTest {
         FishKey.step(1, true, false, true, true);
         assertFalse(FishKey.blockUse());
     }
+
+    /** Without a rod (or off FishOnMC) the fish key is the game's use key: it holds right click for as long as it is held. */
+    @Test
+    void withoutARodTheKeyHoldsTheUseKey() {
+        assertTrue(FishKey.drivesUse(true, true, false));
+        assertFalse(FishKey.drivesUse(false, true, false));
+    }
+
+    @Test
+    void aRodOrASharedKeyLeavesTheUseKeyAlone() {
+        assertFalse(FishKey.drivesUse(true, false, false));
+        assertFalse(FishKey.drivesUse(true, true, true));
+    }
 }

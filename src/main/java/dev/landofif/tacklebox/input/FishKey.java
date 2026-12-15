@@ -15,16 +15,9 @@ import net.minecraft.util.PlayerInput;
 import java.util.Optional;
 
 /**
- * The fish key (luna 2026-11-11): one key for fishing, as a rebind. With a rod in hand a press is one right click (cast,
- * reel in, start the minigame, cast again), and while the reeling minigame is on screen the key is sneak for as long as
- * it is held. Every input is the player's own press: nothing is sent on a bite, on a timer or when the minigame ends, and
- * holding the key never clicks again (key repeat is ignored). Bound to the same button as the game's use key (right
- * mouse) the game keeps making the right clicks, and the mod only turns the button into sneak during the minigame.
- *
- * The only game state read is "the minigame is on screen": the action bar carries the minigame in the fishing_1/2/3
- * fonts (research section 2). It is over, and the key a right click again, at the first of: the catch title, an empty
- * action bar, an action bar line that is not the minigame (the +xp line), or no new frame for a short while. And the
- * key is never sneak without the bobber out: it stays out for the whole minigame and is gone the moment the fish is caught.
+ * The fish key (docs/keys/fish-key.md): a press is one right click with a rod, held is sneak during the reeling minigame.
+ * Every input is the player's own press: nothing on a bite, a timer or the minigame's end, and key repeat is ignored.
+ * Without a rod it is the game's use key, so eating, blocks and entities work as with right mouse.
  */
 public final class FishKey {
     /** The gap that ends the minigame before the frame rhythm is known, and its bounds once it is. */
@@ -38,7 +31,7 @@ public final class FishKey {
     private static long lastFrame, longest, quietUntil;
     private static int frames;
 
-    private static boolean held, sneak, blockUse;
+    private static boolean held, sneak, blockUse, drivingUse;
 
     private FishKey() {}
 
@@ -114,7 +107,7 @@ public final class FishKey {
         return minigame;
     }
 
-    /** The bobber is out for the whole minigame and gone when the fish is caught (luna 2026-11-13): without it, a right click. */
+    /** The bobber is out for the whole minigame and gone when the fish is caught: without it, a right click. */
     public static boolean minigame(long now, boolean bobberOut) {
         if (!bobberOut) {
             minigame = false;
@@ -145,13 +138,21 @@ public final class FishKey {
         return pressed && ready && !inMinigame && !shared;
     }
 
+    /**
+     * Whether the fish key holds the game's use key down this tick: held, with no rod to fish with ({@code plain}), and not
+     * already on the use key's own button.
+     */
+    static boolean drivesUse(boolean down, boolean plain, boolean shared) {
+        return down && plain && !shared;
+    }
+
     /** On a shared key: the game's own right click is dropped (MinecraftClientMixin) while the button means sneak. */
     public static boolean blockUse() {
         return blockUse;
     }
 
     /**
-     * Holding the use button with a rod (luna 2026-11-13): the game clicks again every 4 ticks while it is held, which
+     * Holding the use button with a rod: the game clicks again every 4 ticks while it is held, which
      * reeled the line back in right after the cast. That repeat is dropped (MinecraftClientMixin), so only a new press
      * clicks. Whatever the fish key is bound to, or unbound.
      */
@@ -183,10 +184,20 @@ public final class FishKey {
             presses++;
         }
         ClientPlayerEntity p = client.player;
-        boolean ready = p != null && client.interactionManager != null && client.currentScreen == null && client.getOverlay() == null
-                && (p.getMainHandStack().isOf(Items.FISHING_ROD) || p.getOffHandStack().isOf(Items.FISHING_ROD))
+        boolean free = p != null && client.interactionManager != null && client.currentScreen == null && client.getOverlay() == null;
+        boolean ready = free && (p.getMainHandStack().isOf(Items.FISHING_ROD) || p.getOffHandStack().isOf(Items.FISHING_ROD))
                 && TriggerEngine.isOnFishOnMc();
         boolean shared = !key.isUnbound() && KeyBindingHelper.getBoundKeyOf(key).equals(KeyBindingHelper.getBoundKeyOf(client.options.useKey));
+        boolean drive = drivesUse(key.isPressed(), free && !ready, shared);
+        if (drive && !drivingUse && presses > 0) {
+            KeyBinding.onKeyPressed(KeyBindingHelper.getBoundKeyOf(client.options.useKey)); // a press of the use key: the game clicks
+        }
+        if (drive) {
+            client.options.useKey.setPressed(true); // held: the game repeats, eats, draws the bow like with right mouse
+        } else if (drivingUse) {
+            client.options.useKey.setPressed(false);
+        }
+        drivingUse = drive;
         if (step(presses, key.isPressed(), ready, minigame(System.currentTimeMillis(), p != null && p.fishHook != null), shared) && !p.isUsingItem()) {
             client.doItemUse(); // the same path as the use key, so the bobber timer and the bite hud see it
         }
@@ -196,6 +207,6 @@ public final class FishKey {
         minigame = false;
         lastFrame = longest = quietUntil = 0;
         frames = 0;
-        held = sneak = blockUse = false;
+        held = sneak = blockUse = drivingUse = false;
     }
 }
