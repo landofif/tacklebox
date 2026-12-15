@@ -470,6 +470,8 @@ public final class SettingsPages {
         header("vaults", "iron_door");
         toggle("vault overview", "/pv as all seven personal vaults on one screen with a search. a vault shows what it held when you last opened it. off gives the chest back.",
                 () -> s.vaultMenu, v -> s.vaultMenu = v);
+        toggle("lure and bait uses", "every lure and bait shows its uses left in the corner of its slot, in vaults, your inventory and the hotbar. 1.2k is 1,200 or more.",
+                () -> s.lureUses, v -> s.lureUses = v);
         main();
         header("tooltips", "oak_sign");
         toggle("short fish tooltips", "a caught fish with no scientific name, value or ecosystem line, no kg or cm, weight and length on one line and the rarity mark next to the name. only changes what you see.",

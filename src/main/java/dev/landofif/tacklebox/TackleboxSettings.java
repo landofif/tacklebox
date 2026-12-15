@@ -88,6 +88,8 @@ public class TackleboxSettings {
     public boolean shortPetTooltips = false;
     /** Auction house pets you could sell to the pet store for more than they cost: a green tint and a line with the store's price (display/PetSale). */
     public boolean petProfitMarks = false;
+    /** Uses left on every lure and bait slot, where a stack count goes (display/UsesCount). */
+    public boolean lureUses = true;
     /** The hotbar: moved by this many gui pixels from where vanilla puts it, and whether its slot background is drawn. */
     public int hotbarX = 0;
     public int hotbarY = 0;

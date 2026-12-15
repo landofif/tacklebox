@@ -27,6 +27,7 @@
     "MouseMixin",
     "ParticleManagerMixin",
     "DrawContextTooltipMixin",
+    "DrawContextUsesMixin",
     "PlayerNameLabelMixin",
     "ToastManagerMixin",
     "TextFieldWidgetMixin",
