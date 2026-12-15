@@ -6,6 +6,7 @@ Read the doc that matches your task. Do not read them all.
 |---|---|
 | Fishonmc menu screen, travel, presets | `fish-menu-and-presets.md` |
 | Travel map (`/tt` as a world map, pins, zoom and pan) | `travel-map.md` |
+| `/travel <place>`, `/cyp`, `/biwa` and the other place commands (teleport straight there) | `quick-travel.md` |
 | Personal vaults | `vaults.md` |
 | Power, new-in-compendium trigger, compendium scan | `power-and-compendium.md` |
 | Pet prices screen (`/tacklebox prices`, the community price sheet, once a day download) | `pet-prices.md` |

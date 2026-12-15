@@ -12,7 +12,7 @@ Credit: the travel menu as a world map is FOE+'s idea (`itshaxr/FOE-Plus`, `Trav
 
 ## How it works
 
-- **When**: the chest that opens within 4 s after you typed `/tt`, `/travel` or `/turbotravel`, on FishOnMC, with the setting on. A travel menu opened another way (the travel npc) stays what it was, like the tile menu. `/tt` was added to the commands the tile menu takes too.
+- **When**: the chest that opens within 4 s after you typed `/tt`, `/travel` or `/turbotravel`, on FishOnMC, with the setting on. A travel menu opened another way (the travel npc) stays what it was, like the tile menu. `/travel <place>` and the place commands (`quick-travel.md`) never show the map: their menus stay hidden. `/tt` was added to the commands the tile menu takes too.
 - **Places**: every menu item named after a location (`Locations.byName`) is drawn as that item at its pin, so it shows the picture the server pack gives it (the pack has one per location under `customitems/locations/`; the items are glowstone dust). Under it the name, where no other pin or name is in the way. Hover shows the server's own tooltip.
 - **Clicks**: a left click on a place is your click on that menu item (travel), a right click too (the server opens its species). Sent as a slot click, as in the tile menu; nothing is sent by itself.
 - **Marks**: a place in a frenzy has a green disc and name, the fabled event's place a red one (`Locations.mark`, as in the tiles), the place you are at one in the accent, the hovered one a faint white one.

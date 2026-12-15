@@ -260,6 +260,7 @@ public final class Tacklebox implements ClientModInitializer {
             SoundQueue.tick();
             dev.landofif.tacklebox.display.CatchWatch.tick(client);
             dev.landofif.tacklebox.input.BaitSort.tick(client);
+            dev.landofif.tacklebox.input.TravelCommand.tick(client);
             if (communityAskAt > 0 && System.currentTimeMillis() >= communityAskAt && client.player != null) {
                 communityAskAt = 0;
                 if (TriggerEngine.isOnFishOnMc()) {
@@ -305,6 +306,7 @@ public final class Tacklebox implements ClientModInitializer {
             dispatcher.register(settingsCommand("tacklebox"));
             dispatcher.register(settingsCommand("dofi")); // the name before the rename still works
             dispatcher.register(ClientCommandManager.literal("triggers").executes(ctx -> open(() -> new TriggerListScreen(null))));
+            dev.landofif.tacklebox.input.TravelCommand.register(dispatcher);
         });
     }
 

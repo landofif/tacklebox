@@ -31,6 +31,10 @@ abstract class MinecraftClientMixin {
 
     @Inject(method = "setScreen", at = @At("HEAD"), cancellable = true)
     private void tacklebox$screens(@Nullable Screen screen, CallbackInfo ci) {
+        if (dev.landofif.tacklebox.input.TravelCommand.hides(screen)) {
+            ci.cancel(); // the menus /travel clicks through stay hidden; their handler is already the players
+            return;
+        }
         if (FishMenu.wantsMap(screen)) {
             ci.cancel();
             setScreen(new dev.landofif.tacklebox.screen.TravelMapScreen((GenericContainerScreen) screen));

@@ -1,0 +1,37 @@
+screen net.minecraft.class_476
+title text="핉"
+title plain="" menuName=menu
+handler class_1707 syncId=25
+
+slot 11 minecraft:glowstone_dust x1
+  name="Town Square (Spawn)"
+  lore=" 퀁    Town Square (Spawn)"
+  lore=" 퀃    ᴘᴏɪɴᴛ ᴏꜰ ɪɴᴛᴇʀᴇsᴛ"
+  lore=" 퀃                                                   "
+  lore=" 퀃     Teleport"
+  lore=" 퀄  "
+  custom_data={tp:'120.5|101|8.5|"fishworld"|0.6|0.1'}
+
+slot 13 minecraft:glowstone_dust x1
+  name="Big Bear Dock"
+  lore=" 퀁    Big Bear Dock"
+  lore=" 퀃    ᴘᴏɪɴᴛ ᴏꜰ ɪɴᴛᴇʀᴇsᴛ"
+  lore=" 퀃                                                   "
+  lore=" 퀃     Teleport"
+  lore=" 퀄  "
+  custom_data={tp:'109.5|96|64.5|"fishworld"|-8.2|1'}
+
+slot 15 minecraft:glowstone_dust x1
+  name="Thunderwood Marina"
+  lore=" 퀁    Thunderwood Marina"
+  lore=" 퀃    ᴘᴏɪɴᴛ ᴏꜰ ɪɴᴛᴇʀᴇsᴛ"
+  lore=" 퀃                                                   "
+  lore=" 퀃     Teleport"
+  lore=" 퀄  "
+  custom_data={tp:'154.5|98|131.5|"fishworld"|0|1'}
+
+slot 28 minecraft:gunpowder x1
+  name="Return"
+
+slot 31 minecraft:gunpowder x1
+  name="Close"

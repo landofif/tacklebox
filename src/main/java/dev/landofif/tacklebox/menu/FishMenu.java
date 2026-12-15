@@ -65,6 +65,12 @@ public final class FishMenu {
         });
     }
 
+    /** Forgets the last menu command, for a /tt that the travel command sent itself (input/TravelCommand). */
+    public static void forgetCommand() {
+        commandAt = 0;
+        travelAt = 0;
+    }
+
     /** A typed command (no slash) that opens the travel menu. */
     public static boolean isTravelCommand(String command) {
         return TRAVEL.contains(command.trim().split("\\s+")[0].toLowerCase(Locale.ROOT));
