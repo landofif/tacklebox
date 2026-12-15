@@ -112,13 +112,11 @@ abstract class HandledScreenMixin<T extends ScreenHandler> extends Screen {
         }
     }
 
-    /** Rarity circles behind slots without foecollab (with it they are drawn in foecollab's slot markers, see foemixin/ItemMarkerHandlerMixin). */
     @Inject(method = "drawSlot", at = @At("HEAD"))
     private void tacklebox$rarity(DrawContext ctx, Slot slot, int mouseX, int mouseY, CallbackInfo ci) {
         TackleboxSettings s = TackleboxSettings.get();
         int i = slot.getIndex();
-        if (!s.rarityCircles || dev.landofif.tacklebox.compat.FoeCollab.loaded()
-                || slot.inventory instanceof PlayerInventory && (i == 0 || i == 8 || i == 39)) { // always full, nothing special
+        if (!s.rarityCircles || slot.inventory instanceof PlayerInventory && (i == 0 || i == 8 || i == 39)) { // always full, nothing special
             return;
         }
         dev.landofif.tacklebox.display.Rarity.mark(ctx, slot.x, slot.y, slot.getStack(), s.rarityShape == TackleboxSettings.RarityShape.SQUARE);
@@ -139,7 +137,6 @@ abstract class HandledScreenMixin<T extends ScreenHandler> extends Screen {
 
     /**
      * In /quests the quest items are remembered, and the difficulty and tier the clicked quest had get a red outline.
-     * After all slots, not in drawSlot: foecollab's quest squares cancel drawSlot and cover anything drawn behind the item.
      */
     @Inject(method = "drawSlots", at = @At("TAIL"))
     private void tacklebox$questRedo(DrawContext ctx, int mouseX, int mouseY, CallbackInfo ci) {

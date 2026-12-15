@@ -26,7 +26,6 @@
     "MinecraftClientMixin",
     "MouseMixin",
     "ParticleManagerMixin",
-    "DrawContextTextMixin",
     "DrawContextTooltipMixin",
     "PlayerNameLabelMixin",
     "ToastManagerMixin",

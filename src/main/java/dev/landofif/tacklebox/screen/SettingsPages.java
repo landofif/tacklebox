@@ -1,7 +1,6 @@
 package dev.landofif.tacklebox.screen;
 
 import dev.landofif.tacklebox.display.DisplayCull;
-import dev.landofif.tacklebox.display.NearbyPlayers;
 import dev.landofif.tacklebox.display.RodIdle;
 import dev.landofif.tacklebox.TackleboxSettings;
 import dev.landofif.tacklebox.ui.Foe;
@@ -439,7 +438,7 @@ public final class SettingsPages {
         });
         toggle("flat buttons", "every button as a flat see-through fill instead of the bevelled texture, in the game menus too.",
                 () -> s.flatButtons, v -> s.flatButtons = v);
-        toggle("rarity circles", "a see-through circle in the rarity colour behind items in your inventory. foecollabs corner mark has its own setting.",
+        toggle("rarity circles", "a see-through circle in the rarity colour behind items in your inventory.",
                 () -> s.rarityCircles, v -> s.rarityCircles = v);
         cycle("rarity shape", "the rarity mark as a circle behind the item, or a square around it.",
                 TackleboxSettings.RarityShape.values(), e -> e.label, () -> s.rarityShape, v -> s.rarityShape = v);
@@ -600,18 +599,18 @@ public final class SettingsPages {
 
     private void inventoryPage() {
         header("equipment", "iron_chestplate");
-        toggle("equipment hud", "your chestplate, leggings and boots and the reel, pole and line of your rod as two rounded groups above the hotbar. off brings back foecollabs own row.",
+        toggle("equipment hud", "your chestplate, leggings and boots and the reel, pole and line of your rod as two rounded groups above the hotbar.",
                 () -> s.equipHud, v -> s.equipHud = v);
         main();
-        slider("equipment size", "how big foecollabs armour and rod parts row is. move it with move huds.", 50, 200, 5, "%",
+        slider("equipment size", "how big the armour and rod parts row is. move it with move huds.", 50, 200, 5, "%",
                 () -> s.equipScale, v -> s.equipScale = (int) Math.round(v));
         cycle("equipment place", "where the armour and rod parts row sits: above the hotbar, or level with it on its left or right. you can still drag it from there.",
                 TackleboxSettings.EquipPlace.values(), k -> k.label, () -> s.equipPlace, v -> s.equipPlace = v);
-        cycle("equipment look", "what sits behind foecollabs armour and rod parts: nothing, foecollabs own squares, or a fill, outline or both around each group of three.",
-                TackleboxSettings.BoxLook.values(), k -> k.label, () -> s.equipLook, v -> s.equipLook = v);
-        slider("equipment spacing", "the distance between equipment slots in pixels. 22 is foecollabs own. not used by its own squares look.", 16, 26, 1, "",
+        cycle("equipment look", "how each group of three armour or rod parts is boxed, or nothing at all.",
+                java.util.Arrays.stream(TackleboxSettings.BoxLook.values()).filter(k -> k != TackleboxSettings.BoxLook.DEFAULT).toArray(TackleboxSettings.BoxLook[]::new), k -> k.label, () -> s.equipLook, v -> s.equipLook = v);
+        slider("equipment spacing", "the distance between equipment slots in pixels. 22 is the default.", 16, 26, 1, "",
                 () -> s.equipSpacing, v -> s.equipSpacing = (int) Math.round(v));
-        toggle("equipment circles", "a circle in the rarity colour behind each equipment item, instead of foecollabs bar under it.",
+        toggle("equipment circles", "a circle in the rarity colour behind each equipment item, instead of a bar under it.",
                 () -> s.equipCircle, v -> s.equipCircle = v);
         toggle("equipment colour", "uses one colour for the circle or bar instead of the rarity colour.",
                 () -> s.equipRecolor, v -> s.equipRecolor = v);
@@ -675,7 +674,7 @@ public final class SettingsPages {
         toggle("catch title", "when you catch a fish: its picture, under it the rarity badge and the name, under that the size with weight and length. the lines come from the fish in your inventory, so with a full inventory only the server's own line shows. move it with move huds.",
                 () -> s.catchTitle, v -> s.catchTitle = v);
         main();
-        toggle("catch title hides the server's", "hides the server's own big catch title and its subtitle while the catch title is on. foecollab's catch title is switched off in foecollab's own settings.",
+        toggle("catch title hides the server's", "hides the server's own big catch title and its subtitle while the catch title is on.",
                 () -> s.catchHideTitle, v -> s.catchHideTitle = v);
         toggle("catch title picture", "the picture of the caught fish on top, the same one the server shows.",
                 () -> s.catchImage, v -> s.catchImage = v);
@@ -783,10 +782,6 @@ public final class SettingsPages {
                 () -> s.hideBlockOutline, v -> s.hideBlockOutline = v);
         link("particles", "switch off particle types, like rain splashes. lists every particle seen since the game started. a switched off type is hidden for everyone, your own too.", ParticleScreen::new);
         header("crowds", "totem_of_undying");
-        toggle("hide nearby players", "while your line is out, players near you or your bobber are not drawn, nor their nametags. crewmates and friends from foecollab stay. only on your screen.",
-                () -> s.hideNearPlayers, v -> s.hideNearPlayers = v);
-        slider("nearby range", "how close a player has to be to you or your bobber to be hidden, in blocks.", NearbyPlayers.MIN_RANGE, NearbyPlayers.MAX_RANGE, 1, " blocks",
-                () -> s.nearPlayersRange, v -> s.nearPlayersRange = (int) v);
         toggle("only my fish", "hides the fish particles swimming to other players bobbers, so only the fish coming to yours shows.",
                 () -> s.ownFishOnly, v -> s.ownFishOnly = v);
         header("lag", "redstone");

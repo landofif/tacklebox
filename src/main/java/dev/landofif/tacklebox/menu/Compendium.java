@@ -24,7 +24,7 @@ import java.util.regex.Pattern;
 
 /**
  * Which species of each compendium location you have, per variant: read from the compendium species pages (a location, then
- * its filter and pages; from menu dumps) and kept up to date by the catches foecollab reports, so a catch that is new
+ * its filter and pages; from menu dumps) and kept up to date by your catches (display/CatchWatch), so a catch that is new
  * for the compendium can fire a trigger and the counters stay right between visits. Reading only, nothing is clicked.
  */
 public final class Compendium {
@@ -98,12 +98,12 @@ public final class Compendium {
         }
     }
 
-    /** Foecollab's id of a location to ours (cypress lake is "spawn" there), or null. */
-    private static Locations.Location location(String foecollabId) {
-        String id = switch (foecollabId) {
+    /** The server's id of a location to ours (cypress lake is "spawn" there), or null. */
+    private static Locations.Location location(String serverId) {
+        String id = switch (serverId) {
             case "spawn", "spawnhub" -> "cypress";
             case "lofotenislands" -> "lofoten";
-            default -> foecollabId;
+            default -> serverId;
         };
         for (Locations.Location l : Locations.ALL) {
             if (l.id().equals(id)) {
@@ -114,7 +114,7 @@ public final class Compendium {
     }
 
     /**
-     * One catch of yours, from foecollab: counts it, and when the species was missing in that list it is new for the compendium,
+     * One catch of yours: counts it, and when the species was missing in that list it is new for the compendium,
      * so the counters move and the trigger line "COMPENDIUM » ..." goes through the trigger engine (not into chat). A gigantic
      * normal fish counts for the gigantic list only, and a variant outside the six (spooky, frozen) for none; both are guesses
      * that can only miss a new entry, never invent one.

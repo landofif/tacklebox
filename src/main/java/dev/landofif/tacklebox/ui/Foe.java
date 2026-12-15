@@ -1,24 +1,14 @@
 package dev.landofif.tacklebox.ui;
 
-import dev.landofif.tacklebox.compat.FoeCollab;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
-import net.minecraft.util.Identifier;
 import java.util.Locale;
 
-/**
- * The look of the mod is foecollabs: its box textures (a 15x15 atlas cut into 5px slices, stretched to
- * any size) in its colours, with the normal game font. The textures are foecollabs own, referenced by
- * name, so the mod only looks right next to it (it depends on it). Widgets stay vanilla. Text is small capitals,
- * like foecollabs labels.
- */
+/** The mod's boxes, buttons and text: plain rounded boxes, the normal game font, labels in small capitals. */
 public final class Foe {
-    private static final Identifier BOX = tex("box_atlas");
-
     public static final int TEXT = 0xFFFFFFFF;
     public static final int DIM = 0xFFAAAAAA;
     /** Lines, bars and outlines only: too faint for text (3.7:1 on black). */
@@ -28,19 +18,12 @@ public final class Foe {
 
     private static final int BUTTON_OFF = 0x33000000;
 
-    private static final int TEX = 15;
-    private static final int SLICE = 5;
-
     private Foe() {}
-
-    private static Identifier tex(String name) {
-        return Identifier.of("foecollab", "textures/gui/sprites/elements/" + name + ".png");
-    }
 
     private static final String PLAIN = "abcdefghijklmnopqrstuvwxyz";
     private static final String SMALL = "ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡxʏᴢ"; // there is no small capital x
 
-    /** The letters as small capitals, the way foecollab writes its labels. Digits and symbols stay. */
+    /** The letters as small capitals. Digits and symbols stay. */
     public static String smallCaps(String s) {
         StringBuilder out = new StringBuilder(s.length());
         for (char c : s.toLowerCase(Locale.ROOT).toCharArray()) {
@@ -64,13 +47,9 @@ public final class Foe {
         return text(s).formatted(Formatting.BOLD);
     }
 
-    /** A dark box with a brown border, {@code opacity} percent solid. Without foecollab (whose texture it is) a plain see-through rounded box. */
+    /** A see-through rounded box, {@code opacity} percent of its usual fill. */
     public static void box(DrawContext ctx, int x, int y, int w, int h, int opacity) {
-        if (FoeCollab.loaded()) {
-            slice(ctx, BOX, x, y, w, h, opacity);
-        } else {
-            Hypr.rrect(ctx, x, y, w, h, Math.min(4, Math.min(w, h) / 2), plainBox(opacity));
-        }
+        Hypr.rrect(ctx, x, y, w, h, Math.min(4, Math.min(w, h) / 2), plainBox(opacity));
     }
 
     /** The colour of the plain box: the dark of the buttons, {@code opacity} percent of its usual see-through. */
@@ -120,23 +99,5 @@ public final class Foe {
     public static void panel(DrawContext ctx, int x, int y, int w, int h, Text title, int opacity) {
         box(ctx, x, y, w, h, opacity);
         title(ctx, x, y, title);
-    }
-
-    /** The atlas as a 3x3 grid: corners as they are, edges and the middle stretched. */
-    private static void slice(DrawContext ctx, Identifier tex, int x, int y, int w, int h, int opacity) {
-        int color = (255 * opacity / 100) << 24 | 0xFFFFFF;
-        int[] u = {0, SLICE, TEX - SLICE};
-        int[] xs = {x, x + SLICE, x + w - SLICE};
-        int[] ys = {y, y + SLICE, y + h - SLICE};
-        int[] ws = {SLICE, w - SLICE * 2, SLICE};
-        int[] hs = {SLICE, h - SLICE * 2, SLICE};
-        for (int row = 0; row < 3; row++) {
-            for (int col = 0; col < 3; col++) {
-                if (ws[col] > 0 && hs[row] > 0) {
-                    ctx.drawTexture(RenderPipelines.GUI_TEXTURED, tex, xs[col], ys[row], (float) u[col], (float) u[row],
-                            ws[col], hs[row], SLICE, SLICE, TEX, TEX, color);
-                }
-            }
-        }
     }
 }

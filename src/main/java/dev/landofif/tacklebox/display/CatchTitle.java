@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * The catch title, like foecollab's but compact: the caught fish's picture, under it the rarity badge and
+ * The catch title, compact: the caught fish's picture, under it the rarity badge and
  * the name, under that the size class with weight and length. The picture is the glyph the server sends as its own catch
  * title, so it shows the moment the fish is caught; the two lines come from the fish item once it is in the inventory
  * ({@link CatchWatch}), and from the server's subtitle when it never gets there (full inventory). Display only.

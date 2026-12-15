@@ -17,9 +17,8 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtOps;
 
 /**
- * Your chestplate, leggings and boots, and the reel, pole and line of your rod, as two rounded groups above the hotbar
- * (the mods own, so it needs nothing from foecollab). The rod parts are read from the rod's custom_data
- * ({@code reel}, {@code pole}, {@code line}: a list with one serialized stack) whenever a rod is in a hand, and kept after.
+ * Your chestplate, leggings and boots, and the reel, pole and line of your rod, as two rounded groups above the hotbar.
+ * The rod parts are read from the rod's custom_data ({@code reel}, {@code pole}, {@code line}: a list with one serialized stack) whenever a rod is in a hand, and kept after.
  */
 public final class EquipmentRow {
     private static final String[] PART = {"reel", "pole", "line"};
@@ -83,7 +82,7 @@ public final class EquipmentRow {
         m.scale(k, k);
         m.translate(-cx, -base);
         int p = s.equipPitch();
-        TackleboxSettings.BoxLook look = s.equipLook == TackleboxSettings.BoxLook.DEFAULT ? TackleboxSettings.BoxLook.HYPR : s.equipLook;
+        TackleboxSettings.BoxLook look = s.equipLook;
         if (look != TackleboxSettings.BoxLook.OFF) {
             SlotBox.draw(ctx, cx - 3 * p + 1, base - 22, cx - 1, base + 2, look);
             SlotBox.draw(ctx, cx + 1, base - 22, cx + 3 * p - 1, base + 2, look);
