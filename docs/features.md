@@ -9,7 +9,6 @@ One line per tacklebox feature: what it does, the setting, and its topic doc. **
 - Flat buttons and rounded text fields everywhere. `flatButtons`, off. `ui/look-and-settings.md`
 - No toast popups: every toast (recipes, advancements, hints) is blocked. Always on. **(no doc)**, `mixin/ToastManagerMixin`
 - Ask before disconnect: the pause menu's disconnect button asks yes or no first. `confirmDisconnect`, on. `ui/pause-menu.md`
-- Old foecollab title logo, from the built-in pack `tacklebox:foelogo`. Always on. **(no doc)**, one line in `dev/rename-tacklebox.md`
 
 ## Menus
 
@@ -38,7 +37,7 @@ One line per tacklebox feature: what it does, the setting, and its topic doc. **
 
 - Still bobber. `stillBobber`, off. `display/world-and-totem.md`
 - Smooth cast on a laggy connection. `smoothCast`, off. `display/world-and-totem.md`
-- Hide other players' bobbers, lines and foecollab's bait under them. `hideOtherBobbers`, off. `display/world-and-totem.md`
+- Hide other players' bobbers and lines. `hideOtherBobbers`, off. `display/world-and-totem.md`
 - Bobber skins (ten), optionally on everyone's bobbers. `bobberSkin`, `skinEveryone`. **(no doc)**, `display/BobberLooks`
 - Own fishing line colour. `customLineColor`, `lineColor`, off. **(no doc)**, `display/BobberLooks`
 - Hide your own or every nametag. `hideOwnNametag`, `hideAllNametags`, off. `display/world-and-totem.md`
@@ -47,7 +46,6 @@ One line per tacklebox feature: what it does, the setting, and its topic doc. **
 - Black sky and fog. `blackSky`, off. `display/world-and-totem.md`
 - Hide the outline of the block you are looking at. `hideBlockOutline`, off. `display/world-and-totem.md`
 - Hide far server displays for fps. `hideFarDisplays`, `farDisplayRange`, off. `display/world-and-totem.md`
-- Hide other players near you or your bobber while your line is out, crew and friends stay. `hideNearPlayers`, `nearPlayersRange`, off. `display/world-and-totem.md`
 - Only my fish: hide the fish particles swimming to other players' bobbers. `ownFishOnly`, off. `display/world-and-totem.md`
 - Particle switches: switch off any particle type seen this session (rain splashes and more). World page > particles, `hiddenParticles`. `display/world-and-totem.md`
 - Chummer range ring. `chummerRing`, `chummerRingColor`, off. `huds/chummer-range.md`
@@ -68,7 +66,7 @@ One line per tacklebox feature: what it does, the setting, and its topic doc. **
 - Trigger share codes: copy and import a trigger as a short code. **(no doc)**, `trigger/TriggerStore`
 - Pet max level preset: a pet reaching level 100 pops its head. Trigger preset. `display/triggers.md`
 - Rod not cast alarm: rod in hand and no bobber out for a while hands a line to the triggers; the "rod not cast" preset shows it. `rodIdleSeconds` (60), preset. `huds/bobber-timer.md`
-- New in compendium alert, from foecollab's catch hook. Trigger preset. `menus/power-and-compendium.md`
+- New in compendium alert, from your catches. Trigger preset. `menus/power-and-compendium.md`
 
 ## Huds
 
@@ -116,7 +114,7 @@ One line per tacklebox feature: what it does, the setting, and its topic doc. **
 - 2000 lines of chat history instead of 100. Always on. **(no doc)**, `mixin/ChatHudMixin`
 - No `!` before player levels. Always on. `chat/chat.md`
 - Move and resize vanilla chat in the hud mover. `huds/positions.md`
-- Dry streak chat messages: when a pet, shard, infusion capsule, lightning bottle, variant or gigantic fish lands, a line says how many catches it took; a switch and an editable text per kind. `dryOn`, all off. Foecollab's own dry streak lines are always hidden. `chat/dry-streaks.md`
+- Dry streak chat messages: when a pet, shard, infusion capsule, lightning bottle, variant or gigantic fish lands, a line says how many catches it took; a switch and an editable text per kind. `dryOn`, all off. `chat/dry-streaks.md`
 
 ## Keys and commands
 
@@ -125,15 +123,6 @@ One line per tacklebox feature: what it does, the setting, and its topic doc. **
 - Holding the use button with a rod does not reel back in: it takes a new press. Always on, on FishOnMC. `keys/fish-key.md`
 - Bait sort key: sorts the bait and lures in your inventory common to legendary, as one group. Key, unbound. `menus/bait-sort.md`
 - Command aliases, like `/sb 5` for `/sellall bait 5`. `aliases`. `chat/command-aliases.md`
-
-## Foecollab tweaks
-
-- Lure matching in foecollab's bait sorting helper. Always on. `foecollab/tweaks.md`
-- Foecollab's bait sorting key works as a toggle. Always on with foecollab. `foecollab/tweaks.md`
-- `{instance}` in foecollab's custom inventory buttons. Always on. `foecollab/tweaks.md`
-- Pet hud remembers the equipped pet when foecollab's scan misses it. Always on. `foecollab/tweaks.md`
-- Daily missions keep updating while tacklebox's menu screen is open. `foecollab/tweaks.md`
-- Foecollab's hud mover boxes as thin outlines, timer `s` in small caps. Always on with foecollab. **(no doc)**, `mixin/MovableBoxWidgetMixin`
 
 ## Dev
 

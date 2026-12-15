@@ -20,7 +20,7 @@ luna renamed the mod because "dofis addons" sounded like a boast; the new name i
 ## Gotchas
 
 - The old `dofisaddons-*.jar` must be deleted from a Prism instance's `mods` folder, or two copies of the mod load.
-- Mod resources load in mod id order and `tacklebox` now sorts after `foecollab` (it used to sort before). The only foecollab asset we override is the foe logo, and that ships as a built-in pack (`Tacklebox.onInitializeClient`), which does not depend on that order.
+- Mod resources load in mod id order and `tacklebox` now sorts after `foecollab` (it used to sort before). The foe logo pack that overrode a foecollab asset was removed 2026-12-15.
 
 ## Tests
 
