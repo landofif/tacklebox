@@ -378,6 +378,7 @@ List of rules → editor with a **"test against text"** box (paste a chat line, 
 - every menu pads empty slots with `minecraft:bread` named "Bread" (the mod hides them). real buttons are gunpowder, books, player heads and so on.
 - main menu: profile head slot 4, buttons in rows at slots 20-24 and 29-33, bottom row 46, 48-50, 52. lore lines all start with ` 퀃 ` (art glyphs).
 - /travel (title `픁`): 16 location items (glowstone dust) in slots 1-7, 10-16, 19-21, lore has climate, temperature, `fastTravel:1b` custom_data. no level on them.
+- a place's teleport menu (left click on a /tt place; dump 2026-12-15, cypress lake, title `\uD549`): teleports as glowstone dust in slots 11, 13, 15 (Town Square (Spawn), Big Bear Dock, Thunderwood Marina), each with custom_data `tp:'x|y|z|"fishworld"|yaw|pitch'`; Return 28, Close 31. It opens with a new syncId. Used by `menus/quick-travel.md`.
 - fish compendium location page (title `픂`): same slots, lore `Level: [17] (354.17K/1.46M)`, `Catches: n`, `Runes Discovered: (a/b)`, then small-caps rarity lines `normal -> (14/14)`. progress can exceed the max (lake biwa `11.85M/2.32M`), so progress is clamped.
 - profile head lore: `Fishing Level [274]`, `(1.02M/3.73M)`, power, stats, luck and so on.
 
