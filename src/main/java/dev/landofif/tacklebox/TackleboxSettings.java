@@ -409,7 +409,7 @@ public class TackleboxSettings {
     public BiteAnim biteAnim = BiteAnim.POP;
     /** Hide the servers own BITE! title while the notification is on. */
     public boolean biteHideTitle = true;
-    /** Focus the game window through hyprctl on a bite (display/BiteFocus). Hyprland only. */
+    /** Focus the game window through umbriel on a bite (display/BiteFocus). Umbriel only. */
     public boolean biteFocus = false;
     /** Seconds with a rod in hand and no bobber out before the "rod not cast" line goes to the triggers (display/RodIdle). */
     public int rodIdleSeconds = 60;
