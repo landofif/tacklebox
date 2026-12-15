@@ -163,6 +163,7 @@ public final class CatchWatch {
                     break;
                 }
             }
+            dev.landofif.tacklebox.hud.FishStatsHud.onCatch(rarity, f.size(), f.variant(), now);
             dev.landofif.tacklebox.chat.DryStreakChat.onCatch(name, f.variant(), f.size(), now);
             dev.landofif.tacklebox.hud.MiniEventHud.onCatch(new dev.landofif.tacklebox.hud.MiniEvent.Fish(f.location(), f.variant(), f.size(), rarity, group, name), now);
         }

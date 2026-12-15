@@ -34,7 +34,7 @@ class SettingsTilesIntegrationTest {
         List<Page> pages = SettingsPages.build();
         assertEquals(List.of("accent", "pause menu", "hotbar"), groups(pages, "look"));
         assertEquals(List.of("menus", "presets", "chest menus", "vaults", "tooltips"), groups(pages, "menus"));
-        assertEquals(List.of("quests left", "level progress", "active boosts", "event", "mini event", "cryptids", "timers", "wrong gear",
+        assertEquals(List.of("quests left", "level progress", "active boosts", "event", "mini event", "cryptids", "timers", "fish stats", "wrong gear",
                 "server hud", "now playing"), groups(pages, "huds"));
         assertEquals(List.of("equipment", "inventory hud", "slots left"), groups(pages, "inventory"));
         assertEquals(List.of("bobber", "skin", "line", "water", "catch title", "big catches", "rare drops", "chummer"), groups(pages, "fishing"));

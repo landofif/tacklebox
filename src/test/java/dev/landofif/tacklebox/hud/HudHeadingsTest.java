@@ -18,8 +18,8 @@ class HudHeadingsTest {
         assertFalse(s.boostsHeading, "active");
         assertFalse(s.eventHeading, "event");
         assertFalse(s.cryptidHeading, "cryptids");
-        for (HudSpot spot : List.of(s.timersHud, s.slotsLeftHud, s.gearHud, s.miniEventHud)) {
-            assertFalse(spot.heading, "timers, inventory, warning and mini event");
+        for (HudSpot spot : List.of(s.timersHud, s.slotsLeftHud, s.gearHud, s.miniEventHud, s.fishStatsHud)) {
+            assertFalse(spot.heading, "timers, inventory, warning, mini event and fish stats");
         }
     }
 

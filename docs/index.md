@@ -8,7 +8,7 @@ Read the index for your area first. Do not read every doc.
 | Rules | Full text of the text and no-automation rules | `rules/index.md` |
 | UI | Look, screens, settings screen, hotbar | `ui/index.md` |
 | Chat | Filters, chat boxes, scrolling, copy, stacking, dry streak messages | `chat/index.md` |
-| Huds | Server hud, boosts, now playing, quests left, mini event, bobber timer, catch title, wrong pet and armor warning, chummer range ring | `huds/index.md` |
+| Huds | Server hud, boosts, now playing, quests left, fish stats, mini event, bobber timer, catch title, wrong pet and armor warning, chummer range ring | `huds/index.md` |
 | Menus | Fishonmc menu, travel map, pet prices, vaults, power, compendium, bait picker, presets | `menus/index.md` |
 | Keys | Fish key (one key for fishing), bait sort key, key commands | `keys/index.md` |
 | Display | World tweaks ported from fishutils, chat triggers, totem pop, screenshot preview, water rings, the big catch moment, keeping the server pack | `display/index.md` |

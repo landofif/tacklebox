@@ -200,6 +200,14 @@ public class TackleboxSettings {
     /** The timers hud (hud/TimersHud): tackle shop restock, cosmetic store reset and votes. The reset titles show whether it is on or not. */
     public dev.landofif.tacklebox.hud.HudSpot timersHud = new dev.landofif.tacklebox.hud.HudSpot(360, 230);
     public boolean timersVotes = true;
+    /**
+     * The fish stats hud (hud/FishStatsHud): the counts and time, the rows switched on, and whether FOECollab's saved stats were
+     * imported (once ever).
+     */
+    public dev.landofif.tacklebox.hud.HudSpot fishStatsHud = new dev.landofif.tacklebox.hud.HudSpot(360, 10);
+    public dev.landofif.tacklebox.hud.FishStats.Data fishStats = new dev.landofif.tacklebox.hud.FishStats.Data();
+    public java.util.Set<String> fishStatsRows = new java.util.HashSet<>(dev.landofif.tacklebox.hud.FishStats.DEFAULT_ROWS);
+    public boolean fishStatsImported;
     /** The inventory hud (hud/InventoryHud): the 27 inventory slots on the hud; the faint square behind each slot. */
     public dev.landofif.tacklebox.hud.HudSpot inventoryHud = new dev.landofif.tacklebox.hud.HudSpot(4, 200);
     public boolean inventoryHudCells = true;
@@ -694,6 +702,10 @@ public class TackleboxSettings {
         if (moonRiseAt <= 0) moonRiseAt = dev.landofif.tacklebox.hud.Cryptids.SEEN_RISE;
         if (timersHud == null) timersHud = new dev.landofif.tacklebox.hud.HudSpot();
         timersHud.fixed(360, 230);
+        if (fishStatsHud == null) fishStatsHud = new dev.landofif.tacklebox.hud.HudSpot();
+        fishStatsHud.fixed(360, 10);
+        fishStats = fishStats == null ? new dev.landofif.tacklebox.hud.FishStats.Data() : fishStats.fixed();
+        if (fishStatsRows == null) fishStatsRows = new java.util.HashSet<>(dev.landofif.tacklebox.hud.FishStats.DEFAULT_ROWS);
         if (inventoryHud == null) inventoryHud = new dev.landofif.tacklebox.hud.HudSpot();
         inventoryHud.fixed(4, 200);
         if (slotsLeftHud == null) slotsLeftHud = new dev.landofif.tacklebox.hud.HudSpot();

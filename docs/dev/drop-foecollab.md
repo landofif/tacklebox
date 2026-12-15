@@ -23,3 +23,4 @@ Tacklebox no longer reaches into foecollab in any way. Before this it was option
 - Credits stay (`credits.md`): ideas and server facts came through foecollab. FOECollab is AGPL: never copy its code.
 - Players may still run foecollab next to tacklebox. Never `@Redirect` a vanilla call it also redirects (that crashes at load): use `@WrapOperation`. Its redirects: `Bar.drawExperienceLevel` in `InGameHud.renderMainHud`, `BossBarHud.render`, `Mouse.onMouseScroll`, `ClientPlayerInteractionManager.clickSlot`, parts of `PlayerListHud`.
 - Test: `NoFoeCollabIntegrationTest` (no foecollab class, texture, mixin config or mod entry). Not run in game yet: start the client with and without foecollab installed.
+- Reading foecollab's saved files is not reaching into it: the fish stats hud reads `config/foe/stats/<uuid>.json` once to import your counts (`huds/fish-stats.md`), with no foecollab class or code.

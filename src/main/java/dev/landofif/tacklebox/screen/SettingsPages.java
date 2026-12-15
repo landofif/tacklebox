@@ -567,6 +567,20 @@ public final class SettingsPages {
                 TackleboxSettings.HudAlign.values(), k -> k.label, () -> s.timersHud.align, v -> s.timersHud.align = v);
         toggle("timers votes", "the votes line: how many of the 7 vote sites you voted on today, counted from the vote reward lines in chat. it goes back to 0 at midnight utc.",
                 () -> s.timersVotes, v -> s.timersVotes = v);
+        header("fish stats", "tropical_fish");
+        toggle("fish stats hud", "your catches by rarity, size and variant, pets and shards, and the time you spent fishing with fish per hour. the clock pauses after a minute without a catch. on the first join it imports the stats foecollab saved. /tacklebox stats reset starts from 0. move it with move huds.",
+                () -> s.fishStatsHud.on, v -> s.fishStatsHud.on = v);
+        main();
+        toggle("fish stats heading", "the fish stats title above the hud.", () -> s.fishStatsHud.heading, v -> s.fishStatsHud.heading = v);
+        cycle("fish stats align", "how the text of the fish stats hud lines up inside it: left, centre or right.",
+                TackleboxSettings.HudAlign.values(), k -> k.label, () -> s.fishStatsHud.align, v -> s.fishStatsHud.align = v);
+        for (dev.landofif.tacklebox.hud.FishStats.RowKind k : dev.landofif.tacklebox.hud.FishStats.ROWS) {
+            toggle("fish stats: " + k.label(), "the " + k.label() + " row on the fish stats hud.",
+                    () -> s.fishStatsRows.contains(k.key()), v -> {
+                        if (v) s.fishStatsRows.add(k.key());
+                        else s.fishStatsRows.remove(k.key());
+                    });
+        }
         header("wrong gear", "barrier");
         toggle("wrong gear warning", "a red warning on the hud while your equipped pet is not the pet of the place you are at, or your armor is for another climate. it names the right pet and says if it is in your inventory. nothing at the cypress lake spawn. the pet is learned from the chat line when you equip it. move it with move huds.",
                 () -> s.gearHud.on, v -> s.gearHud.on = v);

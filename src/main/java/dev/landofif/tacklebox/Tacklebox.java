@@ -127,6 +127,9 @@ public final class Tacklebox implements ClientModInitializer {
                 if (dev.landofif.tacklebox.hud.GearWarning.onChat(dev.landofif.tacklebox.trigger.Matcher.normalize(message.getString()))) {
                     TackleboxSettings.save();
                 }
+                if (dev.landofif.tacklebox.hud.FishStatsHud.onChat(dev.landofif.tacklebox.trigger.Matcher.normalize(message.getString()))) {
+                    TackleboxSettings.save();
+                }
                 if (dev.landofif.tacklebox.chat.DryStreakChat.onChat(dev.landofif.tacklebox.trigger.Matcher.normalize(message.getString()), System.currentTimeMillis())) {
                     TackleboxSettings.save();
                 }
@@ -222,6 +225,7 @@ public final class Tacklebox implements ClientModInitializer {
             dev.landofif.tacklebox.hud.EventHud.renderHud(context);
             dev.landofif.tacklebox.hud.CryptidHud.renderHud(context);
             dev.landofif.tacklebox.hud.TimersHud.renderHud(context);
+            dev.landofif.tacklebox.hud.FishStatsHud.renderHud(context);
             dev.landofif.tacklebox.hud.GearWarning.renderHud(context);
             dev.landofif.tacklebox.hud.MiniEventHud.renderHud(context);
             dev.landofif.tacklebox.hud.InventoryHud.renderHud(context);
@@ -277,6 +281,7 @@ public final class Tacklebox implements ClientModInitializer {
             dev.landofif.tacklebox.display.RodIdle.tick(client);
             dev.landofif.tacklebox.hud.CryptidHud.tick(client);
             dev.landofif.tacklebox.hud.TimersHud.tick(client);
+            dev.landofif.tacklebox.hud.FishStatsHud.tick(client);
             dev.landofif.tacklebox.chat.DryStreakChat.tick(client);
             dev.landofif.tacklebox.hud.GearWarning.tick(client);
             dev.landofif.tacklebox.hud.MiniEventHud.tick(client);
@@ -329,6 +334,8 @@ public final class Tacklebox implements ClientModInitializer {
                                 .then(ClientCommandManager.argument("radius", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 64))
                                         .executes(ctx -> dev.landofif.tacklebox.display.DebugDump.entities(
                                                 com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "radius"))))))
+                .then(ClientCommandManager.literal("stats")
+                        .then(ClientCommandManager.literal("reset").executes(ctx -> dev.landofif.tacklebox.hud.FishStatsHud.reset())))
                 .then(ClientCommandManager.literal("move").executes(ctx -> open(() -> new dev.landofif.tacklebox.hud.HudMover(null))));
     }
 
