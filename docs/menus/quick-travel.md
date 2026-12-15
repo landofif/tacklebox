@@ -26,4 +26,4 @@ The /tt menu is as in `fishonmc-research.md` (title `픁`, places in slots 1-7, 
 
 `menu/QuickTravelTest` (names, prefixes, cypress spot, command list, place by name, teleport order and fallback), `QuickTravelIntegrationTest` (the /tt dump and the cypress teleport dump in `src/test/resources/dumps`: `/cyp` gives Cypress Lake then Big Bear Dock, every command finds its own item, other places take the first teleport).
 
-Not run in game yet. To check: `/cyp` lands at Big Bear Dock, `/biwa` and a couple of others land at their first teleport, a plain `/travel` still opens the server's menu (or the travel map), no menu flashes up, tab completion after `/travel `, and that `/key`, `/med`, `/rig` and `/cape` don't hide a server command you use.
+Checked in game by luna on 2026-12-15: `/cyp` and the other place commands work. Not checked yet: tab completion after `/travel `.
