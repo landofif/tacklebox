@@ -21,10 +21,10 @@ import java.util.List;
 import java.util.function.Function;
 
 /**
- * Tacklebox's own hud mover, not foecollab's: the quests left box, the chat, every chat box and the
+ * The hud mover: the quests left box, the chat, every chat box and the
  * other huds of the mod can be dragged here. Right click puts one back; scroll a hud to resize it, a chat box for more or fewer
  * lines, shift + scroll for its width, or drag its edges (the chat's own chat window sizes, closed and open). While the mover
- * is open the mods huds draw here instead of in the game, so they show once. Foecollab's own huds stay in foecollab's mover.
+ * is open the mods huds draw here instead of in the game, so they show once.
  */
 public final class HudMover extends Screen {
     private final Screen parent;
@@ -96,7 +96,7 @@ public final class HudMover extends Screen {
             s.hotbarScale = 100;
         }));
         add.add(new Box(ctx -> {
-            int w = 131 * s.equipScale / 100, h = 20 * s.equipScale / 100; // foecollabs default place: the row above the hotbar
+            int w = 131 * s.equipScale / 100, h = 20 * s.equipScale / 100; // default place: the row above the hotbar
             int[] off = s.equipOffset();
             return new int[]{sw() / 2 - w / 2 + s.hotbarX + s.equipX + off[0], sh() - 28 - h + s.hotbarY + s.equipY + off[1], w, h};
         }, (x, y, r) -> {

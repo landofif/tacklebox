@@ -59,7 +59,7 @@ public class TackleboxSettings {
         }
     }
 
-    // look (foecollabs, see ui/Foe)
+    // look (see ui/Foe)
     /** Chests, the inventory and fishonmc menus as one box with no slot boxes (drops the server's menu art). */
     public boolean flatMenus;
     /** What shows behind the box-less menus (display/MenuBackground): a colour and a picture, each in percent opacity (0 = none). */
@@ -68,7 +68,7 @@ public class TackleboxSettings {
     public boolean flatButtons;
     /** The two colours of the gradient on focused tiles, hovered buttons and toggles (rgb). */
     public int accent1 = 0x33CCFF, accent2 = 0x00FF99;
-    /** A see-through circle in the rarity colour behind items in slots (foecollabs rarity, drawn by its item markers). */
+    /** A see-through circle in the rarity colour behind items in slots (mixin/HandledScreenMixin). */
     public boolean rarityCircles = false;
     /** The shape of those marks: a circle, or a square around the item. */
     public RarityShape rarityShape = RarityShape.CIRCLE;
@@ -93,7 +93,7 @@ public class TackleboxSettings {
     public int hotbarY = 0;
     /** The old on/off for the hotbar background; only read once to fill {@link #hotbarLook} and {@link #equipLook}. */
     public boolean hotbarBackground = false;
-    /** What sits behind the hotbar and foecollabs equipment slots, the distance between slots in pixels (20 and 22 are the defaults), and the shared box colours. */
+    /** What sits behind the hotbar and equipment slots, the distance between slots in pixels (20 and 22 are the defaults), and the shared box colours. */
     public BoxLook hotbarLook = BoxLook.DEFAULT;
     public BoxLook equipLook = BoxLook.DEFAULT;
     public int hotbarSpacing = 20;
@@ -105,16 +105,16 @@ public class TackleboxSettings {
     public SelectionStyle hotbarSelection = SelectionStyle.FRAME;
     public int hotbarSelectColor = 0xFFFFFF;
     public boolean hotbarOffhand = true;
-    /** Foecollabs equipment hud (armour and rod parts), moved by this much on top of the hotbar's offset. */
+    /** The equipment row (hud/EquipmentRow), moved by this much on top of the hotbar's offset. */
     public int equipX = 0;
     public int equipScale = 100;
     public EquipPlace equipPlace = EquipPlace.ABOVE;
-    /** Foecollabs rarity bar under each equipment slot as a circle behind the item, and a colour to use instead of the rarity's. */
+    /** A rarity circle behind each equipment item instead of a bar under it, and a colour to use instead of the rarity's. */
     public boolean equipCircle = true;
     public boolean equipRecolor = false;
     public int equipColor = 0xFFFFFF;
     public int equipY = 0;
-    /** The mods own armour and rod parts row (hud/EquipmentRow) instead of foecollabs, and the look version the saved settings were last moved to. */
+    /** The armour and rod parts row (hud/EquipmentRow), and the look version the saved settings were last moved to. */
     public boolean equipHud;
     public int lookVersion = 1;
 
@@ -363,9 +363,6 @@ public class TackleboxSettings {
     public boolean blackSky = false;
     /** Don't draw the outline around the block you are looking at (mixin/GameRendererMixin). */
     public boolean hideBlockOutline = false;
-    /** While your line is out, hide other players within this many blocks (2 to 12) of you or your bobber, and their nametags; crew and friends stay (display/NearbyPlayers). */
-    public boolean hideNearPlayers = false;
-    public int nearPlayersRange = 4;
     /** Drop the fish approach particles that swim to other players bobbers (display/OwnFish). */
     public boolean ownFishOnly = false;
     /** Particle type ids switched off, like "minecraft:rain" (display/ParticleSwitches). */
@@ -547,7 +544,7 @@ public class TackleboxSettings {
         }
     }
 
-    /** Where foecollabs equipment row sits next to the hotbar, before any dragging. */
+    /** Where the equipment row sits next to the hotbar, before any dragging. */
     public enum EquipPlace {
         ABOVE("above"), LEFT("left"), RIGHT("right");
 
@@ -567,7 +564,7 @@ public class TackleboxSettings {
         return new int[]{equipPlace == EquipPlace.LEFT ? -side : side, 27}; // level with the hotbar
     }
 
-    /** DEFAULT is the vanilla hotbar sprite / foecollabs own squares, which only fit at their own spacing. */
+    /** DEFAULT is the vanilla hotbar sprite, which only fits 20 pixel spacing; the equipment row has no DEFAULT. */
     public enum BoxLook {
         HYPR("hyprland"), OFF("off"), DEFAULT("default"), FILL("fill"), OUTLINE("outline"), BOTH("fill + outline");
 
@@ -614,7 +611,7 @@ public class TackleboxSettings {
     }
 
     public int equipPitch() {
-        return equipLook == BoxLook.DEFAULT ? 22 : equipSpacing;
+        return equipSpacing;
     }
 
     public void sanitize() {
@@ -637,13 +634,14 @@ public class TackleboxSettings {
         if (equipPlace == null) equipPlace = EquipPlace.ABOVE;
         if (rarityShape == null) rarityShape = RarityShape.CIRCLE;
         if (hotbarLook == null) hotbarLook = hotbarBackground ? BoxLook.DEFAULT : BoxLook.OFF;
-        if (equipLook == null) equipLook = hotbarBackground ? BoxLook.DEFAULT : BoxLook.OFF;
+        if (equipLook == null) equipLook = hotbarBackground ? BoxLook.HYPR : BoxLook.OFF;
         if (lookVersion < 1) { // the hyprland look is the new default for the hotbar and equipment row
             hotbarLook = BoxLook.HYPR;
             equipLook = BoxLook.HYPR;
             hotbarSelection = SelectionStyle.HYPR;
             lookVersion = 1;
         }
+        if (equipLook == BoxLook.DEFAULT) equipLook = BoxLook.HYPR;
         hotbarSpacing = Math.max(16, Math.min(24, hotbarSpacing));
         equipSpacing = Math.max(16, Math.min(26, equipSpacing));
         boxOpacity = Math.max(0, Math.min(100, boxOpacity));
@@ -722,7 +720,6 @@ public class TackleboxSettings {
         lineColor &= 0xFFFFFF;
         chummerRingColor &= 0xFFFFFF;
         farDisplayRange = dev.landofif.tacklebox.display.DisplayCull.clampRange(farDisplayRange);
-        nearPlayersRange = dev.landofif.tacklebox.display.NearbyPlayers.clampRange(nearPlayersRange);
         if (hiddenParticles == null) hiddenParticles = new java.util.ArrayList<>();
         hiddenParticles.removeIf(java.util.Objects::isNull);
         vmScale = Math.max(0.1, Math.min(3, vmScale));

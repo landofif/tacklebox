@@ -55,8 +55,8 @@ abstract class InGameHudOverlayMixin {
     }
 
     /**
-     * The catch title (display/CatchTitle) hides the server's own after it was set, not by cancelling: foecollab reads its
-     * catches from setTitle and setSubtitle too, and a cancel at the head could run before its hooks.
+     * The catch title (display/CatchTitle) hides the server's own after it was set, not by cancelling, so other mods'
+     * setTitle and setSubtitle hooks still see the catch.
      */
     @Inject(method = "setTitle", at = @At("TAIL"))
     private void tacklebox$catchTitle(Text shown, CallbackInfo ci) {
