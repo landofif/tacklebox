@@ -52,6 +52,7 @@ One line per tacklebox feature: what it does, the setting, and its topic doc. **
 - Chummer range ring. `chummerRing`, `chummerRingColor`, off. `huds/chummer-range.md`
 - Water rings at your own bobber: quicker rings while a fish swims in and a bigger one on the bite, a wake of small rings behind the fish, one ring in the rarity colour where you caught it (commons faint white) and dust sparkles for legendary and up. `waterFx`, off; a switch per part, `waterOpacity` (60%), `waterColor`. `display/catch-effects.md`
 - Big catch moment for fabled, trophy, mythical and gigantic fish: an edge glow in the fish's colour that fades in and out, one light sweep over the catch title's name, a sound per kind. `bigCatch`, off; a switch per kind and part, `bigGlowOpacity` (35%). `display/catch-effects.md`
+- Keep server pack: FishOnMC's resource pack is kept in `resourcepacks/tacklebox_*.zip` and loads at game start; joins skip its download and reload while it is unchanged. Only for FishOnMC. `keepServerPack`, on. `display/server-pack.md`
 - Screenshot preview: F2 copies to the clipboard and slides in at the top right. `screenshotPreview`, off. `display/screenshots.md`
 - Word swaps: replace any phrase wherever the game draws text. `/tacklebox words` (list empty by default). **(no doc)**, `display/WordSwap`
 - Held item viewmodel: size, position, rotation, no equip dip. `/tacklebox viewmodel`, off. **(no doc)**, `screen/ViewmodelScreen`

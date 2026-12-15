@@ -424,6 +424,7 @@ public class SettingsScreen extends Screen {
             Hypr.ring(ctx, search.getX() - 7, top + 6, search.getWidth() + 14, 16, 8, 1, Hypr.alpha(Hypr.acc(), fade));
         }
         search.setAlpha(fade);
+        search.render(ctx, mouseX, mouseY, 0); // render() never calls super.render, so the field is drawn here
     }
 
     /** The groups of the page with their switch, or the links of the tools page. Returns the switch or link under the mouse. */
