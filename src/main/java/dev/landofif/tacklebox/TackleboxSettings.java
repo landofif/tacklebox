@@ -105,6 +105,8 @@ public class TackleboxSettings {
     public SelectionStyle hotbarSelection = SelectionStyle.FRAME;
     public int hotbarSelectColor = 0xFFFFFF;
     public boolean hotbarOffhand = true;
+    /** The mouse wheel changes the held hotbar slot while playing (input/HotbarWheel). Off leaves only the number keys. */
+    public boolean hotbarWheel = true;
     /** The equipment row (hud/EquipmentRow), moved by this much on top of the hotbar's offset. */
     public int equipX = 0;
     public int equipScale = 100;

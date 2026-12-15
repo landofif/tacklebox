@@ -91,6 +91,7 @@ One line per tacklebox feature: what it does, the setting, and its topic doc. **
 - Catch title: on a catch the fish's picture, its rarity badge and name, and its size with weight and length, in place of the server's catch title; every part has a switch. `catchTitle`, off. `huds/catch-title.md`
 - Focus the game window on a bite (Umbriel). `biteFocus`, off. `huds/bobber-timer.md`
 - Hotbar look, spacing, size, offhand box, gliding selection. Settings > look > hotbar. `ui/look-and-settings.md`
+- Turn off the mouse wheel changing hotbar slots (number keys still work; menus, chat and spectator flying keep the wheel). `hotbarWheel`, on. `ui/look-and-settings.md`
 - Own armour and rod parts row above the hotbar. `equipHud`, off. `ui/look-and-settings.md`
 - Huds, hotbar, chat and chat boxes in tacklebox's own hud mover. `/tacklebox move`. `huds/mover.md`, `huds/positions.md`
 - Hide hud parts behind chat, chat boxes and the player list. `hideBehindChat`, off. `chat/chat.md`
