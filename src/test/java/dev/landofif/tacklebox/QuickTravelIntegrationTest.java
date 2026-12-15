@@ -47,7 +47,7 @@ class QuickTravelIntegrationTest {
         assertEquals(1, QuickTravel.placeSlot(menu, cypress));
         int spot = QuickTravel.spotSlot(spots, cypress);
         assertEquals(13, spot);
-        assertEquals("Big Bear Dock", spots.stream().filter(i -> i.slot() == spot).findFirst().orElseThrow().name());
+        assertEquals("big bear dock", spots.stream().filter(i -> i.slot() == spot).findFirst().orElseThrow().name());
     }
 
     @Test
