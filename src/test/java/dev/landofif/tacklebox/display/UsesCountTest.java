@@ -36,6 +36,7 @@ class UsesCountTest {
         assertEquals("1m", UsesCount.shorten(1_000_000));
         assertEquals("1.2m", UsesCount.shorten(1_250_000));
         assertEquals("12m", UsesCount.shorten(12_500_000));
+        assertEquals("2.1b", UsesCount.shorten(Integer.MAX_VALUE));
     }
 
     @Test

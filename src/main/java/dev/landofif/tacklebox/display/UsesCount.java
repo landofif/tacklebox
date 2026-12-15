@@ -33,7 +33,7 @@ public final class UsesCount {
         return data.getInt("counter").map(UsesCount::shorten).orElse(null);
     }
 
-    /** 685, 2.4k, 16k, 1.2m: at most four characters so it fits a slot, rounded down so it never shows more than is left. */
+    /** 685, 2.4k, 16k, 1.2m, 2.1b: at most four characters so it fits a slot, rounded down so it never shows more than is left. */
     public static String shorten(int uses) {
         if (uses < 1000) {
             return Integer.toString(Math.max(uses, 0));
@@ -47,7 +47,10 @@ public final class UsesCount {
         if (uses < 10_000_000) {
             return tenths(uses / 100_000) + "m";
         }
-        return uses / 1_000_000 + "m";
+        if (uses < 1_000_000_000) {
+            return uses / 1_000_000 + "m";
+        }
+        return tenths(uses / 100_000_000) + "b";
     }
 
     private static String tenths(int tenths) {
