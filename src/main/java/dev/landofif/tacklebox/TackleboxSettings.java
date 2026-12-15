@@ -276,6 +276,8 @@ public class TackleboxSettings {
     public boolean presetsMenu;
     /** /pv as all seven personal vaults on one screen with a search (screen/VaultScreen). */
     public boolean vaultMenu;
+    /** Buttons 1 to 7 under your inventory and an open vault that type /pv n (menu/VaultButtons). */
+    public boolean vaultButtons;
     /** Preset rows seen on /presets, kept between sessions so the other page can be drawn: "armor:6" to its pieces as "item|color|floats|strings|model". */
     public java.util.Map<String, java.util.List<String>> presetCache = new java.util.LinkedHashMap<>();
     public boolean presetsOtherBg = false;

@@ -93,6 +93,7 @@ public final class Tacklebox implements ClientModInitializer {
         dev.landofif.tacklebox.display.TooltipScroll.register(); // before the page wheel: a tall tooltip takes the wheel first
         dev.landofif.tacklebox.menu.MenuPages.register();
         dev.landofif.tacklebox.menu.Vaults.register();
+        dev.landofif.tacklebox.menu.VaultButtons.register();
         TriggerStore.load();
         TackleboxSettings.load();
         dev.landofif.tacklebox.util.ServerPackHook.startup();
