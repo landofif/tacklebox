@@ -9,3 +9,4 @@ Read the doc that matches your task. Do not read them all.
 | Daily config backups to config/tacklebox/backups | `backups.md` |
 | The logo, icon files, how to rebuild them, wiring the Mod Menu icon | `logo.md` |
 | The graphify skill: building and querying a code graph, what was left out | `graphify.md` |
+| The antislop skills copied from the plugin, what was left out | `antislop.md` |
