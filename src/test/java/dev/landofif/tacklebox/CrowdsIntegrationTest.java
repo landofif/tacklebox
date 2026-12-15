@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Hide nearby players, only my fish and particle switches: old settings keep them off, choices survive a save. */
+/** Only my fish and particle switches: old settings keep them off, choices survive a save. */
 class CrowdsIntegrationTest {
     private static TackleboxSettings load(String json) {
         TackleboxSettings s = new Gson().fromJson(json, TackleboxSettings.class);
@@ -23,20 +23,9 @@ class CrowdsIntegrationTest {
     @Test
     void oldSettingsKeepEverythingShown() {
         TackleboxSettings s = load("{\"swingSlowness\": 2.0}");
-        assertFalse(s.hideNearPlayers);
-        assertEquals(4, s.nearPlayersRange);
         assertFalse(s.ownFishOnly);
         assertEquals(List.of(), s.hiddenParticles);
         assertEquals(List.of(), load("{\"hiddenParticles\": null}").hiddenParticles);
-    }
-
-    @Test
-    void nearbyPlayersRangeIsClampedAndSaved() {
-        TackleboxSettings s = load("{\"hideNearPlayers\": true, \"nearPlayersRange\": 99}");
-        assertEquals(12, s.nearPlayersRange);
-        TackleboxSettings again = load(new Gson().toJson(s));
-        assertTrue(again.hideNearPlayers);
-        assertEquals(12, again.nearPlayersRange);
     }
 
     @Test

@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Hide rules on the lines a mod adds to the chat itself (ChatHudMixin asks {@link ChatTweaks#allowAdded}). */
 class ChatTweaksTest {
-    /** luna's rule and foecollab's line of 2026-11-15, which stayed in chat (the line is always hidden now, rule or not). */
+    /** A dry streak rule and a line another mod wrote, from 2026-11-15. */
     private static final String RULE = "» You went * fish dry before catching a *";
     private static final String FOE_LINE = "FOE » You went 629 fish dry before catching a Pet";
 
@@ -55,13 +55,9 @@ class ChatTweaksTest {
     }
 
     @Test
-    void foecollabsDryStreaksAreHiddenWithNoRule() {
-        TackleboxSettings.get().chatFilters.clear();
+    void aModsDryStreakLineIsHiddenByARuleOnly() {
         assertFalse(ChatTweaks.allowAdded(FOE_LINE));
-        assertFalse(ChatTweaks.allowAdded("FOE » You went 1,204 fish dry before catching an Infusion Capsule"));
-        assertFalse(ChatTweaks.allowAdded(FOE_LINE + "\nFOE » You went 75 fish dry before catching a Shard"));
-        assertTrue(ChatTweaks.allowAdded("FOE » Bait sorted"));
-        assertTrue(ChatTweaks.allowAdded("[66] bob » FOE » You went 629 fish dry before catching a Pet"));
-        assertTrue(ChatTweaks.allowAdded(""));
+        TackleboxSettings.get().chatFilters.clear();
+        assertTrue(ChatTweaks.allowAdded(FOE_LINE));
     }
 }

@@ -5,7 +5,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.projectile.FishingBobberEntity;
 
-/** The "hide other bobbers" rule, shared by the render cull and the foecollab bait display skip. */
+/** The "hide other bobbers" rule for the render cull. */
 public final class OtherBobbers {
     /** Lag test from {@code /tacklebox debug displays}: not saved, off on every start. */
     public static boolean hideDisplays;

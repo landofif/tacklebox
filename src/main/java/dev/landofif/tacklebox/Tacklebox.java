@@ -89,10 +89,6 @@ public final class Tacklebox implements ClientModInitializer {
         } catch (IOException e) {
             LOGGER.error("Could not back up config/{}", MOD_ID, e);
         }
-        // a pack of our own for foecollabs old title logo (a built-in pack doesn't depend on how the mod ids sort)
-        net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer(MOD_ID).ifPresent(c ->
-                net.fabricmc.fabric.api.resource.v1.ResourceLoader.registerBuiltinPack(net.minecraft.util.Identifier.of(MOD_ID, "foelogo"), c,
-                        net.minecraft.text.Text.literal("foecollab old logo"), net.fabricmc.fabric.api.resource.v1.pack.PackActivationType.ALWAYS_ENABLED));
         dev.landofif.tacklebox.menu.FishMenu.register();
         dev.landofif.tacklebox.display.TooltipScroll.register(); // before the page wheel: a tall tooltip takes the wheel first
         dev.landofif.tacklebox.menu.MenuPages.register();
@@ -310,9 +306,6 @@ public final class Tacklebox implements ClientModInitializer {
 
     private static LiteralArgumentBuilder<FabricClientCommandSource> settingsCommand(String name) {
         LiteralArgumentBuilder<FabricClientCommandSource> command = ClientCommandManager.literal(name);
-        if (dev.landofif.tacklebox.compat.FoeCollab.loaded()) { // foecollab's custom hud editor
-            command.then(ClientCommandManager.literal("huds").executes(ctx -> open(() -> dev.landofif.tacklebox.compat.FoeScreens.customHuds(null))));
-        }
         return command
                 .executes(ctx -> open(() -> new dev.landofif.tacklebox.screen.SettingsScreen(null)))
                 .then(ClientCommandManager.literal("triggers").executes(ctx -> open(() -> new TriggerListScreen(null))))

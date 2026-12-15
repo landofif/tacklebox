@@ -17,7 +17,6 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 
-import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -27,9 +26,9 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
- * A sidebar styled hud, in the look of a skyblock scoreboard: the server's own numbers, foecollab's tackle shop and
- * moon timers, the weather events and the moon that are active, and a faint picture behind the text (config/tacklebox/hud.png).
- * Everything is read from chat, the scoreboard and foecollab's TimerHandler, nothing is sent.
+ * A sidebar styled hud, in the look of a skyblock scoreboard: the server's own numbers, the moon
+ * timer, the weather events and the moon that are active, and a faint picture behind the text (config/tacklebox/hud.png).
+ * Everything is read from chat and the scoreboard, nothing is sent.
  */
 public final class ServerHud {
     private static final Identifier TEXTURE = Identifier.of("tacklebox", "hud_image");
@@ -233,7 +232,7 @@ public final class ServerHud {
                 {"dex location", "compendium location"}, {"dex level", "location level"}, {"dex catches", "catches"},
                 {"dex runes", "runes"}, {"dex normal", "normal fish"}, {"dex gigantic", "gigantic fish"}, {"dex albino", "albino fish"},
                 {"dex melanistic", "melanistic fish"}, {"dex trophy", "trophy fish"}, {"dex fabled", "fabled fish"}, {"space 4", "blank line"},
-                {"shop", "tackle shop timer"}, {"moon", "moon"}, {"frenzy", "fish frenzy"}, {"community", "community goal"}, {"community mine", "your community catches"}, {"weather", "weather and events"}}) {
+                {"moon", "moon"}, {"frenzy", "fish frenzy"}, {"community", "community goal"}, {"community mine", "your community catches"}, {"weather", "weather and events"}}) {
             LABEL.put(l[0], l[1]);
         }
     }
@@ -373,16 +372,10 @@ public final class ServerHud {
                     out.add(plain(row(title(key) + ": ", v, Formatting.GREEN)));
                 }
             }
-            case "shop" -> {
-                long shop = timer("baitShopTimer");
-                if (shop >= 0) {
-                    out.add(plain(row("Tackle Shop: ", clock(shop), Formatting.YELLOW)));
-                }
-            }
             case "moon" -> {
                 if (!moon.isEmpty()) {
                     out.add(plain(row("Moon: ", moon, moon.startsWith("Blood") ? Formatting.RED : Formatting.LIGHT_PURPLE)));
-                } else { // the last rise seen plus 160 minutes, not foecollab's fixed time, which the server's restarts move away from
+                } else { // the last rise seen plus 160 minutes, not a fixed time: server restarts move the cycle
                     long now = System.currentTimeMillis(), next = Cryptids.nextMoon(TackleboxSettings.get().moonRiseAt, now);
                     if (next > 0) {
                         out.add(plain(row("Moon Cycle: ", clock(next - now), Formatting.YELLOW)));
@@ -521,24 +514,6 @@ public final class ServerHud {
     private static String minutes(long ms) {
         long s = ms / 1000;
         return String.format("%d:%02d", s / 60, s % 60);
-    }
-
-    private static Method instance;
-
-    /** Foecollab's TimerHandler keeps both countdowns, in milliseconds (-1 when it is not there). */
-    private static long timer(String field) {
-        if (!dev.landofif.tacklebox.compat.FoeCollab.loaded()) {
-            return -1;
-        }
-        try {
-            if (instance == null) {
-                instance = Class.forName("io.github.foecollab.handler.TimerHandler").getMethod("instance");
-            }
-            Object handler = instance.invoke(null);
-            return handler.getClass().getField(field).getLong(handler);
-        } catch (ReflectiveOperationException | LinkageError e) {
-            return -1;
-        }
     }
 
     /** The picture, faint, cropped to cover the hud; it reloads when the file changes. */

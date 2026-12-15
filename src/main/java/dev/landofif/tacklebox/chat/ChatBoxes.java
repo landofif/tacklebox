@@ -32,7 +32,7 @@ import java.util.Map;
 
 /**
  * Separate chat boxes (direct messages, crew chat, anything with a rule): routing lines into them,
- * drawing each as a foecollab box with its name in the top edge, and scrolling, hover text, clicks
+ * drawing each as a box with its name in the top edge, and scrolling, hover text, clicks
  * and copying while chat is open. Only what you see changes; nothing is sent.
  */
 public final class ChatBoxes {

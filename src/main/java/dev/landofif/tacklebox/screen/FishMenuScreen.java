@@ -3,7 +3,6 @@ package dev.landofif.tacklebox.screen;
 import dev.landofif.tacklebox.ui.Foe;
 import dev.landofif.tacklebox.ui.Hypr;
 import dev.landofif.tacklebox.TackleboxSettings;
-import dev.landofif.tacklebox.compat.FoeArmor;
 import dev.landofif.tacklebox.hud.EventPage;
 import dev.landofif.tacklebox.hud.ServerHud;
 import dev.landofif.tacklebox.menu.FishMenu;
@@ -85,8 +84,6 @@ public class FishMenuScreen extends TackleboxScreen {
     /** The model wearing the set on the /stats page, and whose profile it was made for. */
     private net.minecraft.client.network.OtherClientPlayerEntity model;
     private String modelOwner;
-    /** foecollabs "hide armor" would hide the set on the model, so it is off while a stats page shows. */
-    private final FoeArmor armor = new FoeArmor();
 
     public FishMenuScreen(GenericContainerScreen original) {
         super(Text.empty()); // the panel draws its own title
@@ -133,12 +130,6 @@ public class FishMenuScreen extends TackleboxScreen {
     @Override
     public void close() {
         client.player.closeHandledScreen();
-    }
-
-    @Override
-    public void removed() {
-        armor.show(false);
-        super.removed();
     }
 
     // model
@@ -269,7 +260,6 @@ public class FishMenuScreen extends TackleboxScreen {
         }
 
         stats = places ? null : StatsPage.read(pieces());
-        armor.show(stats != null);
         grid = stats == null && !menu.equals("event") && !tiles.isEmpty() ? grid(menu, places) : null;
         tip = null;
 
@@ -436,7 +426,7 @@ public class FishMenuScreen extends TackleboxScreen {
             ctx.fill(x, y + 1, x + w, y + ROW - 1, HOVER);
         }
         int square = squareColor(t.stack);
-        if (square != 0) { // the quest menus coloured blocks as flat swatches, like in foecollab
+        if (square != 0) { // the quest menus coloured blocks as flat swatches
             ctx.fill(x + 5, y + 5, x + 17, y + 17, square);
         } else {
             ctx.drawItem(t.stack, x + 3, y + 3);

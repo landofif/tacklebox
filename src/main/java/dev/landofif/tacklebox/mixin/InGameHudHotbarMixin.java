@@ -19,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** The hotbar: moved by an offset (set in foecollabs hud mover), optionally without its slot background, with rarity circles. */
+/** The hotbar: moved by an offset (set in the hud mover), optionally without its slot background, with rarity circles. */
 @Mixin(InGameHud.class)
 abstract class InGameHudHotbarMixin {
     @WrapMethod(method = "renderHotbar")
