@@ -9,6 +9,7 @@
     "ChatHudMixin",
     "ChatScreenMixin",
     "ClientPlayNetworkHandlerParticleMixin",
+    "ClientPlayNetworkHandlerSoundMixin",
     "EntityInterpolationMixin",
     "EntityRenderManagerMixin",
     "FishingBobberEntityMixin",

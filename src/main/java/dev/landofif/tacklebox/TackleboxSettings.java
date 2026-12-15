@@ -363,6 +363,8 @@ public class TackleboxSettings {
     public boolean hideAllNametags = false;
     /** Hide the +66xp reward line in the action bar after a catch. */
     public boolean hideXpPopups = false;
+    /** Drops the challenge complete sound the server sends with every catch (display/CatchSound). */
+    public boolean muteCatchSound = false;
     /** Draw leaves flat like vanilla instead of the server packs 3d leaves. */
     public boolean flatLeaves = false;
     /** A thin flat ring on the ground at the range of every placed chummer in view of the client (display/ChummerRing), and its colour (rgb). */

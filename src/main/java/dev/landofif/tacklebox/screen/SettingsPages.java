@@ -787,6 +787,8 @@ public final class SettingsPages {
         header("clutter", "cobweb");
         toggle("hide xp popups", "hides the +66xp line above the hotbar after a catch.",
                 () -> s.hideXpPopups, v -> s.hideXpPopups = v);
+        toggle("mute catch sound", "mutes the challenge complete sound the server plays after every catch. triggers that use that sound still play it.",
+                () -> s.muteCatchSound, v -> s.muteCatchSound = v);
         toggle("flat leaves", "draws leaves flat like vanilla instead of the packs 3d leaves. reloads resources.",
                 () -> s.flatLeaves, v -> {
                     if (s.flatLeaves != v) {
