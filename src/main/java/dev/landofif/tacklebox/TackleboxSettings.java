@@ -412,6 +412,8 @@ public class TackleboxSettings {
     public int rodIdleSeconds = 60;
     /** Ask before the pause menu's disconnect button leaves the server (mixin/GameMenuScreenMixin). */
     public boolean confirmDisconnect = true;
+    /** Keep FishOnMC's server pack in resourcepacks/ and skip its download and reload on join when unchanged (util/ServerPackHook). */
+    public boolean keepServerPack = true;
 
     public enum TimerStyle {
         UP("counts up"), COUNTDOWN("bite countdown");

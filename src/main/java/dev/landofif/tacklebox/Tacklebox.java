@@ -95,6 +95,7 @@ public final class Tacklebox implements ClientModInitializer {
         dev.landofif.tacklebox.menu.Vaults.register();
         TriggerStore.load();
         TackleboxSettings.load();
+        dev.landofif.tacklebox.util.ServerPackHook.startup();
         if (dev.landofif.tacklebox.trigger.RareDrops.migrate()) {
             TriggerStore.save();
             TackleboxSettings.save();

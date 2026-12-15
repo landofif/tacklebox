@@ -39,7 +39,7 @@ class SettingsTilesIntegrationTest {
         assertEquals(List.of("equipment", "inventory hud", "slots left"), groups(pages, "inventory"));
         assertEquals(List.of("bobber", "skin", "line", "water", "catch title", "big catches", "rare drops", "chummer"), groups(pages, "fishing"));
         assertEquals(List.of("chat", "dry streaks"), groups(pages, "chat"));
-        assertEquals(List.of("nametags", "clutter", "crowds", "lag", "screenshots"), groups(pages, "world"));
+        assertEquals(List.of("nametags", "clutter", "crowds", "lag", "server pack", "screenshots"), groups(pages, "world"));
     }
 
     @Test

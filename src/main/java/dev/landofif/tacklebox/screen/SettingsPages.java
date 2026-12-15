@@ -790,6 +790,10 @@ public final class SettingsPages {
         main();
         slider("display range", "how far away displays still get drawn, in blocks.", DisplayCull.MIN_RANGE, DisplayCull.MAX_RANGE, 2, " blocks",
                 () -> s.farDisplayRange, v -> s.farDisplayRange = (int) v);
+        header("server pack", "bundle");
+        toggle("keep server pack", "keeps fishonmc's resource pack in your resource packs folder and turns it on, so it loads when the game starts. joining then skips the download and the reload while the pack is unchanged. only for fishonmc.",
+                () -> s.keepServerPack, v -> s.keepServerPack = v);
+        main();
         header("screenshots", "painting");
         toggle("screenshot preview", "after f2 the screenshot goes to your clipboard and shows in the top right for a few seconds. open chat to click open, which shows it in your image viewer. linux only, needs wl-copy. nothing is uploaded.",
                 () -> s.screenshotPreview, v -> s.screenshotPreview = v);

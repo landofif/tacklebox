@@ -39,6 +39,7 @@ Other repos visible to this account (`mccisland-autofish`, `hypixel-autofish`) a
 The server pushes a resource pack; most UI is bitmap-font glyphs in the Unicode private-use area. A mod must match on these codepoints, not on visible text.
 
 - Vanilla caches pushed packs at `<game>/downloads/<uuid>/<sha1>` with journal `downloads/log.json`; FOECollab mirrors them into `resourcepacks/foecollab_*.zip` (`handler/ServerPackHandler.java`). Easiest way to get the full pack for analysis.
+- FishOnMC sends both packs (`https://pack.fishonmc.net/FishOnMC-Pack-1.21.11.zip` and `FishOnMC-Shader-1.21.11.zip`) with no hash (checked in `downloads/log.json` 2026-12-15: no `hash` field), so vanilla downloads them again on every join. Tacklebox keeps its own copies: `display/server-pack.md`.
 - Small-caps Unicode (e.g. `ᴄᴀᴛᴄʜᴇꜱ`, `ʟᴜᴄᴋ`) is used heavily in scoreboard, lore and menus. Note mixed `ꜱ`/`s` variants: match the exact string from the code.
 
 - Pack `731da466fdc8be483990b59b11e0ca5c6533dc06` ("© FishOnMC Shader Pack - Handcrafted By Zebra", formats 75–85) has shaders only, with no fonts or textures. It overrides `rendertype_text.{vsh,fsh}`, `rendertype_text_intensity.vsh`, `rendertype_text_see_through.*`, `position_tex.*`, `entity.*`, `stars.*` and the armor cutout vsh.
