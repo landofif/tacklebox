@@ -413,6 +413,8 @@ public final class SettingsPages {
                 () -> s.hotbarSelectColor, v -> s.hotbarSelectColor = v);
         toggle("offhand box", "the box next to the hotbar for your offhand item.",
                 () -> s.hotbarOffhand, v -> s.hotbarOffhand = v);
+        toggle("scroll hotbar with wheel", "the mouse wheel changes the slot you hold. off, only the number keys do. menus, chat and spectator flying still scroll.",
+                () -> s.hotbarWheel, v -> s.hotbarWheel = v);
         color("box outline colour", "the colour of the thin outline around the hotbar and equipment boxes.",
                 () -> s.boxOutlineColor, v -> s.boxOutlineColor = v);
         slider("box fill opacity", "how strong the accent fill behind the hotbar and equipment is. 0 is see-through.", 0, 100, 5, "%",
