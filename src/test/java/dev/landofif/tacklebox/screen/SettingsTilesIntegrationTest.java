@@ -36,7 +36,7 @@ class SettingsTilesIntegrationTest {
         assertEquals(List.of("menus", "presets", "chest menus", "vaults", "tooltips"), groups(pages, "menus"));
         assertEquals(List.of("quests left", "level progress", "active boosts", "event", "mini event", "cryptids", "timers", "fish stats", "wrong gear",
                 "server hud", "now playing"), groups(pages, "huds"));
-        assertEquals(List.of("equipment", "inventory hud", "slots left"), groups(pages, "inventory"));
+        assertEquals(List.of("equipment", "inventory hud", "slots left", "command buttons"), groups(pages, "inventory"));
         assertEquals(List.of("bobber", "skin", "line", "water", "catch title", "big catches", "rare drops", "chummer"), groups(pages, "fishing"));
         assertEquals(List.of("chat", "dry streaks"), groups(pages, "chat"));
         assertEquals(List.of("nametags", "clutter", "crowds", "lag", "server pack", "screenshots"), groups(pages, "world"));
@@ -117,6 +117,7 @@ class SettingsTilesIntegrationTest {
         assertEquals("equipment hud", tile(pages, "inventory", "equipment").main().name);
         assertEquals("inventory hud", tile(pages, "inventory", "inventory hud").main().name);
         assertEquals("slots left hud", tile(pages, "inventory", "slots left").main().name);
+        assertEquals("command buttons", tile(pages, "inventory", "command buttons").main().name);
         assertEquals("catch title", tile(pages, "fishing", "catch title").main().name);
         assertEquals("water rings", tile(pages, "fishing", "water").main().name);
         assertEquals("big catch moment", tile(pages, "fishing", "big catches").main().name);

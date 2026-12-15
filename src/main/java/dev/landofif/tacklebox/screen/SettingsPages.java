@@ -636,11 +636,6 @@ public final class SettingsPages {
                 () -> s.equipRecolor, v -> s.equipRecolor = v);
         color("equipment colour pick", "the colour used when equipment colour is on.",
                 () -> s.equipColor, v -> s.equipColor = v);
-        header("command buttons", "stone_button");
-        toggle("command buttons", "small buttons around your own inventory. each shows a label of one or two characters and sends its command once when clicked. drag one to move it, it snaps to the nearest place by the edge.",
-                () -> s.invButtons, v -> s.invButtons = v);
-        main();
-        link("edit buttons", "the label and command of each button, up to nine.", InvButtonScreen::new);
         header("inventory hud", "hopper");
         toggle("inventory hud", "your inventory on the hud without opening it: the 27 slots above the hotbar as three rows of nine, with the item counts. display only. hidden while a chest or the inventory is open. move and resize it with move huds.",
                 () -> s.inventoryHud.on, v -> s.inventoryHud.on = v);
@@ -656,6 +651,11 @@ public final class SettingsPages {
                 () -> s.slotsLeftAt, v -> s.slotsLeftAt = (int) Math.round(v));
         cycle("slots left align", "how the text of the slots left hud lines up inside it: left, centre or right.",
                 TackleboxSettings.HudAlign.values(), k -> k.label, () -> s.slotsLeftHud.align, v -> s.slotsLeftHud.align = v);
+        header("command buttons", "stone_button");
+        toggle("command buttons", "small buttons around your own inventory. each shows a label of one or two characters and sends its command once when clicked. drag one to move it, it snaps to the nearest place by the edge.",
+                () -> s.invButtons, v -> s.invButtons = v);
+        main();
+        link("edit buttons", "the label and command of each button, up to nine.", InvButtonScreen::new);
     }
 
     private void fishingPage() {
