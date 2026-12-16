@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -28,6 +29,23 @@ class ServerPackCacheTest {
         assertFalse(ServerPackCache.isFishOnMc("fishonmc.net.evil.com"));
         assertFalse(ServerPackCache.isFishOnMc("notfishonmc.net"));
         assertFalse(ServerPackCache.isFishOnMc(null));
+    }
+
+    /**
+     * The game's current server entry is null while FishOnMC sends its packs (configuration phase), so the address
+     * must travel with the offer. It used to be read from the game at download and reload time, got null, and nothing
+     * was ever kept: every join downloaded and reloaded.
+     */
+    @Test
+    void offerCarriesTheServer() {
+        ServerPackCache cache = new ServerPackCache(dir.resolve("resourcepacks"), dir.resolve("server-packs.json"));
+        UUID id = UUID.fromString("761d79be-f72d-3812-baaa-c9f741d7b84c");
+        assertNull(cache.server());
+        cache.offered(id, PACK, "play.fishonmc.net");
+        assertEquals(PACK, cache.url(id));
+        assertTrue(ServerPackCache.isFishOnMcPack(cache.server(), cache.url(id)));
+        cache.offered(UUID.randomUUID(), "https://cdn.mccisland.net/pack.zip", "play.mccisland.net");
+        assertFalse(ServerPackCache.isFishOnMcPack(cache.server(), PACK), "the last server to offer a pack counts");
     }
 
     @Test

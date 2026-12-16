@@ -20,11 +20,12 @@ State: `config/tacklebox/server-packs.json`, per pack url the copy name, sha1, E
 ## Code
 
 - `util/ServerPackCache`: no Minecraft classes. Address and url checks, file names, store, HEAD validators, skip decision, pending swap.
-- `util/ServerPackHook`: the game side (server address, pack urls by id, the HEAD request, turning a copy on, the skipped flag). `startup()` runs in `Tacklebox.onInitializeClient` right after the settings load.
+- `mixin/ClientCommonNetworkHandlerPackMixin`: when the server sends a pack, notes its id, url and the connection's `serverInfo` address (`ServerPackCache.offered`). The address must come from there: `MinecraftClient.getCurrentServerEntry()` reads the play network handler, which does not exist yet during the configuration phase, when FishOnMC sends its packs. The first version read it there, got null, and so never copied, never skipped the download and never skipped the reload (found 2026-12-16 from luna's log: no `server-packs.json`, no copies, no tacklebox lines). FOECollab cancels the same method at HEAD; with it running, tacklebox may not see the offer, and FOECollab keeps the pack itself.
+- `util/ServerPackHook`: the game side (pack urls and server address from the cache, the HEAD request, turning a copy on, the skipped flag). `startup()` runs in `Tacklebox.onInitializeClient` right after the settings load.
 - Tests: `ServerPackCacheTest`, `ServerPackIntegrationTest` (a game folder over several starts: first join copies and turns on, a restart skips download and reload, a copy turned off, a pack update, MCC Island, a pending copy).
 
 ## Notes
 
 - The copies sit where luna puts them in the pack list. The server pack used to be above every other pack; a pack placed above the copy now wins over FishOnMC's textures.
 - Old `foecollab_FishOnMC-*.zip` copies are not touched; turn them off in the pack menu, or they load twice.
-- Not run in game yet: check that the copies appear and get turned on after the first join, that after a restart the join shows no download toast and no reload, that `latest.log` says "has not changed" and "skipping the reload", and that leaving does not reload.
+- Not run in game yet (also after the 2026-12-16 fix): check that the copies appear and get turned on after the first join, that after a restart the join shows no download toast and no reload, that `latest.log` says "has not changed" and "skipping the reload", and that leaving does not reload.

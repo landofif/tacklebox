@@ -16,7 +16,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Keep server pack (setting {@code keepServerPack}): connects {@link ServerPackCache} to the game.
@@ -26,7 +25,6 @@ public final class ServerPackHook {
     private static final ServerPackCache CACHE = new ServerPackCache(
             FabricLoader.getInstance().getGameDir().resolve("resourcepacks"),
             TackleboxSettings.dir().resolve("server-packs.json"));
-    private static final Map<UUID, String> URLS = new ConcurrentHashMap<>();
     /** The server's packs were skipped on join, so nothing of theirs is loaded and leaving needs no reload either. */
     private static boolean skipped;
 
@@ -39,12 +37,12 @@ public final class ServerPackHook {
     }
 
     private static String serverAddress() {
-        ServerInfo info = MinecraftClient.getInstance().getCurrentServerEntry();
-        return info == null ? null : info.address;
+        return CACHE.server();
     }
 
-    public static void offered(UUID id, URL url) {
-        URLS.put(id, url.toString());
+    /** The server sent a pack; {@code server} is the connection's server, null in singleplayer. */
+    public static void offered(UUID id, String url, ServerInfo server) {
+        CACHE.offered(id, url, server == null ? null : server.address);
     }
 
     /**
@@ -101,7 +99,7 @@ public final class ServerPackHook {
         String address = serverAddress();
         List<ServerPackCache.Pack> packs = new ArrayList<>();
         for (int i = 0; i < ids.size(); i++) {
-            packs.add(new ServerPackCache.Pack(URLS.get(ids.get(i)), files.get(i)));
+            packs.add(new ServerPackCache.Pack(CACHE.url(ids.get(i)), files.get(i)));
         }
         MinecraftClient client = MinecraftClient.getInstance();
         List<ServerPackCache.Pack> ours = packs.stream().filter(p -> ServerPackCache.isFishOnMcPack(address, p.url())).toList();

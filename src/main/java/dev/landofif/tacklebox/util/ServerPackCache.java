@@ -21,6 +21,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
 
@@ -68,6 +70,10 @@ public class ServerPackCache {
     private final Map<String, String> loaded = new HashMap<>();
     /** Validators seen for a url whose download is still running. */
     private final Map<String, Validators> seen = new HashMap<>();
+    /** Pack url by the id the server gave it. */
+    private final Map<UUID, String> offers = new ConcurrentHashMap<>();
+    /** Address of the server that sent the last pack. */
+    private volatile String server;
 
     public ServerPackCache(Path packsDir, Path stateFile) {
         this.packsDir = packsDir;
@@ -172,6 +178,23 @@ public class ServerPackCache {
                 loaded.put(e.name, e.sha1);
             }
         }
+    }
+
+    /**
+     * The server sent a pack. The address must come from the connection that got the packet: the game's current
+     * server entry is null until the join reaches the play phase, and FishOnMC sends its packs before that.
+     */
+    public void offered(UUID id, String url, String serverAddress) {
+        offers.put(id, url);
+        server = serverAddress;
+    }
+
+    public String url(UUID id) {
+        return offers.get(id);
+    }
+
+    public String server() {
+        return server;
     }
 
     /** Remember what the pack server answered just before the game downloads the pack. */

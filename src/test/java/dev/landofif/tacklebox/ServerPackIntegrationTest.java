@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -48,24 +49,33 @@ class ServerPackIntegrationTest {
         return file;
     }
 
-    /** The join as the hook runs it: HEAD check, store copies, ask whether the reload can be skipped. */
+    /**
+     * The join as the hook runs it: the server offers its packs (the address comes with the offer, as the game has
+     * no current server entry yet during the configuration phase), HEAD check, store copies, ask whether the reload
+     * can be skipped. Url and address are read back from the cache, as the hook does.
+     */
     private boolean join(ServerPackCache cache, String server, Set<String> enabled, List<String[]> packs,
                          ServerPackCache.Validators v) throws IOException {
+        for (String[] p : packs) {
+            cache.offered(UUID.fromString(p[1]), p[0], server);
+        }
         List<ServerPackCache.Pack> got = new java.util.ArrayList<>();
         for (String[] p : packs) {
+            String url = cache.url(UUID.fromString(p[1]));
             Path dir = game.resolve("downloads").resolve(p[1]);
-            Path file = ServerPackCache.isFishOnMcPack(server, p[0]) ? cache.unchanged(p[0], dir, v) : null;
+            boolean ours = ServerPackCache.isFishOnMcPack(cache.server(), url);
+            Path file = ours ? cache.unchanged(url, dir, v) : null;
             if (file == null) {
-                if (ServerPackCache.isFishOnMcPack(server, p[0])) {
-                    cache.saw(p[0], v);
+                if (ours) {
+                    cache.saw(url, v);
                 }
                 file = download(p[1], p[2]);
             }
-            got.add(new ServerPackCache.Pack(p[0], file));
+            got.add(new ServerPackCache.Pack(url, file));
         }
-        boolean skip = cache.canSkipReload(server, got, enabled::contains);
+        boolean skip = cache.canSkipReload(cache.server(), got, enabled::contains);
         for (ServerPackCache.Pack p : got) {
-            if (ServerPackCache.isFishOnMcPack(server, p.url()) && cache.store(p.url(), p.file())) {
+            if (ServerPackCache.isFishOnMcPack(cache.server(), p.url()) && cache.store(p.url(), p.file())) {
                 enabled.add(ServerPackCache.fileName(p.url()));
             }
         }

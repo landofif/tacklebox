@@ -41,7 +41,8 @@
     "FogRendererMixin",
     "TextRendererMixin",
     "ServerResourcePackLoaderMixin",
-    "NetworkUtilsMixin"
+    "NetworkUtilsMixin",
+    "ClientCommonNetworkHandlerPackMixin"
   ],
   "injectors": {
     "defaultRequire": 1
