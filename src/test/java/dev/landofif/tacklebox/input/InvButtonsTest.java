@@ -126,6 +126,48 @@ class InvButtonsTest {
     }
 
     @Test
+    void biggerButtonsStillMissThePanelAndEachOther() {
+        for (int size : new int[]{InvButtons.MIN_SIZE, 20, InvButtons.MAX_SIZE}) {
+            int[] row = {PX + 26, PY + PH + 4, 124, 16};
+            List<InvButtons.Spot> spots = InvButtons.spots(PX, PY, PW, PH, SW, SH, true, row, size);
+            for (InvButtons.Spot s : spots) {
+                assertEquals(size, s.size());
+                boolean outside = s.x() + size <= PX || s.x() >= PX + PW || s.y() + size <= PY || s.y() >= PY + PH;
+                assertTrue(outside, size + ": spot " + s + " overlaps the panel");
+                boolean clear = s.x() + size <= row[0] || s.x() >= row[0] + row[2] || s.y() + size <= row[1] || s.y() >= row[1] + row[3];
+                assertTrue(clear, size + ": spot " + s + " is on the vault row");
+                for (InvButtons.Spot o : spots) {
+                    boolean apart = o == s || s.x() + size <= o.x() || o.x() + size <= s.x() || s.y() + size <= o.y() || o.y() + size <= s.y();
+                    assertTrue(apart, size + ": " + s + " overlaps " + o);
+                }
+            }
+        }
+        int small = InvButtons.spots(PX, PY, PW, PH, SW, SH, true, null, 16).size();
+        int big = InvButtons.spots(PX, PY, PW, PH, SW, SH, true, null, 24).size();
+        assertTrue(big < small, "fewer fit along an edge as they grow");
+    }
+
+    @Test
+    void scrollingResizesInStepsWithinBounds() {
+        assertEquals(18, InvButtons.resize(16, 1));
+        assertEquals(14, InvButtons.resize(16, -0.5));
+        assertEquals(InvButtons.MAX_SIZE, InvButtons.resize(InvButtons.MAX_SIZE, 1));
+        assertEquals(InvButtons.MIN_SIZE, InvButtons.resize(InvButtons.MIN_SIZE, -1));
+        assertEquals(InvButtons.MIN_SIZE, InvButtons.clampSize(0));
+        assertEquals(16, InvButtons.resize(16, 0));
+    }
+
+    @Test
+    void aPressFindsTheButtonUnderIt() {
+        var a = entry("a", "a");
+        var spots = InvButtons.spots(PX, PY, PW, PH, SW, SH, true, null, 20);
+        var placed = InvButtons.place(List.of(a), spots);
+        InvButtons.Spot s = placed.get(a);
+        assertSame(a, InvButtons.at(s.x() + 19, s.y() + 19, placed));
+        assertNull(InvButtons.at(s.x() + 20, s.y(), placed));
+    }
+
+    @Test
     void theNearestSpotWinsAndSmallMovesAreClicks() {
         var spots = InvButtons.spots(PX, PY, PW, PH, SW, SH, true);
         assertEquals(0, InvButtons.nearest(PX + PW + 30, PY, spots).id());

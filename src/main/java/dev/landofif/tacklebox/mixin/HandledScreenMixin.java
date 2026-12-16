@@ -145,6 +145,12 @@ abstract class HandledScreenMixin<T extends ScreenHandler> extends Screen {
         }
     }
 
+    /** The item search: a see-through green square behind every item that matches (screen/ItemSearchBar). */
+    @Inject(method = "drawSlot", at = @At("HEAD"))
+    private void tacklebox$searchMark(DrawContext ctx, Slot slot, int mouseX, int mouseY, CallbackInfo ci) {
+        dev.landofif.tacklebox.screen.ItemSearchBar.mark(ctx, this, slot);
+    }
+
     /**
      * In /quests the quest items are remembered, and the difficulty and tier the clicked quest had get a red outline.
      */

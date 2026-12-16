@@ -1,0 +1,14 @@
+# Item search
+
+A search bar over your inventory, personal vaults and unnamed chests (2026-12-16, luna: FOE+'s search "doesnt work well", make it like foecollab's). Replaces FOE+'s search bar (switched off in FOE+'s config, and its inventory bar is taken off by `hideFoePlusButtons`, see `dev/foe-plus.md`). On by default (`itemSearch`), settings page "inventory", group "item search".
+
+- **Where** (`screen/ItemSearchBar`): 160 by 16, centred over the panel. On the inventory it goes above any command button on the top edge (`InvButtonOverlay.topEdge`), and it follows the panel when the recipe book opens. Shown on `InventoryScreen` and on chests whose title is blank (placed chests) or contains `Personal Vault` (foecollab's rule). Server menus with art titles get none. The vault overview (`vaultMenu`) has its own search.
+- **What matches** (`menu/ItemSearch`): every typed word has to be somewhere in the item's id, its name, its tooltip lines (lore) or the text values of its custom_data (values only, so "rare" does not match every item's `rarity` key). Any case; small capitals read as letters (`Glyphs.fromSmallCaps`).
+- **Filters**: `quality`, `level`, `rating`, `luck`, `scale`, then `>`, `<`, `>=`, `<=`, `=` or `==`, then a number (`%` and commas allowed), like `rating>=80`. Values rounded to one decimal before comparing (as foecollab does). quality: armor `quality`. level: pet `level`. rating: pet rating (`PetSale.rating`, the average of the four `percent_max`). luck and scale: armor `base[0].cur` and `base[1].cur`; a pet's climate and location `cur_max` added (foecollab's pet filter). An item without that value never matches. A half typed filter (`level>`) is searched as words.
+- **Look**: matching items get a see-through green square (0x99 55FF55) behind them (`HandledScreenMixin.tacklebox$searchMark`, drawn after the rarity marks). Nothing is dimmed. Hover the bar for the filters.
+- **Keys**: while the bar has focus every key goes to it (E, number keys and Q do nothing to the inventory), Enter lets go of it, Escape closes the screen as usual. Clicking anywhere else lets go of it, a right click on the bar empties it.
+- **Memory**: the text stays while you go between the inventory, vaults and chests, and is cleared when any other menu opens (foecollab does the same).
+- Written from foecollab's behaviour and the item data in `fishonmc-research.md` (section 5), no code copied.
+- Tests: `menu/ItemSearchTest` (words, small caps, all words, blank, filter parsing, armor and pet values, items without data, data values not keys), `ItemSearchIntegrationTest` (the switches through a save, a vault page with armor, a pet and a fish: words, a tooltip line, small caps lore and three filters).
+
+Not run in game yet: the look and place of the bar, typing E or number keys into it, the green marks in a vault, and that FOE+'s own bar is gone.

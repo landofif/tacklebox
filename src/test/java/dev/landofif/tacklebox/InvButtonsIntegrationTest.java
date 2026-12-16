@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Command buttons through a save: added in the editor, dragged in the inventory, read back after a restart. */
+/** Command buttons through a save: added in the editor, dragged and resized in the place screen, read back after a restart. */
 class InvButtonsIntegrationTest {
     @Test
     void oldSettingsGetThemOffAndEmpty() {
@@ -14,6 +14,35 @@ class InvButtonsIntegrationTest {
         old.sanitize();
         assertFalse(old.invButtons);
         assertTrue(old.invButtonList.isEmpty());
+        assertEquals(InvButtons.SIZE, old.invButtonSize);
+        assertTrue(old.hideFoePlusButtons);
+        assertTrue(old.itemSearch);
+    }
+
+    @Test
+    void aSizeFromThePlaceScreenSurvivesASaveAndMovesButtonsThatNoLongerFit() {
+        TackleboxSettings s = new TackleboxSettings();
+        s.sanitize();
+        InvButtons.Entry e = new InvButtons.Entry();
+        e.label = "tt";
+        e.command = "/tt";
+        e.spot = 8; // the bottom of the right edge, which is gone at the biggest size
+        s.invButtonList.add(e);
+        s.invButtonSize = InvButtons.resize(InvButtons.resize(InvButtons.resize(InvButtons.resize(s.invButtonSize, 1), 1), 1), 1);
+
+        TackleboxSettings back = new Gson().fromJson(new Gson().toJson(s), TackleboxSettings.class);
+        back.sanitize();
+        assertEquals(InvButtons.MAX_SIZE, back.invButtonSize);
+        var spots = InvButtons.spots(152, 52, 176, 166, 480, 270, true, null, back.invButtonSize);
+        var placed = InvButtons.place(back.invButtonList, spots);
+        InvButtons.Spot at = placed.get(back.invButtonList.get(0));
+        assertNotNull(at);
+        assertEquals(InvButtons.RIGHT, at.id() / 100, "it stays on its side, as near as it fits");
+        assertEquals(8, back.invButtonList.get(0).spot, "the saved spot is kept for when it is smaller again");
+
+        TackleboxSettings odd = new Gson().fromJson("{\"invButtonSize\":99}", TackleboxSettings.class);
+        odd.sanitize();
+        assertEquals(InvButtons.MAX_SIZE, odd.invButtonSize);
     }
 
     @Test
@@ -27,7 +56,7 @@ class InvButtonsIntegrationTest {
             e.command = "/pv " + (i + 1);
             s.invButtonList.add(e);
         }
-        // what a drag in the inventory does: lay them out, drop the third on the top edge
+        // what a drag in the place screen does: lay them out, drop the third on the top edge
         var spots = InvButtons.spots(152, 52, 176, 166, 480, 270, true);
         var placed = InvButtons.place(s.invButtonList, spots);
         var top = spots.stream().filter(sp -> sp.id() == 102).findFirst().orElseThrow();

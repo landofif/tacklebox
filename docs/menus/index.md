@@ -13,5 +13,6 @@ Read the doc that matches your task. Do not read them all.
 | Bait picker | `bait-picker.md` |
 | Rarity marks, page wheel, tall tooltips, chest menu scale, presets number keys | `menu-controls.md` |
 | /quests marks for starting the same quest again, flat quest buttons | `quests.md` |
-| Command buttons around the inventory (label, command, drag and snap) | `inventory-buttons.md` |
+| Command buttons around the inventory (label, command, place screen, size) | `inventory-buttons.md` |
+| Item search over the inventory and chests (names, tooltips, filters) | `item-search.md` |
 | Bait sort key (bait and lures, common to legendary, in vaults, chests and the inventory) | `bait-sort.md` |

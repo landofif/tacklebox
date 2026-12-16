@@ -10,6 +10,23 @@ luna plays with FOE+ (itshaxr/FOE-Plus, mod id `fishonmcextras`) installed next 
 - FOE+ silently opens menus for its own refreshes (`/contest`, quests, events, mini event, community) and cancels those screen packets, so tacklebox never sees them.
 - Rank tags: tacklebox reads tags FOE+ already shortened (`fishonmcextras:tags` font), see `display/rank-tags.md`.
 
+## FOE+'s inventory buttons are hidden
+
+Setting `hideFoePlusButtons` (on; `screen/FoePlusButtons`, 2026-12-16, luna: "disable the inventory buttons from foe+ entirely"). FOE+ 1.1.14 has no setting for most of them, so tacklebox takes them out of the inventory screen before every frame (FOE+ adds them after tacklebox, and again when its drawer opens). Only when FOE+ (`fishonmcextras`) is loaded. They are found by place and size alone, relative to the middle of the screen (no class names, no reflection):
+
+| Button | Place (cx, cy = screen middle) | Size |
+|---|---|---|
+| F, opens the FOE+ menu | cx + 66, cy - 23 | 14 x 14 |
+| Hat position arrow | cx - 88, cy - 74 | 7 x 13 |
+| Rod position arrow | cx - 88, cy + 61 | 7 x 13 |
+| Search bar | cx - 80, cy - 105 | 160 x 18 |
+| Button drawer toggle | cx - 20, under the panel | 40 x 12 |
+| Drawer editor (B) and its command buttons | under the panel, inside its width | squares up to 20 |
+
+Tacklebox's own widgets there (command buttons, the item search) implement `FoePlusButtons.Mine` and are never taken. The timers box's + and ◐ (10 x 10, left of the panel) stay. If a FOE+ update moves these, the table and `FoePlusButtonsTest` need the new numbers.
+
+FOE+ still draws the open drawer's backing and "You have no custom buttons" itself, so the drawer is also closed in FOE+'s saved button data, and `showSearchBar` is off in its config (that one setting covers its bars on the inventory, chests, vaults, auction house and tackle box; tacklebox's item search replaces them, `menus/item-search.md`).
+
 ## Features that exist in both
 
 These are doubled when both are on. In meowfih the FOE+ side was switched off on 2026-12-16 (backup of its config in `config/fishonmcextras-backup-2026-12-16-before-tacklebox/`):
@@ -29,6 +46,7 @@ These are doubled when both are on. In meowfih the FOE+ side was switched off on
 | Chummer range ring | `hud_config` `showChummerPanel` |
 | Presets wardrobe | `main_config` `presetsPanel` |
 | Mouse wheel page turning | `keybinding_config` `scrollWheelScrolling` |
+| Item search | `inventory_screen_config` `showSearchBar` |
 
 Keys: the fish key and FOE+'s hold-to-inspect were both left shift; FOE+'s inspect moved to left alt. Bait sort is in both (tacklebox R, FOE+ B), on different keys.
 

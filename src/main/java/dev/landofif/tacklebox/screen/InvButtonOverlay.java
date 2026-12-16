@@ -2,6 +2,7 @@ package dev.landofif.tacklebox.screen;
 
 import dev.landofif.tacklebox.TackleboxSettings;
 import dev.landofif.tacklebox.input.InvButtons;
+import dev.landofif.tacklebox.menu.VaultButtons;
 import dev.landofif.tacklebox.mixin.HandledScreenAccessor;
 import dev.landofif.tacklebox.ui.Foe;
 import dev.landofif.tacklebox.ui.Hypr;
@@ -17,16 +18,16 @@ import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.input.KeyInput;
 import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
 import java.util.Map;
 
 /**
- * Draws the command buttons (input/InvButtons) around your own inventory. A press that does not move sends
- * the command, once; a press that moves drags the button, and letting go snaps it to the nearest spot.
- * Mouse presses on a button never reach the inventory, so holding an item and clicking a button does not drop it.
+ * Draws the command buttons (input/InvButtons) around your own inventory. A left press on one sends its command
+ * at once, so there is no wait for the release; the buttons do not move here (they are placed and resized in
+ * InvButtonPlaceScreen). Mouse presses on a button never reach the inventory, so holding an item and clicking a
+ * button does not drop it.
  */
 public final class InvButtonOverlay {
     private InvButtonOverlay() {}
@@ -46,21 +47,47 @@ public final class InvButtonOverlay {
             if (Screens.getButtons(screen).stream().noneMatch(b -> b instanceof Btn)) {
                 return;
             }
-            ScreenEvents.afterRender(screen).register((sc, ctx, mx, my, delta) -> st.drawDrag(ctx, mx, my));
             ScreenMouseEvents.allowMouseClick(screen).register((sc, click) -> !st.press(click));
-            ScreenMouseEvents.allowMouseRelease(screen).register((sc, click) -> !st.release(click));
+            ScreenMouseEvents.allowMouseRelease(screen).register((sc, click) -> !st.release());
         });
     }
 
-    /** The open inventory's buttons, where they are this frame, and the one being pressed. */
+    /** The spots around this inventory, with the vault row kept clear; shared with the place screen. */
+    static List<InvButtons.Spot> spots(int x, int y, int w, int h, int sw, int sh, boolean leftFree) {
+        int[] vaultRow = null;
+        TackleboxSettings set = TackleboxSettings.get();
+        if (set != null && set.vaultButtons) {
+            var row = VaultButtons.layout(x, y, w, h, sh, 0);
+            vaultRow = new int[]{row.left(), row.top(), VaultButtons.Row.width(), VaultButtons.SIZE};
+        }
+        return InvButtons.spots(x, y, w, h, sw, sh, leftFree, vaultRow, set == null ? InvButtons.SIZE : set.invButtonSize);
+    }
+
+    /**
+     * The highest y a button takes over the inventory, or the panel's own top when none sits there, so the
+     * item search can go above them.
+     */
+    public static int topEdge(InventoryScreen screen) {
+        var a = (HandledScreenAccessor) screen;
+        TackleboxSettings set = TackleboxSettings.get();
+        int top = a.tacklebox$y();
+        if (set == null || !set.invButtons) {
+            return top;
+        }
+        State st = new State(screen, set.invButtonList);
+        st.layout();
+        for (InvButtons.Spot s : st.placed.values()) {
+            top = Math.min(top, s.y());
+        }
+        return top;
+    }
+
+    /** The open inventory's buttons, where they are this frame, and whether a press on one is held. */
     private static final class State {
         private final InventoryScreen screen;
         private final List<InvButtons.Entry> entries;
-        private List<InvButtons.Spot> spots = List.of();
         private Map<InvButtons.Entry, InvButtons.Spot> placed = Map.of();
-        private InvButtons.Entry pressed;
-        private double pressX, pressY;
-        private boolean dragging;
+        private boolean holding;
 
         State(InventoryScreen screen, List<InvButtons.Entry> entries) {
             this.screen = screen;
@@ -72,73 +99,27 @@ public final class InvButtonOverlay {
             var a = (HandledScreenAccessor) screen;
             int x = a.tacklebox$x(), y = a.tacklebox$y(), w = a.tacklebox$width(), h = a.tacklebox$height();
             boolean leftFree = x <= (screen.width - w) / 2; // shifted right means the recipe book sits on the left
-            int[] vaultRow = null;
-            TackleboxSettings set = TackleboxSettings.get();
-            if (set != null && set.vaultButtons) {
-                var row = dev.landofif.tacklebox.menu.VaultButtons.layout(x, y, w, h, screen.height, 0);
-                vaultRow = new int[]{row.left(), row.top(), dev.landofif.tacklebox.menu.VaultButtons.Row.width(), dev.landofif.tacklebox.menu.VaultButtons.SIZE};
-            }
-            spots = InvButtons.spots(x, y, w, h, screen.width, screen.height, leftFree, vaultRow);
-            placed = InvButtons.place(entries, spots);
+            placed = InvButtons.place(entries, spots(x, y, w, h, screen.width, screen.height, leftFree));
         }
 
-        InvButtons.Entry at(double mx, double my) {
-            for (var p : placed.entrySet()) {
-                InvButtons.Spot s = p.getValue();
-                if (mx >= s.x() && mx < s.x() + InvButtons.SIZE && my >= s.y() && my < s.y() + InvButtons.SIZE) {
-                    return p.getKey();
-                }
-            }
-            return null;
-        }
-
+        /** A left press on a button sends it right away; any press on a button is kept from the inventory. */
         boolean press(Click click) {
-            if (click.button() != 0) {
-                return at(click.x(), click.y()) != null; // other buttons do nothing on a command button
-            }
-            pressed = at(click.x(), click.y());
-            pressX = click.x();
-            pressY = click.y();
-            dragging = false;
-            return pressed != null;
-        }
-
-        boolean release(Click click) {
-            if (pressed == null) {
+            InvButtons.Entry e = InvButtons.at(click.x(), click.y(), placed);
+            if (e == null) {
                 return false;
             }
-            InvButtons.Entry e = pressed;
-            pressed = null;
-            if (dragging || InvButtons.dragging(pressX, pressY, click.x(), click.y())) {
-                dragging = false;
-                InvButtons.Spot target = InvButtons.nearest(click.x(), click.y(), spots);
-                if (target != null) {
-                    InvButtons.drop(e, target, placed);
-                    TackleboxSettings.save();
-                    layout();
-                }
-            } else if (at(click.x(), click.y()) == e) {
+            if (click.button() == 0) {
                 run(e);
             }
+            holding = true;
             return true;
         }
 
-        void drawDrag(DrawContext ctx, int mx, int my) {
-            if (pressed == null) {
-                return;
-            }
-            if (!dragging) {
-                dragging = InvButtons.dragging(pressX, pressY, mx, my);
-                if (!dragging) {
-                    return;
-                }
-            }
-            InvButtons.Spot target = InvButtons.nearest(mx, my, spots);
-            if (target != null) {
-                Hypr.ring(ctx, target.x() - 1, target.y() - 1, InvButtons.SIZE + 2, InvButtons.SIZE + 2, 4, 1, Hypr.acc());
-            }
-            int x = mx - InvButtons.SIZE / 2, y = my - InvButtons.SIZE / 2;
-            face(ctx, x, y, pressed, true);
+        /** The release of a press that went to a button is kept from the inventory too. */
+        boolean release() {
+            boolean was = holding;
+            holding = false;
+            return was;
         }
     }
 
@@ -150,17 +131,17 @@ public final class InvButtonOverlay {
         }
     }
 
-    /** The button itself: the flat button fill and the label in the middle. */
-    static void face(DrawContext ctx, int x, int y, InvButtons.Entry e, boolean hot) {
-        Foe.button(ctx, x, y, InvButtons.SIZE, InvButtons.SIZE, hot);
+    /** The button itself: the flat button fill and the label in the middle, at any size. */
+    static void face(DrawContext ctx, int x, int y, int size, InvButtons.Entry e, boolean hot) {
+        Foe.button(ctx, x, y, size, size, hot);
         var tr = MinecraftClient.getInstance().textRenderer;
         String label = InvButtons.cleanLabel(e.label);
         int tw = tr.getWidth(label);
-        ctx.drawTextWithShadow(tr, label, x + (InvButtons.SIZE - tw + 1) / 2, y + 4, 0xFFFFFFFF);
+        ctx.drawTextWithShadow(tr, label, x + (size - tw + 1) / 2, y + (size - 8) / 2, 0xFFFFFFFF);
     }
 
     /** A real widget for each button, so Tab reaches it and Enter or Space runs it. The mouse goes through State. */
-    private static final class Btn extends ClickableWidget {
+    private static final class Btn extends ClickableWidget implements FoePlusButtons.Mine {
         private final State st;
         private final InvButtons.Entry entry;
 
@@ -168,8 +149,7 @@ public final class InvButtonOverlay {
             super(0, 0, 0, 0, Text.literal(InvButtons.cleanLabel(entry.label) + ", /" + InvButtons.command(entry)));
             this.st = st;
             this.entry = entry;
-            setTooltip(Tooltip.of(Text.literal("/" + InvButtons.command(entry)).append("\n")
-                    .append(Foe.sentence("drag to move").formatted(Formatting.GRAY))));
+            setTooltip(Tooltip.of(Text.literal("/" + InvButtons.command(entry))));
         }
 
         @Override
@@ -182,14 +162,10 @@ public final class InvButtonOverlay {
             }
             setX(s.x());
             setY(s.y());
-            setDimensions(InvButtons.SIZE, InvButtons.SIZE);
-            if (st.pressed == entry && st.dragging) {
-                Foe.buttonOff(ctx, s.x(), s.y(), InvButtons.SIZE, InvButtons.SIZE); // the empty place it was lifted from
-                return;
-            }
-            face(ctx, s.x(), s.y(), entry, isHovered() || isFocused());
+            setDimensions(s.size(), s.size());
+            face(ctx, s.x(), s.y(), s.size(), entry, isHovered() || isFocused());
             if (isFocused()) {
-                Hypr.ring(ctx, s.x() - 1, s.y() - 1, InvButtons.SIZE + 2, InvButtons.SIZE + 2, 4, 1, Hypr.acc());
+                Hypr.ring(ctx, s.x() - 1, s.y() - 1, s.size() + 2, s.size() + 2, 4, 1, Hypr.acc());
             }
         }
 
