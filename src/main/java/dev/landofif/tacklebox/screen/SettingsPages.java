@@ -807,6 +807,8 @@ public final class SettingsPages {
                 () -> s.blackSky, v -> s.blackSky = v);
         toggle("hide block outline", "hides the outline around the block you are looking at.",
                 () -> s.hideBlockOutline, v -> s.hideBlockOutline = v);
+        toggle("hide armor", "hides every players chestplate, leggings and boots, yours too. helmets still show. only you see it.",
+                () -> s.hideArmor, v -> s.hideArmor = v);
         link("particles", "switch off particle types, like rain splashes. lists every particle seen since the game started. a switched off type is hidden for everyone, your own too.", ParticleScreen::new);
         header("crowds", "totem_of_undying");
         toggle("only my fish", "hides the fish particles swimming to other players bobbers, so only the fish coming to yours shows.",

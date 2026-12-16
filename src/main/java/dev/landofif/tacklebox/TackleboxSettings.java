@@ -385,6 +385,8 @@ public class TackleboxSettings {
     public boolean blackSky = false;
     /** Don't draw the outline around the block you are looking at (mixin/GameRendererMixin). */
     public boolean hideBlockOutline = false;
+    /** Don't draw players' chestplates, leggings and boots, everyone's; helmets stay (display/ArmorHiding). */
+    public boolean hideArmor = false;
     /** Drop the fish approach particles that swim to other players bobbers (display/OwnFish). */
     public boolean ownFishOnly = false;
     /** Particle type ids switched off, like "minecraft:rain" (display/ParticleSwitches). */
