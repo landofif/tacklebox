@@ -114,13 +114,17 @@ class BaitSortTest {
         assertTrue(!BaitSort.key(lure("crankbait", "shad", "small")).equals(BaitSort.key(lure("crankbait", "tigercraw", "small"))),
                 "a lure of another colour is not a copy");
         assertEquals(null, BaitSort.key(item("line", "common")));
+        NbtCompound plain = item("lure", "rare");
+        plain.putString("name", "crankbait");
+        assertEquals(null, BaitSort.key(plain), "a lure without colour and size never merges");
         assertEquals(null, BaitSort.key(null));
     }
 
     @Test
     void laterCopiesArePutOnTheFirst() {
         List<String> keys = java.util.Arrays.asList("a", null, "b", "a", "b", "a");
-        assertEquals(List.of(3, 0, 4, 2, 5, 0), BaitSort.merges(ids(6), keys));
+        assertEquals(List.of(3, 0, 4, 2, 5, 0), BaitSort.merges(ids(6), keys).stream().map(BaitSort.Click::slot).toList());
+        assertTrue(BaitSort.merges(ids(6), keys).stream().noneMatch(BaitSort.Click::shift));
         assertTrue(BaitSort.merges(ids(3), java.util.Arrays.asList("a", "b", null)).isEmpty());
     }
 
@@ -129,5 +133,45 @@ class BaitSortTest {
         List<Integer> clicks = BaitSort.clicks(List.of(9, 10, 36), List.of(1, E, 0));
         assertTrue(clicks.stream().allMatch(id -> id == 9 || id == 10 || id == 36));
         assertEquals(List.of(36, 9, 10), clicks, "the common goes to 9, the rare that was there to the empty 10");
+    }
+
+    static BaitSort.Click p(int slot) {
+        return new BaitSort.Click(slot, false);
+    }
+
+    @Test
+    void containerCopiesArePulledOntoTheInventoryCopyAndSentBack() {
+        // container slots 0-2, inventory slots 10-12: bread in the vault twice and once in the inventory
+        List<BaitSort.Click> c = BaitSort.pulls(List.of(0, 1, 2), java.util.Arrays.asList("bread", "worm", "bread"),
+                List.of(10, 11, 12), java.util.Arrays.asList(null, "bread", null), List.of(true, false, true));
+        assertEquals(List.of(p(0), p(11), p(2), p(11), new BaitSort.Click(11, true)), c);
+    }
+
+    @Test
+    void withoutAnInventoryCopyOneIsPutOnAnEmptySlotFirst() {
+        List<BaitSort.Click> c = BaitSort.pulls(List.of(0, 1), java.util.Arrays.asList("bread", "bread"),
+                List.of(10, 11), java.util.Arrays.asList("rod", null), List.of(false, true));
+        assertEquals(List.of(p(1), p(11), p(0), p(11), new BaitSort.Click(11, true)), c);
+    }
+
+    @Test
+    void singleCopiesAndFullInventoriesAreLeftAlone() {
+        assertTrue(BaitSort.pulls(List.of(0, 1), java.util.Arrays.asList("bread", "worm"),
+                List.of(10), java.util.Arrays.asList((String) null), List.of(true)).isEmpty(), "no copies: nothing to stack");
+        assertTrue(BaitSort.pulls(List.of(0, 1), java.util.Arrays.asList("bread", "bread"),
+                List.of(10), java.util.Arrays.asList("rod"), List.of(false)).isEmpty(), "no free inventory slot");
+        assertEquals(3, BaitSort.pulls(List.of(0), java.util.Arrays.asList("bread"),
+                List.of(10), java.util.Arrays.asList("bread"), List.of(false)).size(), "one in each: the vault's goes onto the inventory's and back");
+    }
+
+    @Test
+    void ranksAreRarityThenBaitBeforeLuresThenName() {
+        NbtCompound worm = bait("worm", "common"), bread = bait("bread", "common"), squid = bait("squid", "rare");
+        NbtCompound frog = lure("frog", "green", "small"); // a rare lure
+        List<Integer> r = BaitSort.ranks(java.util.Arrays.asList(squid, frog, null, worm, item("line", "common"), bread),
+                List.of(false, false, true, false, false, false));
+        assertEquals(List.of(2, 3, E, 1, O, 0), r);
+        assertEquals(List.of(0, 0), BaitSort.ranks(List.of(bait("bread", "common"), bait("bread", "common")), List.of(false, false)),
+                "copies share a rank");
     }
 }
