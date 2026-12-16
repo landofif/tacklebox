@@ -72,7 +72,13 @@ public final class InvButtonOverlay {
             var a = (HandledScreenAccessor) screen;
             int x = a.tacklebox$x(), y = a.tacklebox$y(), w = a.tacklebox$width(), h = a.tacklebox$height();
             boolean leftFree = x <= (screen.width - w) / 2; // shifted right means the recipe book sits on the left
-            spots = InvButtons.spots(x, y, w, h, screen.width, screen.height, leftFree);
+            int[] vaultRow = null;
+            TackleboxSettings set = TackleboxSettings.get();
+            if (set != null && set.vaultButtons) {
+                var row = dev.landofif.tacklebox.menu.VaultButtons.layout(x, y, w, h, screen.height, 0);
+                vaultRow = new int[]{row.left(), row.top(), dev.landofif.tacklebox.menu.VaultButtons.Row.width(), dev.landofif.tacklebox.menu.VaultButtons.SIZE};
+            }
+            spots = InvButtons.spots(x, y, w, h, screen.width, screen.height, leftFree, vaultRow);
             placed = InvButtons.place(entries, spots);
         }
 

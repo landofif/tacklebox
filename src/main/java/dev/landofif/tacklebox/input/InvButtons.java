@@ -9,8 +9,8 @@ import java.util.Set;
 
 /**
  * Command buttons around your own inventory: a label of one or two characters and a command that is sent
- * once when you click it. The buttons sit on snap spots just outside the inventory's right, top and left
- * edges, lined up with the slot grid; the bottom edge is left to the vault buttons. This class is the
+ * once when you click it. The buttons sit on snap spots just outside the inventory's edges, lined up with
+ * the slot grid, and never on the vault buttons' row. This class is the
  * layout and the rules, without the game, so it can be tested; {@code screen/InvButtonOverlay} draws them.
  */
 public final class InvButtons {
@@ -25,9 +25,10 @@ public final class InvButtons {
     public static final int SIZE = 16;
     /** Spot to spot: the slot grid's 18 px, so a 2 px gap between buttons. */
     public static final int PITCH = 18;
-    public static final int RIGHT = 0, TOP = 1, LEFT = 2;
+    /** Sides of the panel. BOTTOM is the row under it, UNDER the row under the vault buttons when they are on. */
+    public static final int RIGHT = 0, TOP = 1, LEFT = 2, BOTTOM = 3, UNDER = 4;
     /** Order new buttons fill the spots in: down the right edge first. */
-    private static final int[] SIDES = {RIGHT, TOP, LEFT};
+    private static final int[] SIDES = {RIGHT, TOP, LEFT, BOTTOM, UNDER};
 
     /** A place a button can sit: its id ({@code side * 100 + index}) and top left corner. */
     public record Spot(int id, int x, int y) {
@@ -59,27 +60,43 @@ public final class InvButtons {
         return e != null && !cleanLabel(e.label).isEmpty() && !command(e).isEmpty();
     }
 
+    /** The spots around a panel with nothing below it to keep clear of. */
+    public static List<Spot> spots(int px, int py, int pw, int ph, int sw, int sh, boolean leftFree) {
+        return spots(px, py, pw, ph, sw, sh, leftFree, null);
+    }
+
     /**
      * The spots around a panel at (px, py) of size pw by ph, that fit on a screen sw by sh.
-     * {@code leftFree} is false while the recipe book covers the left side.
+     * {@code leftFree} is false while the recipe book covers the left side. {@code avoid} is the vault row
+     * ({x, y, w, h}) or null: no spot overlaps it, and when it sits under the panel the bottom spots line up
+     * with it (beside it) and a second row goes under it.
      */
-    public static List<Spot> spots(int px, int py, int pw, int ph, int sw, int sh, boolean leftFree) {
+    public static List<Spot> spots(int px, int py, int pw, int ph, int sw, int sh, boolean leftFree, int[] avoid) {
         List<Spot> out = new ArrayList<>();
         int rows = (ph - 2) / PITCH;
         int cols = (pw - 8) / PITCH;
+        boolean rowBelow = avoid != null && avoid[1] >= py + ph;
+        int bottom = rowBelow ? avoid[1] : py + ph + 2;
         for (int side : SIDES) {
-            if (side == LEFT && !leftFree) {
+            if (side == LEFT && !leftFree || side == UNDER && !rowBelow) {
                 continue;
             }
-            int n = side == TOP ? cols : rows;
+            boolean across = side == TOP || side == BOTTOM || side == UNDER;
+            int n = across ? cols : rows;
             for (int i = 0; i < n; i++) {
                 int x = switch (side) {
                     case RIGHT -> px + pw + 2;
                     case LEFT -> px - 2 - SIZE;
                     default -> px + 8 + i * PITCH - 1; // over the slot columns (slots are 16 wide at px + 8)
                 };
-                int y = side == TOP ? py - 2 - SIZE : py + 2 + i * PITCH;
-                if (x >= 0 && y >= 0 && x + SIZE <= sw && y + SIZE <= sh) {
+                int y = switch (side) {
+                    case TOP -> py - 2 - SIZE;
+                    case BOTTOM -> bottom;
+                    case UNDER -> bottom + PITCH;
+                    default -> py + 2 + i * PITCH;
+                };
+                boolean hitsRow = avoid != null && x < avoid[0] + avoid[2] && x + SIZE > avoid[0] && y < avoid[1] + avoid[3] && y + SIZE > avoid[1];
+                if (!hitsRow && x >= 0 && y >= 0 && x + SIZE <= sw && y + SIZE <= sh) {
                     out.add(new Spot(side * 100 + i, x, y));
                 }
             }

@@ -42,22 +42,40 @@ class InvButtonsTest {
     }
 
     @Test
-    void spotsSitOutsideTheRightTopAndLeftEdgesNeverBelow() {
+    void spotsSitOutsideEveryEdgeAndNeverOnThePanel() {
         List<InvButtons.Spot> spots = InvButtons.spots(PX, PY, PW, PH, SW, SH, true);
-        assertEquals(9 + 9 + 9, spots.size());
+        assertEquals(9 * 4, spots.size());
         for (InvButtons.Spot s : spots) {
-            boolean outside = s.x() + InvButtons.SIZE <= PX || s.x() >= PX + PW || s.y() + InvButtons.SIZE <= PY;
+            boolean outside = s.x() + InvButtons.SIZE <= PX || s.x() >= PX + PW || s.y() + InvButtons.SIZE <= PY || s.y() >= PY + PH;
             assertTrue(outside, "spot " + s + " overlaps the panel");
-            assertTrue(s.y() < PY + PH, "spot " + s + " is below the inventory, where the vault row goes");
         }
         assertEquals(new InvButtons.Spot(0, PX + PW + 2, PY + 2), spots.get(0)); // first: top of the right edge
+        assertTrue(spots.stream().anyMatch(s -> s.id() / 100 == InvButtons.BOTTOM && s.y() == PY + PH + 2));
+    }
+
+    @Test
+    void withTheVaultRowBelowButtonsGoBesideItAndUnderItNeverOnIt() {
+        int[] row = {PX + 26, PY + PH + 4, 124, 16}; // the vault 1 to 7 row, centred under the panel
+        List<InvButtons.Spot> spots = InvButtons.spots(PX, PY, PW, PH, SW, SH, true, row);
+        for (InvButtons.Spot s : spots) {
+            boolean clear = s.x() + InvButtons.SIZE <= row[0] || s.x() >= row[0] + row[2] || s.y() + InvButtons.SIZE <= row[1] || s.y() >= row[1] + row[3];
+            assertTrue(clear, "spot " + s + " is on the vault row");
+        }
+        var beside = spots.stream().filter(s -> s.id() / 100 == InvButtons.BOTTOM).toList();
+        assertEquals(2, beside.size()); // one each side of the row
+        assertTrue(beside.stream().allMatch(s -> s.y() == row[1]));
+        var under = spots.stream().filter(s -> s.id() / 100 == InvButtons.UNDER).toList();
+        assertEquals(9, under.size());
+        assertTrue(under.stream().allMatch(s -> s.y() == row[1] + InvButtons.PITCH));
+        // no vault row: no second row under it
+        assertTrue(InvButtons.spots(PX, PY, PW, PH, SW, SH, true).stream().noneMatch(s -> s.id() / 100 == InvButtons.UNDER));
     }
 
     @Test
     void theRecipeBookTakesTheLeftSideAndTheScreenEdgeCutsSpots() {
         assertTrue(InvButtons.spots(PX, PY, PW, PH, SW, SH, false).stream().noneMatch(s -> s.id() / 100 == InvButtons.LEFT));
         // a window just wide enough for the panel: no room on the sides
-        List<InvButtons.Spot> tight = InvButtons.spots(0, 20, PW, PH, PW, SH, true);
+        List<InvButtons.Spot> tight = InvButtons.spots(0, 20, PW, PH, PW, PH + 20, true);
         assertTrue(tight.stream().allMatch(s -> s.id() / 100 == InvButtons.TOP));
     }
 

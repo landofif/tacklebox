@@ -19,7 +19,7 @@ import java.util.function.Consumer;
  * the player's own click sends anything. The vault that is open is shown picked and does nothing.
  */
 public final class VaultButtons {
-    static final int SIZE = 16;
+    public static final int SIZE = 16;
     static final int GAP = 2;
     /** Space between the panel's bottom edge and the row. */
     static final int MARGIN = 4;
@@ -47,8 +47,8 @@ public final class VaultButtons {
     }
 
     /** Where the row goes for a panel at (x, y, w, h) on a screen of height screenH, and which vault is open (0 for none). */
-    record Row(int left, int top, int open) {
-        static int width() {
+    public record Row(int left, int top, int open) {
+        public static int width() {
             return Vaults.COUNT * SIZE + (Vaults.COUNT - 1) * GAP;
         }
 
@@ -68,7 +68,7 @@ public final class VaultButtons {
     }
 
     /** Centred under the panel; above it when there is no room below. */
-    static Row layout(int x, int y, int w, int h, int screenH, int open) {
+    public static Row layout(int x, int y, int w, int h, int screenH, int open) {
         int left = x + (w - Row.width()) / 2;
         int top = y + h + MARGIN;
         if (top + SIZE > screenH) {
