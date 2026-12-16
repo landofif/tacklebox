@@ -7,6 +7,7 @@ import net.minecraft.text.Text;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -44,14 +45,25 @@ abstract class InGameHudOverlayMixin {
         }
     }
 
-    @Inject(method = "setTitle", at = @At("HEAD"), cancellable = true)
+    @Unique
+    private boolean tacklebox$undoTitle;
+    @Unique
+    private @Nullable Text tacklebox$keptTitle;
+    @Unique
+    private int tacklebox$keptRemain;
+
+    /**
+     * The bite title is hidden by putting back what was shown before at TAIL, not by cancelling here,
+     * so other mods' setTitle hooks (FOE+) still see the bite.
+     */
+    @Inject(method = "setTitle", at = @At("HEAD"))
     private void tacklebox$title(Text title, CallbackInfo ci) {
         dev.landofif.tacklebox.display.BiteFocus.onTitle(title);
         dev.landofif.tacklebox.display.CatchWatch.onTitle(title);
         dev.landofif.tacklebox.input.FishKey.onTitle(title == null ? "" : title.getString(), System.currentTimeMillis());
-        if (dev.landofif.tacklebox.display.BobberTimer.onTitle(title)) {
-            ci.cancel();
-        }
+        tacklebox$undoTitle = dev.landofif.tacklebox.display.BobberTimer.onTitle(title);
+        tacklebox$keptTitle = this.title;
+        tacklebox$keptRemain = this.titleRemainTicks;
     }
 
     /**
@@ -60,6 +72,12 @@ abstract class InGameHudOverlayMixin {
      */
     @Inject(method = "setTitle", at = @At("TAIL"))
     private void tacklebox$catchTitle(Text shown, CallbackInfo ci) {
+        if (tacklebox$undoTitle) {
+            tacklebox$undoTitle = false;
+            this.title = tacklebox$keptTitle;
+            this.titleRemainTicks = tacklebox$keptRemain;
+            return;
+        }
         if (dev.landofif.tacklebox.display.CatchTitle.onTitle(shown, System.currentTimeMillis())) {
             this.title = null;
             this.subtitle = null;

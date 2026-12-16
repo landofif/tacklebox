@@ -24,6 +24,7 @@ It was called dofisaddons until 2026-10-12; the local folder is still `dofis-add
 - **Resource file names must be lowercase.** Only font definitions belong under `assets/tacklebox/font/`.
 - `HudRenderCallback` is deprecated. Use `HudElementRegistry`.
 - Players may still run FOECollab next to tacklebox: never `@Redirect` a call it also redirects (crash at load); use `@WrapOperation`. List in `docs/dev/drop-foecollab.md`.
+- luna runs FOE+ next to tacklebox: no `@Redirect` on a class it hooks, no HEAD cancel of what it reads. See `docs/dev/foe-plus.md`.
 
 ## Build and git
 

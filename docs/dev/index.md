@@ -11,3 +11,4 @@ Read the doc that matches your task. Do not read them all.
 | The graphify skill: building and querying a code graph, what was left out | `graphify.md` |
 | The antislop skills copied from the plugin, what was left out | `antislop.md` |
 | What was removed when foecollab support was dropped, running next to it | `drop-foecollab.md` |
+| Running next to FOE+: what not to do in mixins, features in both | `foe-plus.md` |
