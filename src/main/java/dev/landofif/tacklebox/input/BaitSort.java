@@ -19,29 +19,43 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Deque;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
- * The bait sort key: the baits and lures (custom_data {@code type} "bait" or "lure", one group) of the open container,
- * or of your main inventory and hotbar in your own inventory, are put in rarity order, common first, legendary last.
- * Empty slots between the first and the last bait are filled, so the bait ends up in one block; other items stay where
- * they are. Copies of the same bait (or lure) are merged first: the server adds them up when one is put on the other,
- * so a swap chain that drops a bait on its copy would empty the cursor early and scramble every later click. Merging
- * then sorting are two steps with a pause between them for the server to send the real slots back. Moves are pickup
- * clicks, {@link #PER_TICK} a tick; it stops if the screen closes.
+ * The bait sort key, in steps like foecollab's sorter (its behaviour, not its code). Bait and lures are custom_data
+ * {@code type} "bait" or "lure". Copies (see {@link #key}) only add up in your inventory: the server merges one put on
+ * the other there, not in a vault or chest.
+ * <ol>
+ * <li>Copies in your inventory are merged.</li>
+ * <li>In a vault or chest, bait that has copies there is pulled into your inventory, merged and shift-clicked back:
+ * the container's copies are put on your inventory copy (or on one of them moved to an empty inventory slot first),
+ * then the stack goes back.</li>
+ * <li>The container (in a vault or chest) and your main inventory and hotbar are sorted: rarity, bait before lures,
+ * then name. Empty slots between the first and the last bait are filled; other items stay where they are.</li>
+ * </ol>
+ * Each step reads the slots again after a pause of {@link #PAUSE} ticks (the client guesses a swap where the server
+ * merges, so the real slots come back later). Clicks go {@link #PER_TICK} a tick; it stops if the screen closes.
  */
 public final class BaitSort {
     static final List<String> ORDER = List.of("common", "rare", "epic", "legendary", "mythical", "special");
     /** Ranks for slots that are not bait: another item (never moved), or an empty slot (can be filled). */
     static final int OTHER = -1, EMPTY = -2;
-    /** Clicks sent per tick, and ticks to wait after merging before the slots are read again for sorting. */
+    /** Clicks sent per tick, and ticks to wait before a step reads the slots again. */
     static final int PER_TICK = 8, PAUSE = 6;
+    /** A click: slot id, and whether it is a shift-click. */
+    record Click(int slot, boolean shift) {
+        static Click pick(int slot) {
+            return new Click(slot, false);
+        }
+    }
 
-    private static final Deque<Integer> clicks = new ArrayDeque<>();
+    private enum Step { MERGE, PULL, SORT_CONTAINER, SORT_INVENTORY }
+
+    private static final Deque<Click> clicks = new ArrayDeque<>();
+    private static final Deque<Step> steps = new ArrayDeque<>();
     private static int syncId = -1;
-    private static boolean own;
-    /** Set while the merge clicks run: the sort is planned from the slots the server sent back after them. */
-    private static boolean sortNext;
     private static boolean sorting;
     private static int wait;
 
@@ -58,25 +72,31 @@ public final class BaitSort {
     }
 
     /**
-     * What makes two baits copies the server merges: the same name for bait, the same name, colour and size for lures.
-     * Null for anything that is not bait or a lure.
+     * What makes two baits copies the server merges: the same custom_data name for bait, the same name, colour and size
+     * for lures (a lure without a colour or size never merges). Null for anything that is not bait or a lure.
      */
     static String key(NbtCompound data) {
         if (rank(data) < 0) {
             return null;
         }
         String type = data.getString("type").orElse("");
-        String k = type + "|" + data.getString("name").orElse("");
-        if (type.equals("lure")) {
-            k += "|" + data.get("color") + "|" + data.get("size");
+        String name = data.getString("name").orElse("");
+        if (name.isEmpty()) {
+            return null;
         }
-        return k;
+        if (type.equals("lure")) {
+            if (!data.contains("color") || !data.contains("size")) {
+                return null;
+            }
+            return type + "|" + name + "|" + data.get("color") + "|" + data.get("size");
+        }
+        return type + "|" + name;
     }
 
-    /** The slot ids to pickup-click to merge copies: each later copy is picked up and put on the first one. */
-    static List<Integer> merges(List<Integer> slots, List<String> keys) {
-        java.util.Map<String, Integer> first = new java.util.HashMap<>();
-        List<Integer> out = new ArrayList<>();
+    /** The clicks that merge copies in your inventory: each later copy is picked up and put on the first one. */
+    static List<Click> merges(List<Integer> slots, List<String> keys) {
+        Map<String, Integer> first = new HashMap<>();
+        List<Click> out = new ArrayList<>();
         for (int i = 0; i < slots.size(); i++) {
             String k = keys.get(i);
             if (k == null) {
@@ -84,8 +104,86 @@ public final class BaitSort {
             }
             Integer f = first.putIfAbsent(k, slots.get(i));
             if (f != null) {
-                out.add(slots.get(i));
-                out.add(f);
+                out.add(Click.pick(slots.get(i)));
+                out.add(Click.pick(f));
+            }
+        }
+        return out;
+    }
+
+    /**
+     * The clicks that stack the container's copies. For each bait with more than one copy between the container and
+     * your inventory, and at least one in the container: the inventory copy is the stack (or, with none, the
+     * container's last copy is put on an empty inventory slot first), every container copy is picked up and put on it,
+     * and a shift-click sends it back. {@code invKeys} null with {@code invEmpty} true is an empty inventory slot.
+     * Keys with no free inventory slot to use are left alone.
+     */
+    static List<Click> pulls(List<Integer> boxSlots, List<String> boxKeys, List<Integer> invSlots, List<String> invKeys,
+                             List<Boolean> invEmpty) {
+        Map<String, List<Integer>> inBox = new java.util.LinkedHashMap<>();
+        for (int i = 0; i < boxSlots.size(); i++) {
+            if (boxKeys.get(i) != null) {
+                inBox.computeIfAbsent(boxKeys.get(i), k -> new ArrayList<>()).add(boxSlots.get(i));
+            }
+        }
+        Map<String, Integer> inInv = new HashMap<>();
+        Deque<Integer> free = new ArrayDeque<>();
+        for (int i = 0; i < invSlots.size(); i++) {
+            if (invKeys.get(i) != null) {
+                inInv.putIfAbsent(invKeys.get(i), invSlots.get(i));
+            } else if (invEmpty.get(i)) {
+                free.add(invSlots.get(i));
+            }
+        }
+        List<Click> out = new ArrayList<>();
+        for (Map.Entry<String, List<Integer>> e : inBox.entrySet()) {
+            List<Integer> copies = new ArrayList<>(e.getValue());
+            Integer stack = inInv.get(e.getKey());
+            if (stack == null) {
+                if (copies.size() < 2 || free.isEmpty()) {
+                    continue;
+                }
+                stack = free.poll();
+                out.add(Click.pick(copies.remove(copies.size() - 1)));
+                out.add(Click.pick(stack));
+            }
+            for (int c : copies) {
+                out.add(Click.pick(c));
+                out.add(Click.pick(stack));
+            }
+            out.add(new Click(stack, true));
+        }
+        return out;
+    }
+
+    /**
+     * Sort ranks for a region: {@link #OTHER}, {@link #EMPTY}, or the place of the bait in the order rarity, bait before
+     * lures, name (equal ones share a rank). {@code data} null with {@code empty} true is an empty slot.
+     */
+    static List<Integer> ranks(List<NbtCompound> data, List<Boolean> empty) {
+        Comparator<NbtCompound> order = Comparator.<NbtCompound>comparingInt(BaitSort::rank)
+                .thenComparing(d -> d.getString("type").orElse("").equals("lure"))
+                .thenComparing(d -> d.getString("name").orElse(""));
+        List<NbtCompound> baits = new ArrayList<>();
+        for (NbtCompound d : data) {
+            if (rank(d) >= 0) {
+                baits.add(d);
+            }
+        }
+        baits.sort(order);
+        List<Integer> out = new ArrayList<>();
+        for (int i = 0; i < data.size(); i++) {
+            NbtCompound d = data.get(i);
+            if (empty.get(i)) {
+                out.add(EMPTY);
+            } else if (rank(d) < 0) {
+                out.add(OTHER);
+            } else {
+                int r = 0;
+                while (order.compare(baits.get(r), d) < 0) {
+                    r++;
+                }
+                out.add(r);
             }
         }
         return out;
@@ -163,80 +261,112 @@ public final class BaitSort {
         return out;
     }
 
-    /** The pressed key in {@code screen}: merges copies, then sorts, in your inventory or the open container. */
+    /** The pressed key in {@code screen}: stacks, then sorts, in your inventory or the open vault or chest. */
     public static void start(Screen screen) {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (!(screen instanceof HandledScreen<?> hs) || screen instanceof CreativeInventoryScreen
-                || mc.player == null || !clicks.isEmpty() || sortNext) {
+                || mc.player == null || !clicks.isEmpty() || !steps.isEmpty()) {
             return;
         }
         ScreenHandler handler = hs.getScreenHandler();
         if (!handler.getCursorStack().isEmpty()) {
             return;
         }
-        own = screen instanceof InventoryScreen;
         syncId = handler.syncId;
-        wait = 0;
-        List<Slot> region = region(handler);
-        List<Integer> merge = merges(region.stream().map(sl -> sl.id).toList(),
-                region.stream().map(sl -> sl.getStack().isEmpty() ? null : key(data(sl.getStack()))).toList());
-        if (merge.isEmpty()) {
-            planSort(handler);
-        } else {
-            clicks.addAll(merge);
-            sorting = false;
-            sortNext = true;
+        steps.add(Step.MERGE);
+        if (!(screen instanceof InventoryScreen)) {
+            steps.add(Step.PULL);
+            steps.add(Step.SORT_CONTAINER);
         }
+        steps.add(Step.SORT_INVENTORY);
+        wait = PAUSE; // the first step starts on the next tick
     }
 
-    /** The slots that are sorted: the container's own, or your main inventory then the hotbar in your inventory. */
-    private static List<Slot> region(ScreenHandler handler) {
+    private static List<Slot> inventory(ScreenHandler handler) {
         List<Slot> out = new ArrayList<>();
-        for (Slot slot : handler.slots) {
-            boolean player = slot.inventory instanceof PlayerInventory;
-            if (own ? player && slot.getIndex() < 36 : !player) { // slot ids: main inventory, then the hotbar
+        for (Slot slot : handler.slots) { // slot ids: main inventory, then the hotbar
+            if (slot.inventory instanceof PlayerInventory && slot.getIndex() < 36) {
                 out.add(slot);
             }
         }
         return out;
     }
 
-    private static void planSort(ScreenHandler handler) {
-        List<Slot> region = region(handler);
-        clicks.addAll(clicks(region.stream().map(sl -> sl.id).toList(),
-                region.stream().map(sl -> sl.getStack().isEmpty() ? EMPTY : rank(data(sl.getStack()))).toList()));
-        sorting = true;
+    private static List<Slot> container(ScreenHandler handler) {
+        List<Slot> out = new ArrayList<>();
+        for (Slot slot : handler.slots) {
+            if (!(slot.inventory instanceof PlayerInventory)) {
+                out.add(slot);
+            }
+        }
+        return out;
+    }
+
+    private static List<Integer> ids(List<Slot> slots) {
+        return slots.stream().map(sl -> sl.id).toList();
+    }
+
+    private static List<String> keys(List<Slot> slots) {
+        return slots.stream().map(sl -> sl.getStack().isEmpty() ? null : key(data(sl.getStack()))).toList();
+    }
+
+    private static List<Click> plan(Step step, ScreenHandler handler) {
+        List<Slot> inv = inventory(handler);
+        return switch (step) {
+            case MERGE -> merges(ids(inv), keys(inv));
+            case PULL -> {
+                List<Slot> box = container(handler);
+                yield pulls(ids(box), keys(box), ids(inv), keys(inv), inv.stream().map(sl -> sl.getStack().isEmpty()).toList());
+            }
+            case SORT_CONTAINER -> sortClicks(container(handler));
+            case SORT_INVENTORY -> sortClicks(inv);
+        };
+    }
+
+    private static List<Click> sortClicks(List<Slot> region) {
+        List<Integer> ranks = ranks(region.stream().map(sl -> data(sl.getStack())).toList(),
+                region.stream().map(sl -> sl.getStack().isEmpty()).toList());
+        return clicks(ids(region), ranks).stream().map(Click::pick).toList();
     }
 
     public static void tick(MinecraftClient mc) {
-        if (clicks.isEmpty() && !sortNext) {
+        if (clicks.isEmpty() && steps.isEmpty()) {
             return;
         }
         if (mc.player == null || mc.interactionManager == null || !(mc.currentScreen instanceof HandledScreen<?> hs)
                 || hs.getScreenHandler().syncId != syncId) {
             clicks.clear();
-            sortNext = false;
+            steps.clear();
             return;
         }
         ScreenHandler handler = hs.getScreenHandler();
-        if (clicks.isEmpty()) { // merging done: wait for the server's slots, then sort them
+        if (clicks.isEmpty()) { // between steps: wait for the server's slots, then plan the next step from them
             if (++wait < PAUSE) {
                 return;
             }
-            sortNext = false;
-            if (handler.getCursorStack().isEmpty()) {
-                planSort(handler);
+            wait = 0;
+            if (!handler.getCursorStack().isEmpty()) {
+                steps.clear(); // something is held that should not be: stop rather than mix things up
+                return;
+            }
+            Step step = steps.poll();
+            sorting = step == Step.SORT_CONTAINER || step == Step.SORT_INVENTORY;
+            clicks.addAll(plan(step, handler));
+            if (clicks.isEmpty()) {
+                wait = PAUSE; // nothing to do in this step: go on at once
             }
             return;
         }
         for (int n = 0; n < PER_TICK && !clicks.isEmpty(); n++) {
-            int id = clicks.poll();
+            Click c = clicks.poll();
             ItemStack cursor = handler.getCursorStack();
-            if (id < 0 || id >= handler.slots.size() || (sorting && !cursor.isEmpty() && copies(cursor, handler.slots.get(id).getStack()))) {
-                clicks.clear(); // the server would merge the two instead of trading places: stop rather than mix things up
+            if (c.slot() < 0 || c.slot() >= handler.slots.size()
+                    || (sorting && !cursor.isEmpty() && copies(cursor, handler.slots.get(c.slot()).getStack()))) {
+                clicks.clear(); // the server would merge the two instead of trading places: stop
+                steps.clear();
                 return;
             }
-            mc.interactionManager.clickSlot(syncId, id, 0, SlotActionType.PICKUP, mc.player);
+            mc.interactionManager.clickSlot(syncId, c.slot(), 0, c.shift() ? SlotActionType.QUICK_MOVE : SlotActionType.PICKUP, mc.player);
         }
         wait = 0;
     }
