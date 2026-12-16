@@ -48,7 +48,7 @@ These are doubled when both are on. In meowfih the FOE+ side was switched off on
 | Chummer range ring | `hud_config` `showChummerPanel` |
 | Presets wardrobe | `main_config` `presetsPanel` |
 | Mouse wheel page turning | `keybinding_config` `scrollWheelScrolling` |
-| Item search | `inventory_screen_config` `showSearchBar` |
+| Item search | `inventory_config` `showSearchBar` (config/fishonmcextras/inventory_config.json) |
 
 Keys: the fish key and FOE+'s hold-to-inspect were both left shift; FOE+'s inspect moved to left alt. Bait sort is in both (tacklebox R, FOE+ B), on different keys.
 
