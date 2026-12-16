@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Lures and bait show their uses left in small text in the slot corner: every slot, the hotbar, the vault overview (display/UsesCount). */
+/** Lures and bait show their uses left like a stack count, a pixel shorter: every slot, the hotbar, the vault overview (display/UsesCount). */
 @Mixin(DrawContext.class)
 abstract class DrawContextUsesMixin {
     @Inject(method = "drawStackOverlay(Lnet/minecraft/client/font/TextRenderer;Lnet/minecraft/item/ItemStack;IILjava/lang/String;)V",

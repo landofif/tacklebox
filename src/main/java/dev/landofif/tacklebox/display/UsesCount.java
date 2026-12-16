@@ -10,22 +10,22 @@ import net.minecraft.nbt.NbtCompound;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Uses left on a lure or bait, drawn in small text in the bottom right of its slot (setting lureUses). The item's custom_data has
+ * Uses left on a lure or bait, drawn like a stack count, one pixel shorter (setting lureUses). The item's custom_data has
  * {@code type} "lure" or "bait" and {@code counter}, the uses left of all merged copies (the lore's
  * "Remaining Uses"). {@code totalUses} is one copy's uses, so it is not a maximum.
  */
 public final class UsesCount {
     private UsesCount() {}
 
-    /** Half the size of a stack count, so it covers less of the item. */
-    public static final float SCALE = 0.5f;
+    /** A stack count one pixel shorter: 7 of its 8 rows (glyph plus shadow). */
+    public static final float SCALE = 7f / 8f;
 
-    /** Draws the text with its bottom right corner at the slot's bottom right corner (x, y is the slot's top left). */
+    /** Draws the text with its bottom right corner where a stack count's is (x, y is the slot's top left). */
     public static void draw(DrawContext ctx, TextRenderer textRenderer, String uses, int x, int y) {
         ctx.getMatrices().pushMatrix();
-        ctx.getMatrices().translate(x + 16, y + 16);
+        ctx.getMatrices().translate(x + 17, y + 17); // where vanilla's stack count ends
         ctx.getMatrices().scale(SCALE, SCALE);
-        // a glyph is 7 rows plus one of shadow, so -8 puts the shadow on the slot's bottom edge
+        // a glyph is 7 rows plus one of shadow, so -8 ends it where a stack count ends
         ctx.drawText(textRenderer, uses, -textRenderer.getWidth(uses), -8, 0xFFFFFFFF, true);
         ctx.getMatrices().popMatrix();
     }

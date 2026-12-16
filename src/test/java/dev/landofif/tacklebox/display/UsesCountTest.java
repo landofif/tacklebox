@@ -47,6 +47,11 @@ class UsesCountTest {
     }
 
     @Test
+    void onePixelShorterThanAStackCount() {
+        assertEquals(7f, UsesCount.SCALE * 8f, 1e-6f);
+    }
+
+    @Test
     void onlyLuresAndBait() throws CommandSyntaxException {
         assertEquals("685", of("{type:\"lure\",counter:685,totalUses:30}"));
         assertEquals("7.5k", of("{type:\"bait\",counter:7577}"));

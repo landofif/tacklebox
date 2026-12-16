@@ -472,7 +472,7 @@ public final class SettingsPages {
                 () -> s.vaultMenu, v -> s.vaultMenu = v);
         toggle("vault buttons", "buttons 1 to 7 under your inventory and under an open vault. clicking one opens that vault with /pv.",
                 () -> s.vaultButtons, v -> s.vaultButtons = v);
-        toggle("lure and bait uses", "every lure and bait shows its uses left in small numbers in the corner of its slot, in vaults, your inventory and the hotbar. 1.2k is 1,200 or more.",
+        toggle("lure and bait uses", "every lure and bait shows its uses left in the corner of its slot, in vaults, your inventory and the hotbar. 1.2k is 1,200 or more.",
                 () -> s.lureUses, v -> s.lureUses = v);
         main();
         header("tooltips", "oak_sign");
