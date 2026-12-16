@@ -94,6 +94,7 @@ public final class Tacklebox implements ClientModInitializer {
         dev.landofif.tacklebox.menu.MenuPages.register();
         dev.landofif.tacklebox.menu.Vaults.register();
         dev.landofif.tacklebox.menu.VaultButtons.register();
+        dev.landofif.tacklebox.screen.InvButtonOverlay.register();
         TriggerStore.load();
         TackleboxSettings.load();
         dev.landofif.tacklebox.util.ServerPackHook.startup();

@@ -129,6 +129,7 @@ One line per tacklebox feature: what it does, the setting, and its topic doc. **
 - Fish key: one key for fishing as a rebind. A press is a right click with the rod (cast, reel in, start the minigame), held in the minigame it is sneak; with anything else in hand it is a normal right click. Key, unbound. `keys/fish-key.md`
 - Holding the use button with a rod does not reel back in: it takes a new press. Always on, on FishOnMC. `keys/fish-key.md`
 - Bait sort key: sorts the bait and lures in your inventory common to legendary, as one group. Key, unbound. `menus/bait-sort.md`
+- Command buttons: up to nine small buttons around your own inventory, a 1 or 2 character label each, a click sends its command, drag to move (snaps to spots by the right, top and left edges). `invButtons`, off, edited in settings > inventory > command buttons. `menus/inventory-buttons.md`
 - Command aliases, like `/sb 5` for `/sellall bait 5`. `aliases`. `chat/command-aliases.md`
 
 ## Dev

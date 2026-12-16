@@ -343,6 +343,10 @@ public class TackleboxSettings {
     /** Keys that run a command when pressed in game, see input/KeyCommands. */
     public java.util.List<dev.landofif.tacklebox.input.KeyCommands.Entry> keyCommands = new java.util.ArrayList<>();
 
+    /** Command buttons around your own inventory, see input/InvButtons. */
+    public boolean invButtons = false;
+    public java.util.List<dev.landofif.tacklebox.input.InvButtons.Entry> invButtonList = new java.util.ArrayList<>();
+
     /** Command aliases, see input/CommandAliases. */
     public java.util.List<dev.landofif.tacklebox.input.CommandAliases.Entry> aliases = new java.util.ArrayList<>();
 
@@ -674,6 +678,14 @@ public class TackleboxSettings {
         keyCommands.removeIf(java.util.Objects::isNull);
         for (var k : keyCommands) {
             if (k.command == null) k.command = "";
+        }
+        if (invButtonList == null) invButtonList = new java.util.ArrayList<>();
+        invButtonList.removeIf(java.util.Objects::isNull);
+        while (invButtonList.size() > dev.landofif.tacklebox.input.InvButtons.MAX) invButtonList.remove(invButtonList.size() - 1);
+        for (var b : invButtonList) {
+            b.label = dev.landofif.tacklebox.input.InvButtons.cleanLabel(b.label);
+            if (b.command == null) b.command = "";
+            if (b.spot < -1) b.spot = -1;
         }
         if (aliases == null) aliases = new java.util.ArrayList<>();
         aliases.removeIf(java.util.Objects::isNull);

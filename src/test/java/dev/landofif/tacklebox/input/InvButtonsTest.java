@@ -1,0 +1,118 @@
+package dev.landofif.tacklebox.input;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/** Labels, commands, the snap spots around the inventory, and dragging one button onto another. */
+class InvButtonsTest {
+    // the inventory panel: 176 by 166, centred on a 480 by 270 screen
+    private static final int PX = 152, PY = 52, PW = 176, PH = 166, SW = 480, SH = 270;
+
+    static InvButtons.Entry entry(String label, String command) {
+        InvButtons.Entry e = new InvButtons.Entry();
+        e.label = label;
+        e.command = command;
+        return e;
+    }
+
+    @Test
+    void labelsKeepTwoCharactersAndEmojiCountAsOne() {
+        assertEquals("ab", InvButtons.cleanLabel(" abc "));
+        assertEquals("🐟A", InvButtons.cleanLabel("🐟AB")); // fish emoji + A
+        assertEquals("", InvButtons.cleanLabel(null));
+        assertEquals("", InvButtons.cleanLabel("   "));
+    }
+
+    @Test
+    void commandsLoseTheirSlash() {
+        assertEquals("pv 1", InvButtons.command(entry("p", " //pv 1 ")));
+        assertEquals("", InvButtons.command(entry("p", " / ")));
+    }
+
+    @Test
+    void aButtonNeedsALabelAndACommand() {
+        assertTrue(InvButtons.shown(entry("p", "/pv")));
+        assertFalse(InvButtons.shown(entry("", "/pv")));
+        assertFalse(InvButtons.shown(entry("p", "/")));
+        assertFalse(InvButtons.shown(null));
+    }
+
+    @Test
+    void spotsSitOutsideTheRightTopAndLeftEdgesNeverBelow() {
+        List<InvButtons.Spot> spots = InvButtons.spots(PX, PY, PW, PH, SW, SH, true);
+        assertEquals(9 + 9 + 9, spots.size());
+        for (InvButtons.Spot s : spots) {
+            boolean outside = s.x() + InvButtons.SIZE <= PX || s.x() >= PX + PW || s.y() + InvButtons.SIZE <= PY;
+            assertTrue(outside, "spot " + s + " overlaps the panel");
+            assertTrue(s.y() < PY + PH, "spot " + s + " is below the inventory, where the vault row goes");
+        }
+        assertEquals(new InvButtons.Spot(0, PX + PW + 2, PY + 2), spots.get(0)); // first: top of the right edge
+    }
+
+    @Test
+    void theRecipeBookTakesTheLeftSideAndTheScreenEdgeCutsSpots() {
+        assertTrue(InvButtons.spots(PX, PY, PW, PH, SW, SH, false).stream().noneMatch(s -> s.id() / 100 == InvButtons.LEFT));
+        // a window just wide enough for the panel: no room on the sides
+        List<InvButtons.Spot> tight = InvButtons.spots(0, 20, PW, PH, PW, SH, true);
+        assertTrue(tight.stream().allMatch(s -> s.id() / 100 == InvButtons.TOP));
+    }
+
+    @Test
+    void newButtonsGoDownTheRightEdgeAndSkipHiddenOnes() {
+        var a = entry("a", "a");
+        var hidden = entry("", "x");
+        var b = entry("b", "b");
+        var spots = InvButtons.spots(PX, PY, PW, PH, SW, SH, true);
+        Map<InvButtons.Entry, InvButtons.Spot> placed = InvButtons.place(List.of(a, hidden, b), spots);
+        assertEquals(0, placed.get(a).id());
+        assertEquals(1, placed.get(b).id());
+        assertFalse(placed.containsKey(hidden));
+    }
+
+    @Test
+    void twoButtonsOnOneSpotAreSplitAndAMissingSpotFallsBackNearby() {
+        var a = entry("a", "a");
+        var b = entry("b", "b");
+        a.spot = 103;
+        b.spot = 103;
+        var spots = InvButtons.spots(PX, PY, PW, PH, SW, SH, true);
+        var placed = InvButtons.place(List.of(a, b), spots);
+        assertEquals(103, placed.get(a).id());
+        assertEquals(InvButtons.TOP, placed.get(b).id() / 100);
+        assertNotEquals(103, placed.get(b).id());
+
+        a.spot = 205; // left side, then the recipe book opens
+        var noLeft = InvButtons.spots(PX, PY, PW, PH, SW, SH, false);
+        assertNotNull(InvButtons.place(List.of(a), noLeft).get(a));
+    }
+
+    @Test
+    void droppingOnATakenSpotSwapsTheTwo() {
+        var a = entry("a", "a");
+        var b = entry("b", "b");
+        var spots = InvButtons.spots(PX, PY, PW, PH, SW, SH, true);
+        var placed = InvButtons.place(List.of(a, b), spots);
+        InvButtons.drop(a, placed.get(b), placed);
+        assertEquals(1, a.spot);
+        assertEquals(0, b.spot);
+
+        InvButtons.Spot top = spots.stream().filter(s -> s.id() == 104).findFirst().orElseThrow();
+        placed = InvButtons.place(List.of(a, b), spots);
+        InvButtons.drop(b, top, placed);
+        assertEquals(104, b.spot);
+        assertEquals(1, a.spot);
+    }
+
+    @Test
+    void theNearestSpotWinsAndSmallMovesAreClicks() {
+        var spots = InvButtons.spots(PX, PY, PW, PH, SW, SH, true);
+        assertEquals(0, InvButtons.nearest(PX + PW + 30, PY, spots).id());
+        assertNull(InvButtons.nearest(0, 0, List.of()));
+        assertFalse(InvButtons.dragging(10, 10, 12, 13));
+        assertTrue(InvButtons.dragging(10, 10, 10, 14));
+    }
+}
