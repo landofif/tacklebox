@@ -4,11 +4,13 @@ import dev.landofif.tacklebox.TackleboxSettings;
 import dev.landofif.tacklebox.display.DisplayCull;
 import dev.landofif.tacklebox.display.Holograms;
 import dev.landofif.tacklebox.display.OtherBobbers;
+import dev.landofif.tacklebox.display.PetHiding;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.render.Frustum;
 import net.minecraft.client.render.entity.EntityRenderManager;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.FishingBobberEntity;
 import org.spongepowered.asm.mixin.Mixin;
@@ -18,8 +20,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Hides entities on your screen only (ported from fishutils): other players bobbers (their lines go
- * with them), the servers over-head nametag stacks (yours, or everyones), and "+66xp" hologram
- * popups. Every world entity passes through shouldRender before it is drawn.
+ * with them), the servers over-head nametag stacks (yours, or everyones), "+66xp" hologram
+ * popups and pet followers. Every world entity passes through shouldRender before it is drawn.
  */
 @Mixin(EntityRenderManager.class)
 abstract class EntityRenderManagerMixin {
@@ -48,6 +50,12 @@ abstract class EntityRenderManagerMixin {
                 cir.setReturnValue(false);
                 return;
             }
+        }
+
+        if (entity instanceof ArmorStandEntity stand
+                && PetHiding.hides(s.hidePets, true, stand.isInvisible(), !stand.getMainHandStack().isEmpty())) {
+            cir.setReturnValue(false);
+            return;
         }
 
         boolean nametags = s.hideOwnNametag || s.hideAllNametags;

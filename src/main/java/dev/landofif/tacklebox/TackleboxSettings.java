@@ -397,6 +397,8 @@ public class TackleboxSettings {
     public boolean hideBlockOutline = false;
     /** Don't draw players' chestplates, leggings and boots, everyone's; helmets stay (display/ArmorHiding). */
     public boolean hideArmor = false;
+    /** Don't draw pet followers, everyone's, yours too (display/PetHiding). */
+    public boolean hidePets = false;
     /** Drop the fish approach particles that swim to other players bobbers (display/OwnFish). */
     public boolean ownFishOnly = false;
     /** Particle type ids switched off, like "minecraft:rain" (display/ParticleSwitches). */

@@ -52,6 +52,7 @@ One line per tacklebox feature: what it does, the setting, and its topic doc. **
 - Black sky and fog. `blackSky`, off. `display/world-and-totem.md`
 - Hide the outline of the block you are looking at. `hideBlockOutline`, off. `display/world-and-totem.md`
 - Hide armor: every player's chestplate, leggings and boots, helmets stay. `hideArmor`, off. `display/world-and-totem.md`
+- Hide pets: every player's pet follower and its name, yours too. `hidePets`, off. `display/world-and-totem.md`
 - Hide far server displays for fps. `hideFarDisplays`, `farDisplayRange`, off. `display/world-and-totem.md`
 - Only my fish: hide the fish particles swimming to other players' bobbers. `ownFishOnly`, off. `display/world-and-totem.md`
 - Particle switches: switch off any particle type seen this session (rain splashes and more). World page > particles, `hiddenParticles`. `display/world-and-totem.md`
