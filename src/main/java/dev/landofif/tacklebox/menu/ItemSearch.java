@@ -101,7 +101,7 @@ public final class ItemSearch {
     }
 
     /** The text values of the item data, not its keys: every item has a {@code rarity} key, so "rare" would match all. */
-    static void values(NbtElement e, StringBuilder out) {
+    public static void values(NbtElement e, StringBuilder out) {
         if (e instanceof NbtCompound c) {
             for (String k : c.getKeys()) {
                 values(c.get(k), out);
