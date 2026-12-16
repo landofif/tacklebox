@@ -95,7 +95,7 @@ class FishStatsTest {
     @Test
     void foecollabsAllTimeSetIsImportedWithoutItsNormalCount() {
         FishStats.Data d = FishStats.fromFoeCollab(JsonParser.parseString("""
-                {"fishCaughtCount": 44135, "allFishCaughtCount": 225577, "activeTime": 662870201,
+                {"fishCaughtCount": 44135, "timerFishCaughtCount": 44135, "allFishCaughtCount": 225577, "activeTime": 662870201,
                  "allRarityCounts": {"mythical": 12084, "common": 75189},
                  "allVariantCounts": {"trophy": 12, "fabled": 3, "normal": 44114},
                  "allFishSizeCounts": {"gigantic": 1952},
@@ -109,7 +109,9 @@ class FishStatsTest {
         assertEquals(1952L, d.size.get("gigantic"));
         assertEquals(121, d.pets);
         assertEquals(1365, d.shards);
-        assertEquals(0, d.activeMillis, "its time belongs to the tracker set");
+        assertEquals(662_870_201, d.activeMillis, "luna's 184 hours come over (2026-12-16: the hud said 4 minutes)");
+        assertEquals(44_135, d.timedFish, "the time's own catches, so fish per hour stays the tracker's");
+        assertEquals(240, FishStats.perHour(d));
     }
 
     @Test

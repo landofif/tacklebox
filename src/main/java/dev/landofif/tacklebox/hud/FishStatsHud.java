@@ -41,9 +41,13 @@ public final class FishStatsHud {
             return;
         }
         looked = true;
-        long n = importFrom(TackleboxSettings.get(), FabricLoader.getInstance().getConfigDir(), client.player.getUuid());
-        if (n > 0) {
+        TackleboxSettings s = TackleboxSettings.get();
+        boolean timeBefore = s.fishStatsTimeImported;
+        long n = importFrom(s, FabricLoader.getInstance().getConfigDir(), client.player.getUuid());
+        if (s.fishStatsTimeImported != timeBefore) {
             TackleboxSettings.save();
+        }
+        if (n > 0) {
             client.player.sendMessage(Foe.text("tacklebox » ").withColor(Foe.TITLE & 0xFFFFFF)
                     .append(Foe.text("fish stats imported from foecollab: " + FishStats.number(n) + " fish").withColor(Foe.DIM & 0xFFFFFF)), false);
         }
@@ -51,10 +55,11 @@ public final class FishStatsHud {
 
     /**
      * Adds FOECollab's stats for {@code uuid} ({@code <config>/foe/stats/<uuid>.json}) to tacklebox's, once ever
-     * ({@code fishStatsImported}). Returns the fish imported, 0 when there was nothing to import. The caller saves.
+     * ({@code fishStatsImported}). Stats imported before the time came over ({@code fishStatsTimeImported}, 2026-12-16) get only
+     * the time and its catches. Returns the fish imported, 0 when there was nothing to import. The caller saves.
      */
     public static long importFrom(TackleboxSettings s, Path configDir, UUID uuid) {
-        if (s.fishStatsImported) {
+        if (s.fishStatsImported && s.fishStatsTimeImported) {
             return 0;
         }
         Path file = configDir.resolve("foe").resolve("stats").resolve(uuid + ".json");
@@ -71,8 +76,15 @@ public final class FishStatsHud {
         if (d == null) {
             return 0;
         }
+        if (s.fishStatsImported) {
+            s.fishStats.activeMillis += d.activeMillis;
+            s.fishStats.timedFish += d.timedFish;
+            s.fishStatsTimeImported = true;
+            return 0;
+        }
         s.fishStats.add(d);
         s.fishStatsImported = true;
+        s.fishStatsTimeImported = true;
         return d.fish;
     }
 

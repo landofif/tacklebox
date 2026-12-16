@@ -208,6 +208,8 @@ public class TackleboxSettings {
     public dev.landofif.tacklebox.hud.FishStats.Data fishStats = new dev.landofif.tacklebox.hud.FishStats.Data();
     public java.util.Set<String> fishStatsRows = new java.util.HashSet<>(dev.landofif.tacklebox.hud.FishStats.DEFAULT_ROWS);
     public boolean fishStatsImported;
+    /** FOECollab's fishing time came over too (stats imported before 2026-12-16 lacked it). */
+    public boolean fishStatsTimeImported;
     /** The inventory hud (hud/InventoryHud): the 27 inventory slots on the hud; the faint square behind each slot. */
     public dev.landofif.tacklebox.hud.HudSpot inventoryHud = new dev.landofif.tacklebox.hud.HudSpot(4, 200);
     public boolean inventoryHudCells = true;

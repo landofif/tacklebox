@@ -166,8 +166,9 @@ public final class FishStats {
 
     /**
      * The counts in FOECollab's saved stats ({@code config/foe/stats/<uuid>.json}): its all-time set ({@code allFishCaughtCount},
-     * {@code allRarityCounts} ...), each falling back to the tracker's own field when missing. Its "normal" variant count is left
-     * out (it only holds the tracker's count) and so is its time, which covers the tracker only. Null when it holds no catches.
+     * {@code allRarityCounts} ...), each falling back to the tracker's own field when missing, and its fishing time
+     * ({@code activeTime}) with the catches inside it ({@code timerFishCaughtCount}), so fish per hour stays what FOECollab showed.
+     * Its "normal" variant count is left out (it only holds the tracker's count). Null when it holds no catches.
      */
     public static Data fromFoeCollab(JsonObject o) {
         Data d = new Data();
@@ -183,6 +184,8 @@ public final class FishStats {
         d.shards = num(o, "allShardCaughtCount", "shardCaughtCount");
         d.bottles = num(o, "allLightningBottleCount", "lightningBottleCount");
         d.capsules = num(o, "allInfusionCapsuleCount", "infusionCapsuleCount");
+        d.activeMillis = num(o, "activeTime", "activeTime");
+        d.timedFish = d.activeMillis > 0 ? num(o, "timerFishCaughtCount", "fishCaughtCount") : 0;
         return d;
     }
 

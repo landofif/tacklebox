@@ -9,7 +9,7 @@ Credit: the idea and the saved file it imports come from FOECollab (Kimberlyow).
 - `hud/FishStats`: pure (the tests run it). The saved counts (`Data`), counting a catch and a drop line, the clock, the rows, short numbers, reading FOECollab's file.
 - `hud/FishStatsHud`: feeds it the catches (`CatchWatch.tick`) and the chat (`Tacklebox` chat hook), imports FOECollab's file, `/tacklebox stats reset`, the draw (`TextHud`).
 - Settings page "huds", group "fish stats": the hud, heading, align, and a switch per row (`fishStatsRows`). Moved with `/tacklebox move`.
-- Saved in `settings.json`: `fishStats` (the counts and time), `fishStatsRows`, `fishStatsImported`.
+- Saved in `settings.json`: `fishStats` (the counts and time), `fishStatsRows`, `fishStatsImported`, `fishStatsTimeImported`.
 
 ## How it works
 
@@ -29,7 +29,8 @@ Credit: the idea and the saved file it imports come from FOECollab (Kimberlyow).
 
 - Once ever (`fishStatsImported`): the first time you are on FishOnMC each session, until it worked, it looks for `config/foe/stats/<your uuid>.json` and adds its counts to tacklebox's. A chat line says how many fish came over.
 - luna picked FOECollab's all-time set (2026-12-15): `allFishCaughtCount`, `allRarityCounts`, `allFishSizeCounts`, `allVariantCounts`, `allPetCaughtCount`, `allShardCaughtCount`, `allLightningBottleCount`, `allInfusionCapsuleCount`. A field that is missing falls back to the tracker's own (`fishCaughtCount` ...), as in older files.
-- Left out: the `normal` variant (in luna's file it only holds the tracker's 44,114, not all-time), `activeTime` (it covers the tracker's 44,135 fish only, so fish per hour counts from the import on), XP and value, and FOECollab's dry streaks (they don't add up: 225,396 catches since the last pet with 121 pets; tacklebox has its own).
+- The time: `activeTime` (luna's 184 hours) and the catches inside it (`timerFishCaughtCount`, else `fishCaughtCount`) go into the clock, so fish per hour starts where FOECollab's was (about 240). Stats imported before 2026-12-16 lacked it (the hud said 4 minutes, luna 2026-12-16); `fishStatsTimeImported` makes the next join add only the time and its catches, once.
+- Left out: the `normal` variant (in luna's file it only holds the tracker's 44,114, not all-time), XP and value, and FOECollab's dry streaks (they don't add up: 225,396 catches since the last pet with 121 pets; tacklebox has its own).
 
 ## Gotchas
 
@@ -40,4 +41,4 @@ Credit: the idea and the saved file it imports come from FOECollab (Kimberlyow).
 
 ## Tests
 
-`hud/FishStatsTest` (counting, the clock and its pause, fish per hour, drop lines, rows and their order, short numbers, reading FOECollab's all-time and older files), `FishStatsIntegrationTest` (a file in the shape of luna's imported once over earlier catches, real drop lines, the rows, a save; old settings get the hud off with the default rows).
+`hud/FishStatsTest` (counting, the clock and its pause, fish per hour, drop lines, rows and their order, short numbers, reading FOECollab's all-time and older files, its time), `FishStatsIntegrationTest` (a file in the shape of luna's imported once over earlier catches, real drop lines, the rows, a save; stats imported without the time get only the time, once; old settings get the hud off with the default rows).

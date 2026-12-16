@@ -63,7 +63,7 @@ class FishStatsIntegrationTest {
         assertFalse(FishStatsHud.onChat(Matcher.normalize("[93]  Wungle44 » RARE CATCH! You pulled a 3x Arid Shard")));
         FishStats.onCatch(s.fishStats, "mythical", "gigantic", "albino", 31_000);
 
-        assertEquals(java.util.List.of(new TextHud.Row("fish caught", "225.58k"), new TextHud.Row("time", "0m"),
+        assertEquals(java.util.List.of(new TextHud.Row("fish caught", "225.58k"), new TextHud.Row("time", "184h 08m"),
                         new TextHud.Row("pets", "122"), new TextHud.Row("shards", "1,367"), new TextHud.Row("gigantic", "1,953"),
                         new TextHud.Row("albino", "73")),
                 FishStats.rows(s.fishStats, Set.of("fish", "time", "pets", "shards", "gigantic", "albino"), 31_000));
@@ -72,9 +72,30 @@ class FishStatsIntegrationTest {
         back.sanitize();
         assertEquals(225_579, back.fishStats.fish);
         assertEquals(1953L, back.fishStats.size.get("gigantic"));
-        assertEquals(30_000, back.fishStats.activeMillis);
+        assertEquals(662_870_201 + 30_000, back.fishStats.activeMillis);
         assertTrue(back.fishStatsImported);
         assertEquals(0, back.fishStats.lastCatchAt, "the running stretch is not saved");
+    }
+
+    @Test
+    void statsImportedBeforeTheTimeCameOverGetOnlyTheTime(@TempDir Path config) throws IOException {
+        Path file = config.resolve("foe/stats/" + ME + ".json");
+        Files.createDirectories(file.getParent());
+        Files.writeString(file, LUNAS_FILE);
+        // luna's settings after the first install (2026-12-15): counts imported, the hud's time 4 minutes
+        TackleboxSettings s = new Gson().fromJson("{\"fishStatsImported\":true,\"fishStats\":{\"fish\":225600,\"activeMillis\":240000,\"timedFish\":20}}",
+                TackleboxSettings.class);
+        s.sanitize();
+        assertFalse(s.fishStatsTimeImported);
+        assertEquals(0, FishStatsHud.importFrom(s, config, ME), "no fish are added twice");
+        assertTrue(s.fishStatsTimeImported);
+        assertEquals(225_600, s.fishStats.fish);
+        assertEquals(662_870_201 + 240_000, s.fishStats.activeMillis);
+        assertEquals(44_155, s.fishStats.timedFish);
+        assertEquals("184h 11m", FishStats.time(s.fishStats.activeMillis));
+        long before = s.fishStats.activeMillis;
+        FishStatsHud.importFrom(s, config, ME);
+        assertEquals(before, s.fishStats.activeMillis, "the time comes over once");
     }
 
     @Test
