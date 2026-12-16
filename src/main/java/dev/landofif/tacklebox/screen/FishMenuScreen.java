@@ -10,15 +10,14 @@ import dev.landofif.tacklebox.menu.Locations;
 import dev.landofif.tacklebox.menu.MenuRows;
 import dev.landofif.tacklebox.menu.MenuTiles;
 import dev.landofif.tacklebox.menu.QuestRedo;
+import dev.landofif.tacklebox.menu.QuestSquares;
 import dev.landofif.tacklebox.menu.StatsPage;
 import dev.landofif.tacklebox.ui.TackleboxScreen;
 import dev.landofif.tacklebox.util.Glyphs;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMaps;
-import net.minecraft.block.Block;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.LoreComponent;
 import net.minecraft.registry.Registries;
-import net.minecraft.util.DyeColor;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.screen.ingame.GenericContainerScreen;
@@ -425,7 +424,7 @@ public class FishMenuScreen extends TackleboxScreen {
         } else if (hot) {
             ctx.fill(x, y + 1, x + w, y + ROW - 1, HOVER);
         }
-        int square = squareColor(t.stack);
+        int square = QuestSquares.color(t.stack);
         if (square != 0) { // the quest menus coloured blocks as flat swatches
             ctx.fill(x + 5, y + 5, x + 17, y + 17, square);
         } else {
@@ -946,24 +945,5 @@ public class FishMenuScreen extends TackleboxScreen {
             y += 10;
         }
         return y;
-    }
-
-    /** The colour of a shulker box, concrete or terracotta button (the quest, difficulty and tier pages), or 0 for any other item. */
-    private static int squareColor(ItemStack stack) {
-        String path = Registries.ITEM.getId(stack.getItem()).getPath();
-        if (path.equals("shulker_box")) {
-            return 0xFF976B97; // undyed has no dye colour
-        }
-        if (path.equals("terracotta") || path.endsWith("_terracotta")) {
-            // map colour keeps terracottas muted tone, so blue terracotta differs from blue concrete
-            return 0xFF000000 | Block.getBlockFromItem(stack.getItem()).getDefaultMapColor().color;
-        }
-        for (String suffix : new String[]{"_shulker_box", "_concrete"}) {
-            if (path.endsWith(suffix)) {
-                DyeColor dye = DyeColor.byId(path.substring(0, path.length() - suffix.length()), null);
-                return dye != null ? 0xFF000000 | dye.getEntityColor() : 0;
-            }
-        }
-        return 0;
     }
 }

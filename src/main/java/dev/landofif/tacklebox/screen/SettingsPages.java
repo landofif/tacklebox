@@ -467,6 +467,8 @@ public final class SettingsPages {
                 () -> s.chestScale, v -> s.chestScale = (int) Math.round(v));
         toggle("page wheel", "the mouse wheel turns the pages of paged server menus, like the compendium and the auction house: down clicks next, up clicks back. not in quest menus.",
                 () -> s.pageWheel, v -> s.pageWheel = v);
+        toggle("flat quest buttons", "the coloured blocks in the /quests chest as flat squares of their colour, and a clicked one stays in place instead of jumping onto the mouse.",
+                () -> s.questSquares, v -> s.questSquares = v);
         header("vaults", "iron_door");
         toggle("vault overview", "/pv as all seven personal vaults on one screen with a search. a vault shows what it held when you last opened it. off gives the chest back.",
                 () -> s.vaultMenu, v -> s.vaultMenu = v);

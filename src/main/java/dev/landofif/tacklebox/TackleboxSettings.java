@@ -123,6 +123,8 @@ public class TackleboxSettings {
     public int lookVersion = 1;
 
     // fishonmc menu (see menu/FishMenu)
+    /** The coloured blocks in the /quests chest as flat squares, and no pick up guess when one is clicked (menu/QuestSquares). */
+    public boolean questSquares = true;
     /** Show the main menu and /travel as the mods own screens instead of the chest gui. */
     public boolean fishMenu;
     /**

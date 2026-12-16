@@ -18,6 +18,7 @@ One line per tacklebox feature: what it does, the setting, and its topic doc. **
 - Travel map: `/tt`, `/travel` and `/turbotravel` as a world map drawn in code, a pin per place with the server's picture, left click travels, right click shows its species, wheel zoom, drag pan, a button to the tile menu. `travelMap`, off. `menus/travel-map.md`
 - Travel commands: `/travel <place>` and `/cyp`, `/biwa`, `/kenai` and so on open /tt and click the place and its teleport (the second one for cypress), with the menus hidden. Always on. `menus/quick-travel.md`
 - /quests marks: after clicking a quest, its difficulty and tier buttons get a green slot, to start the same quest again. Always on. `menus/quests.md`
+- Flat quest buttons: the coloured blocks in the /quests chest as flat squares, and a clicked one does not jump onto the mouse. `questSquares`, on. `menus/quests.md`
 - /travel chest marks: a place in a frenzy gets a green slot, the fabled event's place a red one. Always on. `menus/fish-menu-and-presets.md`
 - Presets wardrobe: armour sets on player models, rod parts as big items, click or number key to equip. `presetsMenu`, off. `menus/fish-menu-and-presets.md`
 - Mouse wheel turns pages of paged server menus (compendium, auction house, vaults, presets). `pageWheel`, off. `menus/menu-controls.md`

@@ -9,6 +9,7 @@ import dev.landofif.tacklebox.display.PetSale;
 import dev.landofif.tacklebox.hud.ServerHud;
 import dev.landofif.tacklebox.menu.Locations;
 import dev.landofif.tacklebox.menu.QuestRedo;
+import dev.landofif.tacklebox.menu.QuestSquares;
 import dev.landofif.tacklebox.util.Glyphs;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.component.DataComponentTypes;
@@ -101,6 +102,15 @@ abstract class HandledScreenMixin<T extends ScreenHandler> extends Screen {
             // the player preview and the crafting arrow were part of the texture
             InventoryScreen.drawEntity(ctx, x + 26, y + 8, x + 75, y + 78, 30, 0.0625F, mouseX, mouseY, client.player);
             ctx.drawCenteredTextWithShadow(textRenderer, Foe.text("→"), x + 143, y + 32, Foe.DIM);
+        }
+    }
+
+    /** Flat quest buttons: a /quests coloured block is drawn as a square of its colour, not the block. */
+    @Inject(method = "drawSlot", at = @At("HEAD"), cancellable = true)
+    private void tacklebox$questSquare(DrawContext ctx, Slot slot, int mouseX, int mouseY, CallbackInfo ci) {
+        if (QuestSquares.flat(this, slot)) {
+            ctx.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, QuestSquares.color(slot.getStack()));
+            ci.cancel();
         }
     }
 
