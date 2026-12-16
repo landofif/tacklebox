@@ -92,6 +92,38 @@ class BaitSortTest {
         assertEquals(java.util.Arrays.asList("c1", "c2", "r1", "r2", "e1", null), play(row, BaitSort.clicks(ids(6), ranks)));
     }
 
+    static NbtCompound bait(String name, String rarity) {
+        NbtCompound n = item("bait", rarity);
+        n.putString("name", name);
+        return n;
+    }
+
+    static NbtCompound lure(String name, String color, String size) {
+        NbtCompound n = item("lure", "rare");
+        n.putString("name", name);
+        n.putString("color", color);
+        n.putString("size", size);
+        return n;
+    }
+
+    @Test
+    void copiesShareAKey() {
+        assertEquals(BaitSort.key(bait("bread", "common")), BaitSort.key(bait("bread", "common")));
+        assertTrue(!BaitSort.key(bait("bread", "common")).equals(BaitSort.key(bait("minnow", "common"))));
+        assertEquals(BaitSort.key(lure("crankbait", "shad", "small")), BaitSort.key(lure("crankbait", "shad", "small")));
+        assertTrue(!BaitSort.key(lure("crankbait", "shad", "small")).equals(BaitSort.key(lure("crankbait", "tigercraw", "small"))),
+                "a lure of another colour is not a copy");
+        assertEquals(null, BaitSort.key(item("line", "common")));
+        assertEquals(null, BaitSort.key(null));
+    }
+
+    @Test
+    void laterCopiesArePutOnTheFirst() {
+        List<String> keys = java.util.Arrays.asList("a", null, "b", "a", "b", "a");
+        assertEquals(List.of(3, 0, 4, 2, 5, 0), BaitSort.merges(ids(6), keys));
+        assertTrue(BaitSort.merges(ids(3), java.util.Arrays.asList("a", "b", null)).isEmpty());
+    }
+
     @Test
     void usesTheGivenSlotIds() {
         List<Integer> clicks = BaitSort.clicks(List.of(9, 10, 36), List.of(1, E, 0));
