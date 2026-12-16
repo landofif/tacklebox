@@ -131,7 +131,9 @@ One line per tacklebox feature: what it does, the setting, and its topic doc. **
 - Key commands: a key or mouse button sends a command once per press. `/tacklebox keys`. **(no doc)**, `input/KeyCommands`, one line in `rules/text-and-automation.md`
 - Fish key: one key for fishing as a rebind. A press is a right click with the rod (cast, reel in, start the minigame), held in the minigame it is sneak; with anything else in hand it is a normal right click. Key, unbound. `keys/fish-key.md`
 - Holding the use button with a rod does not reel back in: it takes a new press. Always on, on FishOnMC. `keys/fish-key.md`
-- Command buttons: up to nine small buttons around your own inventory, a 1 or 2 character label each, a click sends its command, drag to move (snaps to spots along every edge, clear of the vault row). `invButtons`, off, edited in settings > inventory > command buttons. `menus/inventory-buttons.md`
+- Command buttons: up to nine small buttons around your own inventory, a 1 or 2 character label each, a press sends its command at once. Moved and resized only in the editor's place screen (snaps to spots along every edge, clear of the vault row). `invButtons`, off, edited in settings > inventory > command buttons. `menus/inventory-buttons.md`
+- Item search: a bar over your inventory, personal vaults and unnamed chests that finds words in item names and tooltips and filters like `rating>=80`, matches marked green. `itemSearch`, on. `menus/item-search.md`
+- Hide FOE+ buttons: takes FOE+'s F menu, hat and rod arrows, button drawer and search bar off your inventory, and its sort panel off chests and vaults. `hideFoePlusButtons`, on. `dev/foe-plus.md`
 - Bait sort key: sorts the bait and lures in a vault, chest or your inventory common to legendary, as one group, merging copies first and closing the gaps between them. Key, unbound. `menus/bait-sort.md`
 - Command aliases, like `/sb 5` for `/sellall bait 5`. `aliases`. `chat/command-aliases.md`
 

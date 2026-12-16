@@ -40,9 +40,11 @@ public class InvButtonScreen extends TackleboxScreen {
             s.invButtonList.add(new InvButtons.Entry());
             rebuild();
         }).dimensions(left, y, bw, 20).build());
-        addDrawableChild(ButtonWidget.builder(Foe.text("reset places"), b -> s.invButtonList.forEach(e -> e.spot = -1))
-                .dimensions(left + bw + 4, y, bw, 20)
-                .tooltip(Tooltip.of(Foe.sentence("puts every button back down the right edge of the inventory"))).build());
+        addDrawableChild(ButtonWidget.builder(Foe.text("place buttons"), b -> {
+            TackleboxSettings.save();
+            client.setScreen(new InvButtonPlaceScreen(this));
+        }).dimensions(left + bw + 4, y, bw, 20)
+                .tooltip(Tooltip.of(Foe.sentence("drag the buttons around your inventory and scroll to resize them"))).build());
         addDrawableChild(ButtonWidget.builder(Foe.text("done"), b -> close()).dimensions(left + 2 * (bw + 4), y, bw, 20).build());
         rebuild();
     }
@@ -79,7 +81,7 @@ public class InvButtonScreen extends TackleboxScreen {
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         super.render(ctx, mouseX, mouseY, delta);
-        String hint = s.invButtons ? "click a button in your inventory to send its command. drag it to move it."
+        String hint = s.invButtons ? "click a button in your inventory to send its command. move them with place buttons."
                 : "command buttons are off. switch them on in settings, inventory page.";
         ctx.drawCenteredTextWithShadow(textRenderer, Foe.text(hint).withColor(Foe.DIM & 0xFFFFFF), width / 2, 23, 0xFFFFFFFF);
         if (s.invButtonList.isEmpty()) {

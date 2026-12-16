@@ -10,7 +10,8 @@ import java.util.Set;
 /**
  * Command buttons around your own inventory: a label of one or two characters and a command that is sent
  * once when you click it. The buttons sit on snap spots just outside the inventory's edges, lined up with
- * the slot grid, and never on the vault buttons' row. This class is the
+ * the slot grid, and never on the vault buttons' row. They are only moved and resized in the editor
+ * ({@code screen/InvButtonPlaceScreen}); in the inventory a press sends the command at once. This class is the
  * layout and the rules, without the game, so it can be tested; {@code screen/InvButtonOverlay} draws them.
  */
 public final class InvButtons {
@@ -22,8 +23,10 @@ public final class InvButtons {
     }
 
     public static final int MAX = 9;
+    /** The default size, a slot's 16 px; the setting {@code invButtonSize} goes from MIN_SIZE to MAX_SIZE. */
     public static final int SIZE = 16;
-    /** Spot to spot: the slot grid's 18 px, so a 2 px gap between buttons. */
+    public static final int MIN_SIZE = 10, MAX_SIZE = 24;
+    /** Spot to spot at the default size: the slot grid's 18 px, so a 2 px gap between buttons. */
     public static final int PITCH = 18;
     /** Sides of the panel. BOTTOM is the row under it, UNDER the row under the vault buttons when they are on. */
     public static final int RIGHT = 0, TOP = 1, LEFT = 2, BOTTOM = 3, UNDER = 4;
@@ -31,11 +34,29 @@ public final class InvButtons {
     private static final int[] SIDES = {RIGHT, TOP, LEFT, BOTTOM, UNDER};
 
     /** A place a button can sit: its id ({@code side * 100 + index}) and top left corner. */
-    public record Spot(int id, int x, int y) {
+    public record Spot(int id, int x, int y, int size) {
+        public Spot(int id, int x, int y) {
+            this(id, x, y, SIZE);
+        }
+
         public double distanceTo(double px, double py) {
-            double dx = x + SIZE / 2.0 - px, dy = y + SIZE / 2.0 - py;
+            double dx = x + size / 2.0 - px, dy = y + size / 2.0 - py;
             return Math.sqrt(dx * dx + dy * dy);
         }
+
+        public boolean contains(double px, double py) {
+            return px >= x && px < x + size && py >= y && py < y + size;
+        }
+    }
+
+    /** A size from the settings, kept between MIN_SIZE and MAX_SIZE. */
+    public static int clampSize(int size) {
+        return Math.max(MIN_SIZE, Math.min(MAX_SIZE, size));
+    }
+
+    /** One scroll step: up makes the buttons bigger, down smaller, two pixels at a time. */
+    public static int resize(int size, double scroll) {
+        return scroll == 0 ? clampSize(size) : clampSize(size + (scroll > 0 ? 2 : -2));
     }
 
     private InvButtons() {}
@@ -72,9 +93,16 @@ public final class InvButtons {
      * with it (beside it) and a second row goes under it.
      */
     public static List<Spot> spots(int px, int py, int pw, int ph, int sw, int sh, boolean leftFree, int[] avoid) {
+        return spots(px, py, pw, ph, sw, sh, leftFree, avoid, SIZE);
+    }
+
+    /** The same, for buttons {@code size} pixels square: 2 px apart, so fewer fit along an edge as they grow. */
+    public static List<Spot> spots(int px, int py, int pw, int ph, int sw, int sh, boolean leftFree, int[] avoid, int size) {
+        final int sz = clampSize(size);
+        final int pitch = sz + 2;
         List<Spot> out = new ArrayList<>();
-        int rows = (ph - 2) / PITCH;
-        int cols = (pw - 8) / PITCH;
+        int rows = (ph - 2) / pitch;
+        int cols = (pw - 8) / pitch;
         boolean rowBelow = avoid != null && avoid[1] >= py + ph;
         int bottom = rowBelow ? avoid[1] : py + ph + 2;
         for (int side : SIDES) {
@@ -86,18 +114,18 @@ public final class InvButtons {
             for (int i = 0; i < n; i++) {
                 int x = switch (side) {
                     case RIGHT -> px + pw + 2;
-                    case LEFT -> px - 2 - SIZE;
-                    default -> px + 8 + i * PITCH - 1; // over the slot columns (slots are 16 wide at px + 8)
+                    case LEFT -> px - 2 - sz;
+                    default -> px + 8 + i * pitch - 1; // over the slot columns (slots are 16 wide at px + 8)
                 };
                 int y = switch (side) {
-                    case TOP -> py - 2 - SIZE;
+                    case TOP -> py - 2 - sz;
                     case BOTTOM -> bottom;
-                    case UNDER -> bottom + PITCH;
-                    default -> py + 2 + i * PITCH;
+                    case UNDER -> bottom + Math.max(sz, avoid[3]) + 2; // under the vault row and the buttons beside it
+                    default -> py + 2 + i * pitch;
                 };
-                boolean hitsRow = avoid != null && x < avoid[0] + avoid[2] && x + SIZE > avoid[0] && y < avoid[1] + avoid[3] && y + SIZE > avoid[1];
-                if (!hitsRow && x >= 0 && y >= 0 && x + SIZE <= sw && y + SIZE <= sh) {
-                    out.add(new Spot(side * 100 + i, x, y));
+                boolean hitsRow = avoid != null && x < avoid[0] + avoid[2] && x + sz > avoid[0] && y < avoid[1] + avoid[3] && y + sz > avoid[1];
+                if (!hitsRow && x >= 0 && y >= 0 && x + sz <= sw && y + sz <= sh) {
+                    out.add(new Spot(side * 100 + i, x, y, sz));
                 }
             }
         }
@@ -189,7 +217,17 @@ public final class InvButtons {
         moved.spot = target.id();
     }
 
-    /** Has the press moved far enough to be a drag instead of a click? */
+    /** The button whose spot is under a point, or null. */
+    public static Entry at(double px, double py, Map<Entry, Spot> placed) {
+        for (Map.Entry<Entry, Spot> p : placed.entrySet()) {
+            if (p.getValue().contains(px, py)) {
+                return p.getKey();
+            }
+        }
+        return null;
+    }
+
+    /** Has the press moved far enough to be a drag instead of a click? Only the editor drags. */
     public static boolean dragging(double fromX, double fromY, double x, double y) {
         return Math.abs(x - fromX) > 3 || Math.abs(y - fromY) > 3;
     }

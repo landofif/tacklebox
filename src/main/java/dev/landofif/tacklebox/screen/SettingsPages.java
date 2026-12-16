@@ -654,10 +654,18 @@ public final class SettingsPages {
         cycle("slots left align", "how the text of the slots left hud lines up inside it: left, centre or right.",
                 TackleboxSettings.HudAlign.values(), k -> k.label, () -> s.slotsLeftHud.align, v -> s.slotsLeftHud.align = v);
         header("command buttons", "stone_button");
-        toggle("command buttons", "small buttons around your own inventory. each shows a label of one or two characters and sends its command once when clicked. drag one to move it, it snaps to the nearest place by the edge.",
+        toggle("command buttons", "small buttons around your own inventory. each shows a label of one or two characters and sends its command as soon as you click it. move and resize them with place buttons in the editor.",
                 () -> s.invButtons, v -> s.invButtons = v);
         main();
-        link("edit buttons", "the label and command of each button, up to nine.", InvButtonScreen::new);
+        link("edit buttons", "the label and command of each button, up to nine, and where they sit.", InvButtonScreen::new);
+        header("item search", "spyglass");
+        toggle("item search", "a search bar over your inventory, personal vaults and unnamed chests. it looks through item names and tooltips and marks what matches in green. hover it for filters like rating>=80.",
+                () -> s.itemSearch, v -> s.itemSearch = v);
+        main();
+        header("foe+ buttons", "barrier");
+        toggle("hide foe+ buttons", "takes foe+'s buttons off your inventory (its menu button, the hat and rod position buttons, the button drawer) and its sort panel off chests and vaults. does nothing without foe+.",
+                () -> s.hideFoePlusButtons, v -> s.hideFoePlusButtons = v);
+        main();
     }
 
     private void fishingPage() {

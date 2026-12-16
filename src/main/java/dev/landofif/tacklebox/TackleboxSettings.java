@@ -350,6 +350,12 @@ public class TackleboxSettings {
     /** Command buttons around your own inventory, see input/InvButtons. */
     public boolean invButtons = false;
     public java.util.List<dev.landofif.tacklebox.input.InvButtons.Entry> invButtonList = new java.util.ArrayList<>();
+    /** Width and height of every command button in pixels, set by scrolling in the place screen. */
+    public int invButtonSize = dev.landofif.tacklebox.input.InvButtons.SIZE;
+    /** Take FOE+'s buttons off your inventory (its F menu, hat and rod editors, button drawer), see screen/FoePlusButtons. */
+    public boolean hideFoePlusButtons = true;
+    /** The search bar over your inventory and chests that also reads tooltips, see menu/ItemSearch. */
+    public boolean itemSearch = true;
 
     /** Command aliases, see input/CommandAliases. */
     public java.util.List<dev.landofif.tacklebox.input.CommandAliases.Entry> aliases = new java.util.ArrayList<>();
@@ -695,6 +701,7 @@ public class TackleboxSettings {
             if (b.command == null) b.command = "";
             if (b.spot < -1) b.spot = -1;
         }
+        invButtonSize = dev.landofif.tacklebox.input.InvButtons.clampSize(invButtonSize);
         if (aliases == null) aliases = new java.util.ArrayList<>();
         aliases.removeIf(java.util.Objects::isNull);
         for (var a : aliases) {
