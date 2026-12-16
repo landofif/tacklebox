@@ -2,6 +2,8 @@ package dev.landofif.tacklebox.input;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen;
+import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.NbtComponent;
@@ -14,17 +16,22 @@ import net.minecraft.screen.slot.SlotActionType;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.Deque;
 import java.util.List;
 
 /**
- * The bait sort key: in your inventory, the baits and lures
- * (custom_data {@code type} "bait" or "lure", sorted as one group) are put in rarity order, common first,
- * legendary last, in the slots they already take. Swaps are
- * three pickup clicks, one click every 2 ticks; it stops if the inventory closes or something is on the cursor.
+ * The bait sort key: the baits and lures (custom_data {@code type} "bait" or "lure", one group) of the open container,
+ * or of your main inventory and hotbar in your own inventory, are put in rarity order, common first, legendary last.
+ * Empty slots between the first and the last bait are filled, so the bait ends up in one block; other items stay where
+ * they are. Moves are pickup clicks, one click every 2 ticks; it stops if the screen closes or the cursor holds
+ * something it does not expect.
  */
 public final class BaitSort {
     static final List<String> ORDER = List.of("common", "rare", "epic", "legendary", "mythical", "special");
+    /** Ranks for slots that are not bait: another item (never moved), or an empty slot (can be filled). */
+    static final int OTHER = -1, EMPTY = -2;
     private static final int EVERY = 2;
 
     private static final Deque<Integer> clicks = new ArrayDeque<>();
@@ -37,63 +44,103 @@ public final class BaitSort {
     static int rank(NbtCompound data) {
         String type = data == null ? "" : data.getString("type").orElse("");
         if (!type.equals("bait") && !type.equals("lure")) {
-            return -1;
+            return OTHER;
         }
         int i = ORDER.indexOf(data.getString("rarity").orElse(""));
         return i < 0 ? ORDER.size() : i;
     }
 
-    /** Swaps (positions in {@code ranks}) that sort the ranks low to high, equal ranks keeping their order. */
-    static List<int[]> swaps(List<Integer> ranks) {
-        List<Integer> r = new ArrayList<>(ranks);
-        List<int[]> out = new ArrayList<>();
-        for (int i = 0; i < r.size(); i++) {
-            int min = i;
-            for (int j = i + 1; j < r.size(); j++) {
-                if (r.get(j) < r.get(min)) {
-                    min = j;
-                }
-            }
-            if (min != i) {
-                // move the smallest to i and shift the rest along by swapping down, so equal ranks keep their order
-                for (int j = min; j > i; j--) {
-                    out.add(new int[]{j - 1, j});
-                    r.set(j, r.set(j - 1, r.get(j)));
-                }
-            }
-        }
-        return out;
-    }
-
-    /** The slot ids to pickup-click, in order: each swap picks up one bait, puts it in the other's slot and brings that one back. */
+    /**
+     * The slot ids to pickup-click, in order. {@code slots} are the slot ids in the order they are filled, {@code ranks}
+     * the rank of each ({@link #OTHER}, {@link #EMPTY} or a bait's rank). Every bait goes straight to its final slot:
+     * a click picks it up, the click on its slot puts it down and picks up what was there, which goes to its own
+     * slot next, until a click lands on an empty slot. Equal ranks keep their order.
+     */
     static List<Integer> clicks(List<Integer> slots, List<Integer> ranks) {
+        int first = -1, last = -1;
+        for (int i = 0; i < ranks.size(); i++) {
+            if (ranks.get(i) >= 0) {
+                if (first < 0) {
+                    first = i;
+                }
+                last = i;
+            }
+        }
         List<Integer> out = new ArrayList<>();
-        for (int[] s : swaps(ranks)) {
-            int a = slots.get(s[0]), b = slots.get(s[1]);
-            out.add(a);
-            out.add(b);
-            out.add(a);
+        if (first < 0) {
+            return out;
+        }
+        // the slots bait may end up in: bait and empty slots from the first bait to the last
+        List<Integer> places = new ArrayList<>();
+        List<Integer> items = new ArrayList<>(); // place index of each bait, in slot order
+        for (int i = first; i <= last; i++) {
+            int r = ranks.get(i);
+            if (r == OTHER) {
+                continue;
+            }
+            if (r >= 0) {
+                items.add(places.size());
+            }
+            places.add(i);
+        }
+        int[] at = new int[places.size()]; // which bait (index in items) is in each place, -1 for none
+        Arrays.fill(at, -1);
+        for (int b = 0; b < items.size(); b++) {
+            at[items.get(b)] = b;
+        }
+        List<Integer> sorted = new ArrayList<>();
+        for (int b = 0; b < items.size(); b++) {
+            sorted.add(b);
+        }
+        sorted.sort(Comparator.comparingInt(b -> ranks.get(places.get(items.get(b))))); // stable
+        int[] target = new int[items.size()];
+        int[] where = new int[items.size()];
+        for (int k = 0; k < sorted.size(); k++) {
+            target[sorted.get(k)] = k;
+        }
+        for (int b = 0; b < items.size(); b++) {
+            where[b] = items.get(b);
+        }
+        for (int k = 0; k < sorted.size(); k++) {
+            int b = sorted.get(k);
+            if (where[b] == k) {
+                continue;
+            }
+            // pick b up and carry the chain until it ends on an empty place
+            out.add(slots.get(places.get(where[b])));
+            at[where[b]] = -1;
+            int held = b;
+            while (held >= 0) {
+                int to = target[held];
+                out.add(slots.get(places.get(to)));
+                int was = at[to];
+                at[to] = held;
+                where[held] = to;
+                held = was;
+            }
         }
         return out;
     }
 
-    /** The pressed key in {@code screen}: plans the clicks if it is your inventory. */
+    /** The pressed key in {@code screen}: plans the clicks for your inventory or the open container. */
     public static void start(Screen screen) {
         MinecraftClient mc = MinecraftClient.getInstance();
-        if (!(screen instanceof InventoryScreen inv) || mc.player == null || !clicks.isEmpty()) {
+        if (!(screen instanceof HandledScreen<?> hs) || screen instanceof CreativeInventoryScreen
+                || mc.player == null || !clicks.isEmpty()) {
             return;
         }
-        ScreenHandler handler = inv.getScreenHandler();
+        ScreenHandler handler = hs.getScreenHandler();
         if (!handler.getCursorStack().isEmpty()) {
             return;
         }
+        boolean own = screen instanceof InventoryScreen;
         List<Integer> slots = new ArrayList<>();
         List<Integer> ranks = new ArrayList<>();
         for (Slot slot : handler.slots) {
-            int rank = slot.inventory instanceof PlayerInventory && slot.getIndex() < 36 ? rank(data(slot.getStack())) : -1;
-            if (rank >= 0) {
+            boolean player = slot.inventory instanceof PlayerInventory;
+            if (own ? player && slot.getIndex() < 36 : !player) { // slot ids: main inventory, then the hotbar
                 slots.add(slot.id);
-                ranks.add(rank);
+                ranks.add(slot.getStack().isEmpty() ? EMPTY : rank(data(slot.getStack())));
             }
         }
         clicks.addAll(clicks(slots, ranks));
@@ -105,8 +152,8 @@ public final class BaitSort {
         if (clicks.isEmpty()) {
             return;
         }
-        if (mc.player == null || mc.interactionManager == null || !(mc.currentScreen instanceof InventoryScreen inv)
-                || inv.getScreenHandler().syncId != syncId) {
+        if (mc.player == null || mc.interactionManager == null || !(mc.currentScreen instanceof HandledScreen<?> hs)
+                || hs.getScreenHandler().syncId != syncId) {
             clicks.clear();
             return;
         }
@@ -114,7 +161,15 @@ public final class BaitSort {
             return;
         }
         wait = EVERY;
-        mc.interactionManager.clickSlot(syncId, clicks.poll(), 0, SlotActionType.PICKUP, mc.player);
+        ScreenHandler handler = hs.getScreenHandler();
+        int id = clicks.poll();
+        ItemStack cursor = handler.getCursorStack();
+        if (id < 0 || id >= handler.slots.size()
+                || (!cursor.isEmpty() && ItemStack.areItemsAndComponentsEqual(cursor, handler.slots.get(id).getStack()))) {
+            clicks.clear(); // the two would stack instead of trading places: stop rather than mix things up
+            return;
+        }
+        mc.interactionManager.clickSlot(syncId, id, 0, SlotActionType.PICKUP, mc.player);
     }
 
     private static NbtCompound data(ItemStack stack) {
