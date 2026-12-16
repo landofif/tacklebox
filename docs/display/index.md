@@ -13,4 +13,5 @@ Read the doc that matches your task. Do not read them all.
 | Auction house pets that sell for a profit to the pet store (tint and tooltip line) | `pet-profit.md` |
 | Screenshot preview after F2: clipboard copy with wl-copy, top right card, open button | `screenshots.md` |
 | Keeping the FishOnMC server pack in resourcepacks/, skipping its download and reload on join | `server-pack.md` |
+| Short rank tags (one letter boxes, admiral colours, FOE+ tags) | `rank-tags.md` |
 | Muting the challenge complete sound the server plays after every catch | `catch-sound.md` |

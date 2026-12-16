@@ -369,6 +369,8 @@ public class TackleboxSettings {
     public boolean hideOwnNametag = false;
     /** Hide every players nametag, the servers and the vanilla one. */
     public boolean hideAllNametags = false;
+    /** Draw rank tags (admiral, captain, staff ...) as a small box with one letter (display/RankTags). */
+    public boolean shortRankTags = true;
     /** Hide the +66xp reward line in the action bar after a catch. */
     public boolean hideXpPopups = false;
     /** Drops the challenge complete sound the server sends with every catch (display/CatchSound). */

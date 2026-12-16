@@ -65,6 +65,7 @@ The server pushes a resource pack; most UI is bitmap-font glyphs in the Unicode 
 | `U+F102` | Spooky (event variant) | 2E2E8F |
 | `U+F179` | Frozen (event variant) | 7FB0E7 |
 | `U+F032` / `U+F031` / `U+F030` / `U+F029` / `U+F028` | Ranks: Angler / Sailor / Mariner / Captain / Admiral | 20BBD7 / 96F564 / 66F8AE / FCA307 / AE5AF6 |
+| `U+F210` x45 + `U+F209` | Admiral since 2026-12: 45 tinted 1 px columns (each followed by `U+EEE1`), `U+EEE6 EEE4 EEE3 EEE1`, then the tinted word; colours are the player's choice (`display/rank-tags.md`) | per player |
 | `U+F024` Staff, `U+F026` Designer, `U+F027` Builder, `U+F023` Manager, `U+F022` Admin, `U+F021` Owner, `U+F088` Community Manager | Staff ranks | |
 | `U+F039` | Marker in the time/weather boss bar | |
 | `U+F00C` | Credits icon in scoreboard | |

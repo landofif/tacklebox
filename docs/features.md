@@ -44,6 +44,7 @@ One line per tacklebox feature: what it does, the setting, and its topic doc. **
 - Bobber skins (ten), optionally on everyone's bobbers. `bobberSkin`, `skinEveryone`. **(no doc)**, `display/BobberLooks`
 - Own fishing line colour. `customLineColor`, `lineColor`, off. **(no doc)**, `display/BobberLooks`
 - Hide your own or every nametag. `hideOwnNametag`, `hideAllNametags`, off. `display/world-and-totem.md`
+- Short rank tags: rank tags drawn as a 9 pixel box with one letter, admirals keep their own colours, FOE+'s tags too. `shortRankTags`, on. `display/rank-tags.md`
 - Hide xp popups (action bar line and holograms). `hideXpPopups`, off. `display/world-and-totem.md`
 - Mute catch sound: drops the challenge complete sound the server plays after every catch; trigger sounds still play. `muteCatchSound`, off. `display/catch-sound.md`
 - Flat leaves. `flatLeaves`, off. `display/world-and-totem.md`

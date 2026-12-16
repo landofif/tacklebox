@@ -791,6 +791,8 @@ public final class SettingsPages {
                 () -> s.hideOwnNametag, v -> s.hideOwnNametag = v);
         toggle("hide all nametags", "hides every players nametag, the servers and the vanilla one.",
                 () -> s.hideAllNametags, v -> s.hideAllNametags = v);
+        toggle("short rank tags", "draws rank tags like admiral, captain and staff as a small box with one letter, in chat, the tab list and nametags. admirals keep their own colours.",
+                () -> s.shortRankTags, v -> s.shortRankTags = v);
         header("clutter", "cobweb");
         toggle("hide xp popups", "hides the +66xp line above the hotbar after a catch.",
                 () -> s.hideXpPopups, v -> s.hideXpPopups = v);
