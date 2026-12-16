@@ -663,7 +663,7 @@ public final class SettingsPages {
                 () -> s.itemSearch, v -> s.itemSearch = v);
         main();
         header("foe+ buttons", "barrier");
-        toggle("hide foe+ buttons", "takes foe+'s buttons off your inventory: its menu button, the hat and rod position buttons and the button drawer. does nothing without foe+.",
+        toggle("hide foe+ buttons", "takes foe+'s buttons off your inventory (its menu button, the hat and rod position buttons, the button drawer) and its sort panel off chests and vaults. does nothing without foe+.",
                 () -> s.hideFoePlusButtons, v -> s.hideFoePlusButtons = v);
         main();
     }

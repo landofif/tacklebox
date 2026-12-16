@@ -53,7 +53,7 @@ public final class VaultButtons {
         }
 
         /** Left edge of button n (1-7). */
-        int x(int n) {
+        public int x(int n) {
             return left + (n - 1) * (SIZE + GAP);
         }
 

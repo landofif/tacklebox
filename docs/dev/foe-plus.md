@@ -23,6 +23,8 @@ Setting `hideFoePlusButtons` (on; `screen/FoePlusButtons`, 2026-12-16, luna: "di
 | Button drawer toggle | cx - 20, under the panel | 40 x 12 |
 | Drawer editor (B) and its command buttons | under the panel, inside its width | squares up to 20 |
 
+On chests and personal vaults the SORT panel (box, Bait / Pets / Armor tabs, sort buttons, Save layout) goes too: every widget between `cx - 88 - 4 - 118` and `cx - 92`, left of the panel (luna 2026-12-16, "it also wont let me hide those value and sort panels"; FOE+ has no setting for it). The Value panel on the right is drawn, not a widget, so it can only be switched off in FOE+'s config: `showFishValue`, `showItemValue` and `showPetValue`. Its bait part has no setting in FOE+ 1.1.14 and stays.
+
 Tacklebox's own widgets there (command buttons, the item search) implement `FoePlusButtons.Mine` and are never taken. The timers box's + and ◐ (10 x 10, left of the panel) stay. If a FOE+ update moves these, the table and `FoePlusButtonsTest` need the new numbers.
 
 FOE+ still draws the open drawer's backing and "You have no custom buttons" itself, so the drawer is also closed in FOE+'s saved button data, and `showSearchBar` is off in its config (that one setting covers its bars on the inventory, chests, vaults, auction house and tackle box; tacklebox's item search replaces them, `menus/item-search.md`).

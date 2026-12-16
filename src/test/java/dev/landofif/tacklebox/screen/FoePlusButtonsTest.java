@@ -32,4 +32,12 @@ class FoePlusButtonsTest {
         assertFalse(FoePlusButtons.isFoePlus(CX - 100, CY + 90, 150, 20, SW, SH), "wide things under the inventory");
         assertFalse(FoePlusButtons.isFoePlus(CX + 90, CY + 90, 16, 16, SW, SH), "squares beside the panel");
     }
+
+    @Test
+    void theSortPanelLeftOfAVault() {
+        assertTrue(FoePlusButtons.isSortPanel(CX - 88 - 4 - 118, 118, SW), "its box");
+        assertTrue(FoePlusButtons.isSortPanel(CX - 88 - 4 - 118 + 4, 54, SW), "a sort button");
+        assertFalse(FoePlusButtons.isSortPanel(CX - 88, 176, SW), "the vault itself");
+        assertFalse(FoePlusButtons.isSortPanel(CX + 92, 118, SW), "the right side");
+    }
 }
