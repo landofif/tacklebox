@@ -415,6 +415,14 @@ public final class SettingsPages {
                 () -> s.hotbarOffhand, v -> s.hotbarOffhand = v);
         toggle("scroll hotbar with wheel", "the mouse wheel changes the slot you hold. off, only the number keys do. menus, chat and spectator flying still scroll.",
                 () -> s.hotbarWheel, v -> s.hotbarWheel = v);
+        toggle("health bar", "the hearts above the hotbar. off hides them, so a resource pack or another hud can show your health its own way.",
+                () -> s.healthBar, v -> s.healthBar = v);
+        toggle("hunger bar", "the food icons above the hotbar. off hides them.",
+                () -> s.hungerBar, v -> s.hungerBar = v);
+        toggle("armor bar", "the armor points above the hearts. off hides them.",
+                () -> s.armorBar, v -> s.armorBar = v);
+        toggle("air bar", "the bubbles that show under water. off hides them.",
+                () -> s.airBar, v -> s.airBar = v);
         color("box outline colour", "the colour of the thin outline around the hotbar and equipment boxes.",
                 () -> s.boxOutlineColor, v -> s.boxOutlineColor = v);
         slider("box fill opacity", "how strong the accent fill behind the hotbar and equipment is. 0 is see-through.", 0, 100, 5, "%",

@@ -109,6 +109,11 @@ public class TackleboxSettings {
     public boolean hotbarOffhand = true;
     /** The mouse wheel changes the held hotbar slot while playing (input/HotbarWheel). Off leaves only the number keys. */
     public boolean hotbarWheel = true;
+    /** The vanilla bars above the hotbar (display/StatusBars). Off hides one, so a resource pack or hud can draw its own. */
+    public boolean healthBar = true;
+    public boolean hungerBar = true;
+    public boolean armorBar = true;
+    public boolean airBar = true;
     /** The equipment row (hud/EquipmentRow), moved by this much on top of the hotbar's offset. */
     public int equipX = 0;
     public int equipScale = 100;

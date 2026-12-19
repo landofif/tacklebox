@@ -239,6 +239,7 @@ public final class Tacklebox implements ClientModInitializer {
             dev.landofif.tacklebox.display.CatchTitle.renderHud(context);
         });
         // the big catch edge glow: over the vanilla overlays (vignette, pumpkin), under the crosshair, hotbar and titles
+        dev.landofif.tacklebox.display.StatusBars.register();
         HudElementRegistry.attachElementAfter(net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.MISC_OVERLAYS,
                 Identifier.of(MOD_ID, "big_catch_glow"), (context, tickCounter) -> {
                     if (!MinecraftClient.getInstance().options.hudHidden) {
