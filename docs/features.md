@@ -16,6 +16,7 @@ One line per tacklebox feature: what it does, the setting, and its topic doc. **
 - Fishonmc menu as one dark panel with tabs and rows with bars (/travel, /stats, /crew, /event, quests; /menu and the instance list stay the chest). `fishMenu`, off. `menus/fish-menu-and-presets.md`
 - Travel in the same panel: place tiles in the server's order with the level big and a bar, climate and bait notes on hover, frenzy tile green, fabled tile red. The collections overview (closest to the next level first) and level pages are tiles too. `fishMenu`, off. `menus/fish-menu-and-presets.md`
 - Travel map: `/tt`, `/travel` and `/turbotravel` as a world map drawn in code, a pin per place with the server's picture, left click travels, right click shows its species, wheel zoom, drag pan, a button to the tile menu. `travelMap`, off. `menus/travel-map.md`
+- Instance commands: `/i1` to `/i5` send /instances and click that instance, with the menu hidden. Always on. `menus/instance-commands.md`
 - Travel commands: `/travel <place>` and `/cyp`, `/biwa`, `/kenai` and so on open /tt and click the place and its teleport (the second one for cypress), with the menus hidden. Always on. `menus/quick-travel.md`
 - /quests marks: after clicking a quest, its difficulty and tier buttons get a green slot, to start the same quest again. Always on. `menus/quests.md`
 - Flat quest buttons: the coloured blocks in the /quests chest as flat squares, and a clicked one does not jump onto the mouse. `questSquares`, on. `menus/quests.md`

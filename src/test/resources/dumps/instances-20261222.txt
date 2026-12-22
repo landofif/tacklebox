@@ -1,0 +1,27 @@
+screen net.minecraft.class_476
+title text="\uEEE4\uD552"
+title plain="" menuName=crew
+handler class_1707 syncId=3
+
+slot 11 minecraft:yellow_concrete x1
+  name="Instance 1 (8/75)"
+  lore="Click to connect."
+
+slot 12 minecraft:yellow_concrete x1
+  name="Instance 2 (8/75)"
+  lore="Click to connect."
+
+slot 13 minecraft:yellow_concrete x1
+  name="Instance 3 (8/75)"
+  lore="Click to connect."
+
+slot 14 minecraft:yellow_concrete x1
+  name="Instance 4 (11/75)"
+  lore="Click to connect."
+
+slot 15 minecraft:green_concrete x1
+  name="Instance 5 (8/75)"
+  lore="Currently Connected."
+
+slot 49 minecraft:gunpowder x1
+  name="Close"

@@ -58,9 +58,13 @@ public final class TravelCommand {
         }
     }
 
+    static boolean busy() {
+        return step != Step.NONE;
+    }
+
     /** While a travel runs, the server's chests open hidden: no travel map or menu panel flashing up. */
     public static boolean hides(Screen screen) {
-        return step != Step.NONE && screen instanceof GenericContainerScreen;
+        return busy() && screen instanceof GenericContainerScreen;
     }
 
     private static int start(String typed) {
@@ -73,7 +77,7 @@ public final class TravelCommand {
             say("no place called \"" + typed.trim() + "\". try " + String.join(", ", QuickTravel.suggestions()));
             return 0;
         }
-        if (step != Step.NONE) {
+        if (busy() || InstanceCommand.busy()) {
             return 0; // one travel at a time
         }
         target = l;
@@ -154,16 +158,21 @@ public final class TravelCommand {
         return out;
     }
 
-    private static void click(MinecraftClient mc, ScreenHandler h, int slot) {
+    static void click(MinecraftClient mc, ScreenHandler h, int slot) {
         mc.interactionManager.clickSlot(h.syncId, slot, 0, SlotActionType.PICKUP, mc.player);
     }
 
     private static void fail(MinecraftClient mc, String why) {
-        if (mc.currentScreen == null && mc.player.currentScreenHandler != mc.player.playerScreenHandler) {
-            mc.player.closeHandledScreen(); // the hidden menu
-        }
+        closeHidden(mc);
         finish();
         say(why);
+    }
+
+    /** Closes a menu that was opened without a screen. */
+    static void closeHidden(MinecraftClient mc) {
+        if (mc.currentScreen == null && mc.player.currentScreenHandler != mc.player.playerScreenHandler) {
+            mc.player.closeHandledScreen();
+        }
     }
 
     private static void finish() {
@@ -172,7 +181,7 @@ public final class TravelCommand {
         FishMenu.forgetCommand(); // the /tt we sent should not swap the next chest
     }
 
-    private static void say(String line) {
+    static void say(String line) {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc.player != null) {
             mc.player.sendMessage(Text.literal("tacklebox » ").withColor(Foe.TITLE & 0xFFFFFF)
