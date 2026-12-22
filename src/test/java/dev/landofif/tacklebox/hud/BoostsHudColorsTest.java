@@ -11,6 +11,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
  * Each kind of active hud row takes the colours of the chat line it came from (formats of luna's logs, colours made up). The fish
@@ -97,6 +98,20 @@ class BoostsHudColorsTest {
         chat(line("FABLED FISH EVENT", RED));
         chat(line("Visit the ", WHITE, "Cypress Lake", YELLOW, " to catch the fabled fish!", WHITE));
         assertEquals(new BoostsHud.Row(List.of(new BoostsHud.Part("Fabled Event", RED)), new BoostsHud.Part("at Cypress Lake", YELLOW)), row("Fabled Event"));
+    }
+
+    /** The end as in the log of 2026-12-22: FOE+ writes its own line between the server's header and "Caught by". */
+    @Test
+    void fabledEventEndsWithAnotherModsLineAfterTheHeader() {
+        for (String s : List.of("FABLED FISH EVENT", "Visit the Cape Cod to", "try and catch it!")) {
+            chat(Text.literal(s));
+        }
+        assertNotNull(row("Fabled Event"));
+        for (String s : List.of("FABLED FISH EVENT", "[FOE+] FABLED CAUGHT Cape Cod · by cnoble", "Caught by cnoble", "\uF144 Winter Flounder")) {
+            chat(Text.literal(s));
+        }
+        assertNull(row("Fabled Event"));
+        assertEquals("", ServerHud.fabledPlace());
     }
 
     @Test

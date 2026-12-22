@@ -7,6 +7,7 @@ luna plays with FOE+ (itshaxr/FOE-Plus, mod id `fishonmcextras`) installed next 
 - No `@Redirect` in a mixin on a class FOE+ also hooks: use `@WrapOperation` (or another chaining injector). A redirect drops FOE+'s change or ours depending on load order. FOE+'s only redirect is `PlayerListHud.render` → `DrawContext.fill`. Guarded by `FoePlusCompatIntegrationTest`, which lists the classes FOE+ hooks.
 - Don't cancel at `HEAD` what FOE+ reads (titles, chat, particles, packets) when you can undo it at `TAIL` instead. The bite title is hidden by putting the old title back at `TAIL` of `setTitle`, so FOE+ still sees "BITE!".
 - FOE+ replaces the vanilla `HOTBAR` hud element and adds its own after `CROSSHAIR` and `EXPERIENCE_LEVEL`. FOE+ rewrites chat lines at `HEAD` of `ChatHud.addMessage` (short rarity badges), so tacklebox sees its version of a line.
+- FOE+ adds its own chat lines in the middle of a multi-line server message: `[FOE+] FABLED CAUGHT Cape Cod · by cnoble` comes between `FABLED FISH EVENT` and `Caught by cnoble` (log of 2026-12-22, FOE+ 1.1.16). Never expect the next line of a server message to follow directly.
 - FOE+ silently opens menus for its own refreshes (`/contest`, quests, events, mini event, community) and cancels those screen packets, so tacklebox never sees them.
 - Rank tags: tacklebox reads tags FOE+ already shortened (`fishonmcextras:tags` font), see `display/rank-tags.md`.
 

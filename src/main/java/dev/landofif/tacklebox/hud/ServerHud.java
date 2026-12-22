@@ -46,7 +46,7 @@ public final class ServerHud {
     private static String moonEffect = "";
     /** The colours chat gives the moon's name and bonus, for the boosts hud. */
     private static int moonColor = ChatColors.NONE, moonEffectColor = ChatColors.NONE;
-    /** When "FABLED FISH EVENT" was seen; the next line, a moment later, is "Visit the X to" or "Caught by Y". */
+    /** When "FABLED FISH EVENT" was seen; "Visit the X to" or "Caught by Y" follows a moment later, maybe after a line of another mod (FOE+). */
     private static long fabledHeader;
     /** The colour of that header's "FABLED". */
     private static int fabledColor = ChatColors.NONE;
@@ -79,13 +79,17 @@ public final class ServerHud {
         }
         if (fabledHeader != 0) {
             boolean fresh = System.currentTimeMillis() - fabledHeader < 3000;
-            fabledHeader = 0;
+            if (!fresh) {
+                fabledHeader = 0;
+            }
             String place = fresh ? EventLines.fabledStart(s) : null;
             if (place != null) {
+                fabledHeader = 0;
                 EVENTS.put("Fabled", new Object[]{System.currentTimeMillis(), "at " + place, "Fabled Event", fabledColor, ChatColors.of(message, place)});
                 return;
             }
             if (fresh && EventLines.fabledEnded(s)) {
+                fabledHeader = 0;
                 EVENTS.remove("Fabled");
                 return;
             }
