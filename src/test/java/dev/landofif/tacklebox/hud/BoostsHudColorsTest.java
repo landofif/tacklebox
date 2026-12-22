@@ -1,5 +1,6 @@
 package dev.landofif.tacklebox.hud;
 
+import dev.landofif.tacklebox.TackleboxSettings;
 import dev.landofif.tacklebox.display.ChummerRing;
 import dev.landofif.tacklebox.util.ChatColors;
 import net.minecraft.text.MutableText;
@@ -19,6 +20,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
  */
 class BoostsHudColorsTest {
     private static final int GREY = 0x555555, WHITE = 0xFFFFFF, YELLOW = 0xFFFF55, GREEN = 0x55FF55, GOLD = 0xFFAA00, BLUE = 0x7B9CFF, RED = 0xE0413A;
+
+    private final long savedRise = TackleboxSettings.get().moonRiseAt;
 
     static Text line(Object... parts) {
         MutableText t = Text.empty();
@@ -53,6 +56,31 @@ class BoostsHudColorsTest {
         BoostsHud.onChat(Text.literal("BOOSTER » Global Scale Booster from Rexblis1905 has expired!"));
         BoostsHud.reset();
         ServerHud.reset();
+        ServerInfo.time = "";
+        ServerInfo.ampm = "";
+        TackleboxSettings.get().moonRiseAt = savedRise;
+    }
+
+    /** What the moon row says is left, in seconds; the bonus moves to the left of it. */
+    private static int moonSeconds() {
+        BoostsHud.Row r = row("Full Moon");
+        assertEquals(List.of(new BoostsHud.Part("Full Moon", YELLOW), new BoostsHud.Part("+120 Bite Speed", GREEN)), r.label());
+        String[] t = r.value().text().split(":");
+        return Integer.parseInt(t[0]) * 60 + Integer.parseInt(t[1]);
+    }
+
+    /** A moon sets at 6 am in-game, 10 minutes after its rise: from the rise when it was seen, else from the top bar clock. */
+    @Test
+    void moonCountsDownToSixInTheMorning() {
+        chat(line("FULL MOON", YELLOW, " » A ", WHITE, "Full Moon", YELLOW, " is active ", WHITE, "(+120 Bite Speed)", GREEN));
+        ServerInfo.time = "12:00";
+        ServerInfo.ampm = "AM";
+        assertEquals(300, moonSeconds());
+        ServerInfo.time = "4:48";
+        assertEquals(60, moonSeconds());
+
+        TackleboxSettings.get().moonRiseAt = System.currentTimeMillis() - 200_000;
+        assertEquals(400, moonSeconds(), 2);
     }
 
     @Test
