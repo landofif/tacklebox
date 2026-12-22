@@ -45,7 +45,7 @@ class QuickTravelIntegrationTest {
         assertTrue(QuickTravel.isTravelMenu(menu));
         assertFalse(QuickTravel.isTravelMenu(spots)); // so the place's menu is told apart from /tt
         assertEquals(1, QuickTravel.placeSlot(menu, cypress));
-        int spot = QuickTravel.spotSlot(spots, cypress);
+        int spot = QuickTravel.spotSlot(spots, cypress, QuickTravel.DEFAULT);
         assertEquals(13, spot);
         assertEquals("big bear dock", spots.stream().filter(i -> i.slot() == spot).findFirst().orElseThrow().name());
     }
@@ -69,7 +69,18 @@ class QuickTravelIntegrationTest {
     @Test
     void otherPlacesTakeTheFirstTeleport() throws Exception {
         List<QuickTravel.Item> spots = items("/dumps/travel-spots-20261215.txt");
-        assertEquals(11, QuickTravel.spotSlot(spots, QuickTravel.find("biwa")));
-        assertEquals(11, QuickTravel.spotSlot(spots, QuickTravel.find("murray")));
+        assertEquals(11, QuickTravel.spotSlot(spots, QuickTravel.find("biwa"), QuickTravel.DEFAULT));
+        assertEquals(11, QuickTravel.spotSlot(spots, QuickTravel.find("murray"), QuickTravel.DEFAULT));
+    }
+
+    @Test
+    void aNumberPicksThatTeleportOfTheMenu() throws Exception {
+        List<QuickTravel.Item> spots = items("/dumps/travel-spots-20261215.txt");
+        QuickTravel.Typed typed = QuickTravel.parse("cypress 3");
+        assertEquals(15, QuickTravel.spotSlot(spots, QuickTravel.find(typed.place()), typed.number())); // Thunderwood Marina
+        assertEquals(11, QuickTravel.spotSlot(spots, QuickTravel.find("cyp"), 1)); // Town Square
+        assertEquals(13, QuickTravel.spotSlot(spots, QuickTravel.find("murray"), 2));
+        assertEquals(3, QuickTravel.spots(spots)); // Return and Close don't count
+        assertEquals(-1, QuickTravel.spotSlot(spots, QuickTravel.find("murray"), 4));
     }
 }

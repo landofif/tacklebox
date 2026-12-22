@@ -6,6 +6,8 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * What `/travel <place>` and the place commands (/cyp, /biwa, ...) pick: the place from what was typed, its item in the
@@ -14,6 +16,14 @@ import java.util.Locale;
 public final class QuickTravel {
     /** A chest slot as the picker needs it: the plain name, and whether its custom_data has fastTravel or tp. */
     public record Item(int slot, String name, boolean travel, boolean tp) {}
+
+    /** What was typed after /travel: the place, and the teleport's number counted from 1, or {@link #DEFAULT} without one. */
+    public record Typed(String place, int number) {}
+
+    /** No number typed: the place's usual teleport, see {@link #spot}. */
+    public static final int DEFAULT = -1;
+
+    private static final Pattern NUMBERED = Pattern.compile("(.*?)\\s*(\\d+)\\s*");
 
     /** The commands that travel on their own: each short name without spaces, and "cyp". */
     public static final List<String> COMMANDS = commands();
@@ -34,6 +44,16 @@ public final class QuickTravel {
     /** The names /travel suggests: the short names, as written. */
     public static List<String> suggestions() {
         return Locations.ALL.stream().map(Location::name).toList();
+    }
+
+    /** Splits "murray 2" into the place and the number. */
+    public static Typed parse(String typed) {
+        Matcher m = NUMBERED.matcher(typed);
+        if (!m.matches()) {
+            return new Typed(typed.trim(), DEFAULT);
+        }
+        String digits = m.group(2);
+        return new Typed(m.group(1).trim(), digits.length() > 6 ? 999_999 : Integer.parseInt(digits));
     }
 
     /**
@@ -86,14 +106,23 @@ public final class QuickTravel {
         return -1;
     }
 
+    /** How many teleports a place's menu has. */
+    public static int spots(List<Item> items) {
+        return (int) items.stream().filter(Item::tp).count();
+    }
+
     /**
-     * The slot of the teleport to take in a place's menu (items with tp, in slot order), or -1 while there are none. A place
-     * with fewer teleports than {@link #spot} asks for gets its last one.
+     * The slot of the teleport to take in a place's menu (items with tp, in slot order), or -1 when it isn't there. A typed
+     * number takes exactly that teleport. With {@link #DEFAULT}, a place with fewer teleports than {@link #spot} asks for
+     * gets its last one.
      */
-    public static int spotSlot(List<Item> items, Location l) {
+    public static int spotSlot(List<Item> items, Location l, int number) {
         List<Item> tps = items.stream().filter(Item::tp).sorted(Comparator.comparingInt(Item::slot)).toList();
         if (tps.isEmpty()) {
             return -1;
+        }
+        if (number != DEFAULT) {
+            return number >= 1 && number <= tps.size() ? tps.get(number - 1).slot() : -1;
         }
         return tps.get(Math.min(spot(l), tps.size() - 1)).slot();
     }

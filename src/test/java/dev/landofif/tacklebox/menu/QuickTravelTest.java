@@ -76,9 +76,32 @@ class QuickTravelTest {
         List<Item> spots = List.of(new Item(15, "C", false, true), new Item(11, "A", false, true), new Item(28, "Return", false, false),
                 new Item(13, "B", false, true));
         assertFalse(QuickTravel.isTravelMenu(spots));
-        assertEquals(11, QuickTravel.spotSlot(spots, biwa));
-        assertEquals(13, QuickTravel.spotSlot(spots, cypress));
-        assertEquals(11, QuickTravel.spotSlot(List.of(new Item(11, "A", false, true)), cypress));
-        assertEquals(-1, QuickTravel.spotSlot(List.of(new Item(28, "Return", false, false)), biwa)); // not in yet
+        assertEquals(11, QuickTravel.spotSlot(spots, biwa, QuickTravel.DEFAULT));
+        assertEquals(13, QuickTravel.spotSlot(spots, cypress, QuickTravel.DEFAULT));
+        assertEquals(11, QuickTravel.spotSlot(List.of(new Item(11, "A", false, true)), cypress, QuickTravel.DEFAULT));
+        assertEquals(-1, QuickTravel.spotSlot(List.of(new Item(28, "Return", false, false)), biwa, QuickTravel.DEFAULT)); // not in yet
+    }
+
+    @Test
+    void aTypedNumberTakesExactlyThatTeleport() {
+        Locations.Location cypress = QuickTravel.find("cyp"), murray = QuickTravel.find("murray");
+        List<Item> spots = List.of(new Item(15, "C", false, true), new Item(11, "A", false, true), new Item(28, "Return", false, false),
+                new Item(13, "B", false, true));
+        assertEquals(3, QuickTravel.spots(spots));
+        assertEquals(11, QuickTravel.spotSlot(spots, cypress, 1)); // not the usual second one
+        assertEquals(13, QuickTravel.spotSlot(spots, murray, 2));
+        assertEquals(15, QuickTravel.spotSlot(spots, murray, 3));
+        assertEquals(-1, QuickTravel.spotSlot(spots, murray, 4)); // too high is no teleport, not the last one
+        assertEquals(-1, QuickTravel.spotSlot(spots, murray, 0));
+    }
+
+    @Test
+    void theNumberIsReadOffTheEndOfWhatWasTyped() {
+        assertEquals(new QuickTravel.Typed("murray", 2), QuickTravel.parse("murray 2"));
+        assertEquals(new QuickTravel.Typed("great lakes", 3), QuickTravel.parse(" great lakes  3 "));
+        assertEquals(new QuickTravel.Typed("murray", 2), QuickTravel.parse("murray2"));
+        assertEquals(new QuickTravel.Typed("great lakes", QuickTravel.DEFAULT), QuickTravel.parse("great lakes"));
+        assertEquals(new QuickTravel.Typed("murray", 0), QuickTravel.parse("murray 0"));
+        assertEquals(new QuickTravel.Typed("murray", 999_999), QuickTravel.parse("murray 99999999999"));
     }
 }

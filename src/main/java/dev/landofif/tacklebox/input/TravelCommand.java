@@ -1,6 +1,7 @@
 package dev.landofif.tacklebox.input;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import dev.landofif.tacklebox.menu.FishMenu;
 import dev.landofif.tacklebox.menu.Locations.Location;
@@ -31,7 +32,8 @@ import java.util.List;
 
 /**
  * `/travel <place>` and /cyp, /biwa, ...: sends /tt, clicks the place, then clicks its teleport (menu/QuickTravel picks
- * both). Two clicks, once per typed command; the two menus are not shown. A plain /travel still goes to the server.
+ * both). A number after the place takes that teleport (/murray 2). Two clicks, once per typed command; the two menus are
+ * not shown. A plain /travel still goes to the server.
  * Allowed by the owner as an exception to the no-automation rule (docs/rules/text-and-automation.md).
  */
 public final class TravelCommand {
@@ -40,7 +42,13 @@ public final class TravelCommand {
     private static final long WAIT_MS = 4000;
     private static Step step = Step.NONE;
     private static Location target;
+    /** The teleport number typed, or QuickTravel.DEFAULT. */
+    private static int number;
     private static long deadline;
+    /** How many teleports the place's menu has, when that is fewer than the number typed; else 0. */
+    private static int tooFew;
+    /** How long the rest of a menu's items get to come in before a number counts as too high. */
+    private static final long SETTLE_MS = 500;
     private static int placeSync = -1;
     /** The place's menu after the teleport click, closed if the server leaves it open. */
     private static int doneSync = -1;
@@ -52,9 +60,14 @@ public final class TravelCommand {
         dispatcher.register(ClientCommandManager.literal("travel")
                 .then(ClientCommandManager.argument("place", StringArgumentType.greedyString())
                         .suggests((ctx, builder) -> CommandSource.suggestMatching(QuickTravel.suggestions(), builder))
-                        .executes(ctx -> start(StringArgumentType.getString(ctx, "place")))));
+                        .executes(ctx -> {
+                            QuickTravel.Typed typed = QuickTravel.parse(StringArgumentType.getString(ctx, "place"));
+                            return start(typed.place(), typed.number());
+                        })));
         for (String name : QuickTravel.COMMANDS) {
-            dispatcher.register(ClientCommandManager.literal(name).executes(ctx -> start(name)));
+            dispatcher.register(ClientCommandManager.literal(name).executes(ctx -> start(name, QuickTravel.DEFAULT))
+                    .then(ClientCommandManager.argument("number", IntegerArgumentType.integer(1))
+                            .executes(ctx -> start(name, IntegerArgumentType.getInteger(ctx, "number")))));
         }
     }
 
@@ -67,7 +80,7 @@ public final class TravelCommand {
         return busy() && screen instanceof GenericContainerScreen;
     }
 
-    private static int start(String typed) {
+    private static int start(String typed, int spot) {
         if (!TriggerEngine.isOnFishOnMc()) {
             say("travel only works on fishonmc");
             return 0;
@@ -77,10 +90,16 @@ public final class TravelCommand {
             say("no place called \"" + typed.trim() + "\". try " + String.join(", ", QuickTravel.suggestions()));
             return 0;
         }
+        if (spot == 0) {
+            say("teleport numbers start at 1");
+            return 0;
+        }
         if (busy() || InstanceCommand.busy()) {
             return 0; // one travel at a time
         }
         target = l;
+        number = spot;
+        tooFew = 0;
         step = Step.SEND; // /tt goes out on the next tick, after this command is done
         deadline = Util.getMeasuringTimeMs() + WAIT_MS;
         return 1;
@@ -107,7 +126,9 @@ public final class TravelCommand {
             return;
         }
         if (now > deadline) {
-            fail(mc, step == Step.PLACE ? "the travel menu did not open" : "no teleport menu came up for " + target.name());
+            fail(mc, step == Step.PLACE ? "the travel menu did not open" : tooFew > 0
+                    ? target.name() + " has only " + tooFew + (tooFew == 1 ? " teleport" : " teleports")
+                    : "no teleport menu came up for " + target.name());
             return;
         }
         ScreenHandler h = mc.player.currentScreenHandler;
@@ -133,8 +154,15 @@ public final class TravelCommand {
         if (h.syncId == placeSync && QuickTravel.isTravelMenu(items)) {
             return; // the place's menu has not replaced the travel menu yet
         }
-        int slot = QuickTravel.spotSlot(items, target);
+        int slot = QuickTravel.spotSlot(items, target, number);
         if (slot < 0) {
+            int spots = QuickTravel.spots(items);
+            if (spots > 0) {
+                if (tooFew == 0) {
+                    deadline = now + SETTLE_MS;
+                }
+                tooFew = spots;
+            }
             return;
         }
         click(mc, h, slot);
