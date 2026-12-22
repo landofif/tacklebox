@@ -154,9 +154,14 @@ public final class ServerHud {
         return out;
     }
 
-    /** For {@link BoostsHud}: the moon, name and bonus in their chat colours, or null when none is up. */
+    /** For {@link BoostsHud}: the moon, name and bonus in their chat colours with the time left when it is known, or null when none is up. */
     static BoostsHud.Row activeMoon() {
-        return moon.isEmpty() ? null : new BoostsHud.Row(List.of(new BoostsHud.Part(moon, moonColor)), new BoostsHud.Part(moonEffect, moonEffectColor));
+        if (moon.isEmpty()) {
+            return null;
+        }
+        BoostsHud.Part name = new BoostsHud.Part(moon, moonColor), bonus = new BoostsHud.Part(moonEffect, moonEffectColor);
+        long left = Cryptids.moonLeft(System.currentTimeMillis(), TackleboxSettings.get().moonRiseAt, Cryptids.clockMinutes(ServerInfo.time, ServerInfo.ampm));
+        return left < 0 ? new BoostsHud.Row(List.of(name), bonus) : new BoostsHud.Row(List.of(name, bonus), new BoostsHud.Part(clock(left), ChatColors.NONE));
     }
 
     /** The picture behind the hud; a method so the class loads without Fabric (the tests feed it chat lines). */

@@ -41,6 +41,15 @@ class CryptidsTest {
     }
 
     @Test
+    void aMoonWhoseRiseWasMissedEndsAtSixByTheClock() {
+        long now = Cryptids.SEEN_RISE + Cryptids.MOON_LENGTH + 1;
+        assertEquals("300s", Cryptids.rows(state(now, "Full Moon", Cryptids.SEEN_RISE, "", false, "", 0, Set.of()), ms -> ms / 1000 + "s").get(0).value());
+        assertEquals("600s", Cryptids.rows(state(now, "Full Moon", Cryptids.SEEN_RISE, "", false, "", 18 * 60, Set.of()), ms -> ms / 1000 + "s").get(0).value());
+        assertEquals("", Cryptids.rows(state(now, "Full Moon", Cryptids.SEEN_RISE, "", false, "", 12 * 60, Set.of()), ms -> ms / 1000 + "s").get(0).value(), "no moon by day");
+        assertEquals("", Cryptids.rows(state(now, "Full Moon", Cryptids.SEEN_RISE, "", false, "", -1, Set.of()), ms -> ms / 1000 + "s").get(0).value());
+    }
+
+    @Test
     void theLoggedAnchorStillPredictsTheMoonAfterIt() {
         assertEquals(at(11, 1, 21, 22, 55), Cryptids.nextMoon(Cryptids.SEEN_RISE, at(11, 1, 19, 0, 0)));
     }
