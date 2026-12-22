@@ -28,7 +28,7 @@ The hud: each event on now with its time left (moons from their rise, clock wind
 
 ## Moon prediction
 
-From luna's logs (75 moonrises, 2026-09-05 to 11-01): a moon rises every 160 minutes to the second and lasts 600 s, but the phase shifted a few times (around 23:22, 22:42 from 10-11, 21:22 from 10-25), probably server restarts. Foecollab's `TimerHandler` assumes a fixed 00:03:01 UTC phase, which was right until about 10-10 and is about 100 minutes off since 10-25. So the mod keeps the last rise it saw in chat (`moonRiseAt`, saved; starts at the last logged rise, 2026-11-01 18:42:55 CET) and adds 160 minutes. The server hud's "Moon Cycle" line uses this too now, not foecollab's timer. The kind of moon looks random, so only the time is predicted.
+From luna's logs (75 moonrises, 2026-09-05 to 11-01): a moon rises every 160 minutes to the second and lasts 600 s, but the phase shifted a few times (around 23:22, 22:42 from 10-11, 21:22 from 10-25), probably server restarts. Foecollab's `TimerHandler` assumes a fixed 00:03:01 UTC phase, which was right until about 10-10 and is about 100 minutes off since 10-25. So the mod keeps the last rise it saw in chat (`moonRiseAt`, saved; starts at the last logged rise, 2026-11-01 18:42:55 CET) and adds 160 minutes. The server hud's "Moon Cycle" line uses this too now, not foecollab's timer. A moon is up from 6 pm to 6 am in-game (luna, 2026-12-22; 12 game hours are the 600 s in the logs), so when the rise was missed (joined later) the time left comes from the top bar clock instead (`Cryptids.moonLeft`, also used by the active boosts hud). The kind of moon looks random, so only the time is predicted.
 
 ## Clock windows
 
@@ -40,7 +40,7 @@ From the time in the top bar. A game day is assumed to be 20 real minutes like v
 
 ## Gotchas
 
-- Joining during a storm gives `STORM » A Thunderstorm is ongoing`, which the server hud keeps as plain "Storm"; `Cryptids.now` treats anything not "Supercell" as a thunderstorm.
+- Joining during a storm gives `STORM » A Thunderstorm is ongoing`, read as "Thunderstorm" (or "Supercell"); `Cryptids.now` treats anything not "Supercell" as a thunderstorm.
 - Popups fire once per event while it lasts (`Cryptids.started`); after leaving the server they can fire again for an event still on.
 
 ## Tests

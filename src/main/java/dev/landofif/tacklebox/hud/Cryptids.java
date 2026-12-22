@@ -14,7 +14,7 @@ import java.util.Map;
  * the chat state, the clock and the time.
  */
 public final class Cryptids {
-    /** A moon rises every 160 minutes to the second and lasts 600 seconds (75 logged moons, 2026-09-05 to 11-01). */
+    /** A moon rises every 160 minutes to the second and lasts 600 seconds, 6 pm to 6 am in-game (75 logged moons, 2026-09-05 to 11-01). */
     public static final long CYCLE = 160 * 60_000L, MOON_LENGTH = 600_000L;
     /** The last logged moonrise (2026-11-01 18:42:55 Middle European time), until the mod sees one itself. */
     public static final long SEEN_RISE = 1_793_554_975_000L;
@@ -109,7 +109,7 @@ public final class Cryptids {
         }
         if (!s.storm.isEmpty()) {
             boolean supercell = s.storm.equalsIgnoreCase("supercell");
-            // joining during one gives "A Thunderstorm is ongoing", which the server hud keeps as plain "Storm"
+            // joining during one gives "A Thunderstorm is ongoing"
             out.put(supercell ? "supercell" : "thunderstorm", List.of(lightning(supercell ? "1/250" : "1/500")));
         }
         if (!s.fabled.isEmpty()) {
@@ -132,6 +132,14 @@ public final class Cryptids {
     /** Real milliseconds from the in-game time {@code clock} to {@code minute}, going forward. */
     static long gameMs(int clock, int minute) {
         return Math.round(Math.floorMod(minute - clock, 1440) * MS_PER_GAME_MINUTE);
+    }
+
+    /** Milliseconds until the moon that is up sets: from its rise if that was seen, else to 6 am by the in-game clock; -1 when neither tells. */
+    static long moonLeft(long now, long rise, int clock) {
+        if (rise > 0 && now >= rise && now - rise < MOON_LENGTH) {
+            return rise + MOON_LENGTH - now;
+        }
+        return clock >= 18 * 60 || clock >= 0 && clock < 6 * 60 ? gameMs(clock, 6 * 60) : -1;
     }
 
     /** The hud: what is on, with its spots and time left, then what comes next, soonest first. */
@@ -168,8 +176,9 @@ public final class Cryptids {
 
     /** Time left of an event: a moon from its rise, a window from the clock; rainbows, storms and the fabled event end by chat, so "". */
     private static String left(State s, String name, java.util.function.LongFunction<String> clock) {
-        if (name.endsWith(" moon") && s.moonRise > 0 && s.now - s.moonRise < MOON_LENGTH) {
-            return clock.apply(s.moonRise + MOON_LENGTH - s.now);
+        if (name.endsWith(" moon")) {
+            long ms = moonLeft(s.now, s.moonRise, s.clock);
+            return ms < 0 ? "" : clock.apply(ms);
         }
         for (Window w : WINDOWS) {
             if (w.name.equals(name)) {
