@@ -20,6 +20,15 @@ class EventLinesTest {
         assertEquals(3_600_000L + 5_000L, EventLines.frenzy("FISH FRENZY » A Fish Frenzy is active at Kenai River (for 1h 5s)").remainingMs());
     }
 
+    /** /events leaves out the "for" (logs of 2026-12-22). */
+    @Test
+    void frenzyInTheEventsReply() {
+        EventLines.Frenzy f = EventLines.frenzy("FISH FRENZY » A Fish Frenzy is active at Murray River (33m 29s)");
+        assertNotNull(f);
+        assertEquals("Murray River", f.place());
+        assertEquals((33 * 60 + 29) * 1000L, f.remainingMs());
+    }
+
     @Test
     void frenzyEndAndUnrelatedLines() {
         assertTrue(EventLines.frenzyEnded("FRENZY » The Fish Frenzy has ended at Kenai River"));

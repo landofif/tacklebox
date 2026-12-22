@@ -33,9 +33,9 @@ import java.util.regex.Pattern;
 public final class ServerHud {
     private static final Identifier TEXTURE = Identifier.of("tacklebox", "hud_image");
     private static final Pattern EVENT = Pattern.compile("^[^A-Za-z0-9]*(RAINBOW|STORM|RAIN|GOLD RUSH|BLOOMING OASIS|FABLED) [>»] (.*)$");
-    private static final Pattern MOON = Pattern.compile("^[^A-Za-z0-9]*(FULL|BLUE|SUPER|BLOOD) MOON [>»] .* has (risen|set)");
+    private static final Pattern MOON = Pattern.compile("^[^A-Za-z0-9]*(FULL|BLUE|SUPER|BLOOD) MOON [>»] .* (has risen|is active|has set)");
     private static final Pattern EFFECT = Pattern.compile("\\(([^)]*)\\)");
-    private static final Pattern NOUN = Pattern.compile("^An? (.+?) has ");
+    private static final Pattern NOUN = Pattern.compile("^An? (.+?) (?:has|is) ");
     private static final Pattern AT = Pattern.compile(" at ([^.!(]+)");
     private static final Pattern SHARDS = Pattern.compile("Base Shard Chance.*?(\\d+)\\s*$");
     private static final Pattern ENDED = Pattern.compile("dissipated|faded|retracted|has ended|caught by|^Last Fabled Event was");
@@ -65,7 +65,7 @@ public final class ServerHud {
         String s = Matcher.normalize(message.getString());
         java.util.regex.Matcher m = MOON.matcher(s);
         if (m.find()) {
-            moon = m.group(2).equals("risen") ? title(m.group(1)) + " Moon" : "";
+            moon = m.group(2).equals("has set") ? "" : title(m.group(1)) + " Moon";
             java.util.regex.Matcher bonus = EFFECT.matcher(s);
             moonEffect = !moon.isEmpty() && bonus.find() ? bonus.group(1) : "";
             moonColor = ChatColors.of(message, moon);

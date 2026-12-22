@@ -135,6 +135,7 @@ Hook via Fabric `ClientReceiveMessageEvents.ALLOW_GAME` (observe/suppress) and `
 - `BLUE MOON » A Blue Moon has risen.` (+120 Bite Speed, 5x XP)
 - `SUPER MOON » A Super Moon has risen.` (+120 Bite Speed, +150 Reel Speed)
 - `BLOOD MOON » A Blood Moon has risen!` (+120 Bite Speed)
+- `/events` and joining (logs 2026-12-22) list what is already up: `FULL MOON » A Full Moon is active (+120 Bite Speed)`, `BLOOMING OASIS » A Blooming Oasis is active (+100% Pet Luck)`, the same for gold rush and rainbow, and `FISH FRENZY » A Fish Frenzy is active at Murray River (33m 29s)`, without the `for` of the reminder line.
 - Moon set: contains `» The ` … ` has set.`
 - Moon timing (luna's logs, 75 rises 2026-09-05 to 11-01): every 160 minutes to the second, 600 s long, kind random; the phase shifts now and then (probably restarts), so foecollab's fixed 00:03:01 UTC anchor drifted. See `huds/cryptids.md`.
 - Cryptids (luna's paste 2026-11-01): Titanoboa (Amazon, 1/1500 between 2-4 am, Titan's Fang), Rougarou (Toledo Bend, 1/300 in moons, Rougarou Blood or Claw), Garaboncias (Danube, 1/250 in rainbows, Wizard's Vile Concoction or Purifying Essence), Bessie (Great Lakes, 1/1000 4-6 am, 1/500 in moons, Silver Scale). Their chat lines are not in the logs yet.

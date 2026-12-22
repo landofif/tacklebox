@@ -114,6 +114,21 @@ class BoostsHudColorsTest {
         assertEquals("", ServerHud.fabledPlace());
     }
 
+    /** /events, also sent on joining, lists what is already up as "is active" (logs of 2026-12-22; the storm by the same pattern). */
+    @Test
+    void eventsReplyShowsTheMoonAndWeatherThatAreUp() {
+        chat(line("FULL MOON", YELLOW, " » A ", WHITE, "Full Moon", YELLOW, " is active ", WHITE, "(+120 Bite Speed)", GREEN));
+        assertEquals(new BoostsHud.Row(List.of(new BoostsHud.Part("Full Moon", YELLOW)), new BoostsHud.Part("+120 Bite Speed", GREEN)), row("Full Moon"));
+        assertEquals("Full Moon", ServerHud.moon());
+        chat(Text.literal("FULL MOON » The Full Moon has set."));
+        assertNull(row("Full Moon"));
+
+        chat(Text.literal("BLOOMING OASIS » A Blooming Oasis is active (+100% Pet Luck)"));
+        assertEquals("+100% Pet Luck", row("Blooming Oasis").value().text());
+        chat(Text.literal("STORM » A Thunderstorm is active (+100 Bite Speed)"));
+        assertNotNull(row("Thunderstorm"));
+    }
+
     /** The two fabled lines of /events (also sent on joining), from the logs of 2026-12-22. */
     @Test
     void eventsReplySaysIfAFabledEventIsOn() {

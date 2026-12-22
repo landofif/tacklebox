@@ -7,8 +7,8 @@ import java.util.regex.Pattern;
 final class EventLines {
     // FISH FRENZY ALERT / Fish at Kenai River for 1 hour of buffed rates
     private static final Pattern FRENZY_START = Pattern.compile("^Fish at (.+?) for (\\d+) hours? of buffed rates");
-    // FISH FRENZY » A Fish Frenzy is active at Kenai River (for 16m 56s)
-    private static final Pattern FRENZY_LEFT = Pattern.compile("FISH FRENZY [>»] A Fish Frenzy is active at (.+?) \\(for ((?:\\d+h ?)?(?:\\d+m ?)?(?:\\d+s)?)\\)");
+    // FISH FRENZY » A Fish Frenzy is active at Kenai River (for 16m 56s), in the /events reply without the "for"
+    private static final Pattern FRENZY_LEFT = Pattern.compile("FISH FRENZY [>»] A Fish Frenzy is active at (.+?) \\((?:for )?((?:\\d+h ?)?(?:\\d+m ?)?(?:\\d+s)?)\\)");
     private static final Pattern FRENZY_END = Pattern.compile("^[^A-Za-z0-9]*FRENZY [>»] The Fish Frenzy has ended");
     private static final Pattern PART = Pattern.compile("(\\d+)([hms])");
     private static final Pattern FABLED_START = Pattern.compile("^Visit the (.+?) to\\b");
