@@ -96,6 +96,10 @@ class ServerPackIntegrationTest {
         assertEquals("fishonmc pack v1", Files.readString(resourcepacks().resolve("tacklebox_FishOnMC-Pack-1.21.11.zip")));
         assertEquals("shader v1", Files.readString(resourcepacks().resolve("tacklebox_FishOnMC-Shader-1.21.11.zip")));
         assertEquals(Set.of("tacklebox_FishOnMC-Pack-1.21.11.zip", "tacklebox_FishOnMC-Shader-1.21.11.zip"), enabled);
+        // the copies the game finds in the folder are the ones held on in the pack menu
+        for (String name : enabled) {
+            assertTrue(ServerPackCache.isKeptCopy("file/" + name), name);
+        }
 
         // a second join in the same session: the copies on disk were not loaded at start, so no skip yet
         assertFalse(join(cache, SERVER, enabled, packs, v1));
@@ -106,10 +110,10 @@ class ServerPackIntegrationTest {
         assertTrue(join(cache, SERVER, enabled, packs, v1));
         assertEquals(before, Files.list(game.resolve("downloads/761d79be-f72d-3812-baaa-c9f741d7b84c")).count());
 
-        // luna turned the copy off: the game must load the server's pack
+        // a copy that is not loaded (the setting was off at game start): the game must load the server's pack
         enabled.remove("tacklebox_FishOnMC-Shader-1.21.11.zip");
         assertFalse(join(cache, SERVER, enabled, packs, v1));
-        assertFalse(enabled.contains("tacklebox_FishOnMC-Shader-1.21.11.zip"), "a copy turned off stays off");
+        assertFalse(enabled.contains("tacklebox_FishOnMC-Shader-1.21.11.zip"), "an existing copy is not added again");
         enabled.add("tacklebox_FishOnMC-Shader-1.21.11.zip");
 
         // the server updates its pack: new etag, so it downloads and reloads, and the copy updates

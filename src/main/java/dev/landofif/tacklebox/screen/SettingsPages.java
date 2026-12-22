@@ -842,7 +842,7 @@ public final class SettingsPages {
         slider("display range", "how far away displays still get drawn, in blocks.", DisplayCull.MIN_RANGE, DisplayCull.MAX_RANGE, 2, " blocks",
                 () -> s.farDisplayRange, v -> s.farDisplayRange = (int) v);
         header("server pack", "bundle");
-        toggle("keep server pack", "keeps fishonmc's resource pack in your resource packs folder and turns it on, so it loads when the game starts. joining then skips the download and the reload while the pack is unchanged. only for fishonmc.",
+        toggle("keep server pack", "keeps fishonmc's resource pack in your resource packs folder and keeps it on, so it loads when the game starts. other packs can still go above it. joining then skips the download and the reload while the pack is unchanged. takes effect at the next game start. only for fishonmc.",
                 () -> s.keepServerPack, v -> s.keepServerPack = v);
         main();
         header("screenshots", "painting");

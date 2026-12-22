@@ -48,6 +48,20 @@ class ServerPackCacheTest {
         assertFalse(ServerPackCache.isFishOnMcPack(cache.server(), PACK), "the last server to offer a pack counts");
     }
 
+    /** Kept copies are always on in the pack menu; nothing else in the folder may be. */
+    @Test
+    void keptCopies() {
+        assertTrue(ServerPackCache.isKeptCopy("file/" + ServerPackCache.fileName(PACK)));
+        assertTrue(ServerPackCache.isKeptCopy("file/tacklebox_FishOnMC-Shader-1.21.11.zip"));
+        assertFalse(ServerPackCache.isKeptCopy("file/foecollab_FishOnMC-Pack-1.21.11.zip"));
+        assertFalse(ServerPackCache.isKeptCopy("file/-     \u00a7ddefrosted [26.1.2].zip"));
+        assertFalse(ServerPackCache.isKeptCopy("file/tacklebox_FishOnMC-Pack-1.21.11.zip.pending"));
+        assertFalse(ServerPackCache.isKeptCopy("file/tacklebox_folder"));
+        assertFalse(ServerPackCache.isKeptCopy("server/00000001/761d79be-f72d-3812-baaa-c9f741d7b84c"));
+        assertFalse(ServerPackCache.isKeptCopy("tacklebox_FishOnMC-Pack-1.21.11.zip"));
+        assertFalse(ServerPackCache.isKeptCopy(null));
+    }
+
     @Test
     void onlyFishOnMcPacks() {
         assertTrue(ServerPackCache.isFishOnMcPack("play.fishonmc.net", PACK));

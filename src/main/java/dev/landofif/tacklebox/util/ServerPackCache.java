@@ -111,6 +111,15 @@ public class ServerPackCache {
         }
     }
 
+    /** True for the id the game gives a kept copy in the resource packs folder, such as {@code file/tacklebox_FishOnMC-Pack-1.21.11.zip}. */
+    public static boolean isKeptCopy(String packId) {
+        if (packId == null || !packId.startsWith("file/")) {
+            return false;
+        }
+        String name = packId.substring("file/".length());
+        return name.startsWith(PREFIX) && name.toLowerCase(Locale.ROOT).endsWith(".zip") && name.indexOf('/') < 0;
+    }
+
     /** {@code https://pack.fishonmc.net/FishOnMC-Pack-1.21.11.zip} becomes {@code tacklebox_FishOnMC-Pack-1.21.11.zip}. */
     public static String fileName(String url) {
         String path;

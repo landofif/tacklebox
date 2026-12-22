@@ -5,6 +5,9 @@ import dev.landofif.tacklebox.TackleboxSettings;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ServerInfo;
+import net.minecraft.resource.ResourcePackPosition;
+import net.minecraft.resource.ResourcePackProfile;
+import net.minecraft.resource.ResourceType;
 import net.minecraft.util.Util;
 
 import java.io.IOException;
@@ -28,7 +31,22 @@ public final class ServerPackHook {
     /** The server's packs were skipped on join, so nothing of theirs is loaded and leaving needs no reload either. */
     private static boolean skipped;
 
+    /** A kept copy is always on and starts at the top, but can be moved: packs placed above it win. */
+    private static final ResourcePackPosition KEPT = new ResourcePackPosition(true, ResourcePackProfile.InsertionPosition.TOP, false);
+
     private ServerPackHook() {
+    }
+
+    /**
+     * Pack scan (mixin/FileResourcePackProviderMixin): the position for a pack found in the resource packs folder.
+     * Kept copies cannot be turned off in the pack menu while the setting is on; with it off they are left out
+     * (null), so they do not load at all.
+     */
+    public static ResourcePackPosition position(ResourceType type, String packId, ResourcePackPosition position) {
+        if (type != ResourceType.CLIENT_RESOURCES || !ServerPackCache.isKeptCopy(packId)) {
+            return position;
+        }
+        return TackleboxSettings.get().keepServerPack ? KEPT : null;
     }
 
     /** Game start, before the resource packs folder is scanned. */
@@ -108,7 +126,7 @@ public final class ServerPackHook {
                 for (ServerPackCache.Pack p : ours) {
                     try {
                         if (CACHE.store(p.url(), p.file())) {
-                            client.execute(() -> turnOn(client, ServerPackCache.fileName(p.url())));
+                            Tacklebox.LOGGER.info("Kept the server pack as {}; it loads from the next game start", ServerPackCache.fileName(p.url()));
                         }
                     } catch (IOException e) {
                         Tacklebox.LOGGER.error("Could not keep a copy of {}", p.url(), e);
@@ -123,15 +141,5 @@ public final class ServerPackHook {
         }
         skipped = skip;
         return skip;
-    }
-
-    /** First copy: put it at the top of the pack list, so it loads at the next game start. Turned off later, it stays off. */
-    private static void turnOn(MinecraftClient client, String name) {
-        String id = "file/" + name;
-        if (!client.options.resourcePacks.contains(id)) {
-            client.options.resourcePacks.add(id);
-            client.options.write();
-            Tacklebox.LOGGER.info("Kept the server pack as {}; it loads from the next game start", name);
-        }
     }
 }
