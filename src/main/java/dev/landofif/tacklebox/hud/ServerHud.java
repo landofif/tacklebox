@@ -38,7 +38,7 @@ public final class ServerHud {
     private static final Pattern NOUN = Pattern.compile("^An? (.+?) has ");
     private static final Pattern AT = Pattern.compile(" at ([^.!(]+)");
     private static final Pattern SHARDS = Pattern.compile("Base Shard Chance.*?(\\d+)\\s*$");
-    private static final Pattern ENDED = Pattern.compile("dissipated|faded|retracted|has ended|caught by");
+    private static final Pattern ENDED = Pattern.compile("dissipated|faded|retracted|has ended|caught by|^Last Fabled Event was");
 
     /** Active events by name: the time they started, the bonus the server named, the name, and the chat colours of name and bonus. */
     private static final Map<String, Object[]> EVENTS = new LinkedHashMap<>();
@@ -102,7 +102,7 @@ public final class ServerHud {
         String body = m.group(2);
         if (ENDED.matcher(body).find()) {
             EVENTS.remove(name);
-        } else if (body.startsWith("A ") || body.startsWith("An ") || name.equals("Fabled")) {
+        } else if (body.startsWith("A ") || body.startsWith("An ")) {
             java.util.regex.Matcher e = EFFECT.matcher(body);
             java.util.regex.Matcher noun = NOUN.matcher(body);
             java.util.regex.Matcher place = AT.matcher(body); // the fabled event says where

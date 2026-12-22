@@ -114,6 +114,21 @@ class BoostsHudColorsTest {
         assertEquals("", ServerHud.fabledPlace());
     }
 
+    /** The two fabled lines of /events (also sent on joining), from the logs of 2026-12-22. */
+    @Test
+    void eventsReplySaysIfAFabledEventIsOn() {
+        chat(Text.literal("FABLED » Last Fabled Event was 22m 18s ago"));
+        assertNull(row("Fabled Event"));
+
+        chat(Text.literal("FABLED » A Fabled Event is active at Key West"));
+        assertEquals("at Key West", row("Fabled Event").value().text());
+        assertEquals("Key West", ServerHud.fabledPlace());
+
+        chat(Text.literal("FABLED » Last Fabled Event was 5h 21m  ago"));
+        assertNull(row("Fabled Event"));
+        assertEquals("", ServerHud.fabledPlace());
+    }
+
     @Test
     void chummerFromItsHologramInTheHologramGreenOwnerWhite() throws ReflectiveOperationException {
         // only ChummerRing.tick fills the list, from the world's text displays
