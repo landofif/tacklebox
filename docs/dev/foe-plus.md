@@ -57,7 +57,7 @@ On 2026-12-24 luna asked to remove everything FOE+ has too: "keep bobber timer a
 
 The names were read from FOE+ 1.1.16's saved config in meowfih on 2026-12-24.
 
-In meowfih these FOE+ settings were switched off on 2026-12-16 while tacklebox had its own (backup of the config before that: `config/fishonmcextras-backup-2026-12-16-before-tacklebox/`). On 2026-12-24 the ones for features that were on in tacklebox went back on: `showNewFishingHook`, `showStackCountOnBait`, `cleanTabListTags`, `showFoeRHotbar`, `showEquipmentBar`, `showChummerPanel`, `scrollWheelScrolling`. Water rings, level bars, big catch and the travel map were off in tacklebox, so they stay off. Change FOE+'s config files only with the game closed: FOE+ saves them while it runs.
+In meowfih these FOE+ settings were switched off on 2026-12-16 while tacklebox had its own (backup of the config before that: `config/fishonmcextras-backup-2026-12-16-before-tacklebox/`). On 2026-12-24 the ones for features that were on in tacklebox went back on: `showNewFishingHook`, `showStackCountOnBait`, `cleanTabListTags`, `showFoeRHotbar`, `showEquipmentBar`, `showChummerPanel`, `scrollWheelScrolling`. Water rings, level bars, big catch and the travel map were off in tacklebox, so they stay off. `showFoeRHotbar` only does something with `hud_config` `hudStyle` on `FOE_R` (meowfih has `FOE_PLUS`); that style also swaps the top bar for profile, pet and location boxes. With `FOE_PLUS` the hotbar only has a size and a place (`gameHotbarScale`, `gameHotbarX`, `gameHotbarY`). Change FOE+'s config files only with the game closed: FOE+ saves them while it runs.
 
 Old settings of the removed features are ignored; a copy of the file is kept once, see `backups.md`.
 
