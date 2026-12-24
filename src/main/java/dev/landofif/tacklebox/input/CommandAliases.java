@@ -37,16 +37,19 @@ public final class CommandAliases {
         }
         String word = command.substring(0, end);
         for (Entry e : aliases) {
-            String name = clean(e.name);
-            String target = clean(e.command);
-            if (e.enabled && !name.isEmpty() && !target.isEmpty() && name.equalsIgnoreCase(word)) {
-                return target + command.substring(end);
+            if (works(e) && clean(e.name).equalsIgnoreCase(word)) {
+                return clean(e.command) + command.substring(end);
             }
         }
         return command;
     }
 
-    private static String clean(String s) {
+    /** Switched on, with both fields filled in. */
+    static boolean works(Entry e) {
+        return e.enabled && !clean(e.name).isEmpty() && !clean(e.command).isEmpty();
+    }
+
+    static String clean(String s) {
         return s == null ? "" : s.strip().replaceFirst("^/+", "");
     }
 }
