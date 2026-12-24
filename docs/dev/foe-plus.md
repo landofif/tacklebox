@@ -57,7 +57,7 @@ On 2026-12-24 luna asked to remove everything FOE+ has too: "keep bobber timer a
 
 The names were read from FOE+ 1.1.16's saved config in meowfih on 2026-12-24.
 
-In meowfih these FOE+ settings were switched off on 2026-12-16 while tacklebox had its own (backup of the config before that: `config/fishonmcextras-backup-2026-12-16-before-tacklebox/`). They have to go back on now, with the game closed (FOE+ saves its config while the game runs) or in its own settings screen. Not done yet.
+In meowfih these FOE+ settings were switched off on 2026-12-16 while tacklebox had its own (backup of the config before that: `config/fishonmcextras-backup-2026-12-16-before-tacklebox/`). On 2026-12-24 the ones for features that were on in tacklebox went back on: `showNewFishingHook`, `showStackCountOnBait`, `cleanTabListTags`, `showFoeRHotbar`, `showEquipmentBar`, `showChummerPanel`, `scrollWheelScrolling`. Water rings, level bars, big catch and the travel map were off in tacklebox, so they stay off. Change FOE+'s config files only with the game closed: FOE+ saves them while it runs.
 
 Old settings of the removed features are ignored; a copy of the file is kept once, see `backups.md`.
 
