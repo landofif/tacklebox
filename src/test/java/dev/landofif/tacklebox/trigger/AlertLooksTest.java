@@ -6,30 +6,20 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** The pet drop and rare catch presets against lines from luna's logs: own drops fire, other players' broadcasts don't. */
-class TriggerPresetsTest {
+/** The pet drop, rare catch and pet level patterns against lines from luna's logs: own drops fire, other players' broadcasts don't. */
+class AlertLooksTest {
     private static Map<String, String> match(Trigger t, String line) {
         Matcher.Result r = Matcher.of(t).match(line);
         return r == null ? null : r.values();
     }
 
     @Test
-    void petDropAndRareCatchAreBuiltInNotPresets() {
-        List<String> names = TriggerPresets.all().stream().map(TriggerPresets.Preset::name).toList();
-        assertFalse(names.contains("pet drop") || names.contains("rare catch"), "built in under settings > rare drops");
-        for (String gone : List.of("pet totem", "climate shard", "shard totem")) {
-            assertFalse(names.contains(gone), gone);
-        }
-    }
-
-    @Test
     void rareCatchMatchesOwnLines() {
-        Trigger t = TriggerPresets.rareCatch();
+        Trigger t = AlertLooks.rareCatch();
         assertEquals("{item}", t.totem.item);
         assertTrue(t.totem.enabled && t.title.enabled && t.sound.enabled);
         assertEquals(Trigger.Animation.POP, t.title.animation);
@@ -47,6 +37,7 @@ class TriggerPresetsTest {
             assertEquals(l[1], v.get("n"), l[0]);
             assertEquals(l[2], v.get("item"), l[0]);
             assertEquals(l[2], TriggerEngine.fill(t.totem.item, v));
+            v.put("plus", "+"); // Alerts puts it there, with the count when it is over one
             assertEquals("&l+ " + l[2], TriggerEngine.fill(t.title.title, v), "the server's capitals");
             assertEquals("", t.title.subtitle);
         }
@@ -54,7 +45,7 @@ class TriggerPresetsTest {
 
     @Test
     void rareCatchIgnoresOtherPlayers() {
-        Trigger t = TriggerPresets.rareCatch();
+        Trigger t = AlertLooks.rareCatch();
         for (String line : List.of(
                 "! [366] meowfih » RARE CATCH! You pulled 1x Prospecting Amulet",
                 "[245]   Lumivix7 » RARE CATCH! You pulled 1x Lightning in a Bottle",
@@ -66,7 +57,7 @@ class TriggerPresetsTest {
 
     @Test
     void petDropMatchesOwnLinesWithAnyRarityForm() {
-        Trigger t = TriggerPresets.petDrop();
+        Trigger t = AlertLooks.petDrop();
         assertEquals("pet:{pet}", t.totem.item);
         assertTrue(t.totem.enabled && t.title.enabled);
         assertEquals(Trigger.Animation.SHAKE, t.title.animation);
@@ -89,7 +80,7 @@ class TriggerPresetsTest {
 
     @Test
     void petDropIgnoresOtherPlayers() {
-        Trigger t = TriggerPresets.petDrop();
+        Trigger t = AlertLooks.petDrop();
         for (String line : List.of(
                 "! [84]   SteamyMandu » PET DROP! You pulled a Epic Hippo Pet",
                 "! [161]  pooma2 » PET DROP! You pulled a LEGENDARY Duck Pet",
@@ -101,7 +92,7 @@ class TriggerPresetsTest {
 
     @Test
     void petMaxLevelMatchesEveryJumpTo100() {
-        Trigger t = TriggerPresets.petMaxLevel();
+        Trigger t = AlertLooks.petMaxLevel();
         assertEquals("pet:{pet}", t.totem.item);
         assertTrue(t.totem.enabled && t.title.enabled && t.sound.enabled);
         String[][] lines = {
@@ -120,7 +111,7 @@ class TriggerPresetsTest {
 
     @Test
     void petMaxLevelIgnoresLowerLevelsAndOtherPlayers() {
-        Trigger t = TriggerPresets.petMaxLevel();
+        Trigger t = AlertLooks.petMaxLevel();
         for (String line : List.of(
                 "PETS » Your Duck Pet is now level 98 → 99 (+1)",
                 "PETS » Your Shark Pet is now level 9 → 10 (+1)",
@@ -133,13 +124,11 @@ class TriggerPresetsTest {
 
     @Test
     void rodNotCastMatchesTheModsOwnLine() {
-        Trigger t = TriggerPresets.rodIdle();
+        Trigger t = AlertLooks.rodIdle();
         Map<String, String> v = match(t, "TACKLEBOX » Rod not cast for 60s");
         assertNotNull(v);
         assertEquals("60", v.get("seconds"));
         assertEquals("not cast for 60s", TriggerEngine.fill(t.title.subtitle, v));
         assertNull(match(t, "! [12] someone » rod not cast"));
-        List<String> names = TriggerPresets.all().stream().map(TriggerPresets.Preset::name).toList();
-        assertTrue(names.contains("pet max level") && names.contains("rod not cast"));
     }
 }

@@ -13,14 +13,13 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Real chat lines from luna's logs through the server hud and the cryptids hud, to the rows, the popups and the next moon. */
+/** Real chat lines from luna's logs through the server hud and the cryptids hud, to the rows and the next moon. */
 class CryptidsIntegrationTest {
     private final long savedRise = TackleboxSettings.get().moonRiseAt;
 
     @AfterEach
     void tearDown() {
         ServerHud.reset();
-        Cryptids.reset();
         ServerInfo.time = "";
         ServerInfo.ampm = "";
         TackleboxSettings.get().moonRiseAt = savedRise;
@@ -38,15 +37,10 @@ class CryptidsIntegrationTest {
     }
 
     @Test
-    void moonRiseShowsTheSpotsPopsOnceAndSetsTheCycle() {
+    void moonRiseShowsTheSpotsAndSetsTheCycle() {
         long rise = 2_000_000_000L;
         chat("BLOOD MOON » A Blood Moon has risen! (+120 Bite Speed)", rise);
         assertEquals(rise, TackleboxSettings.get().moonRiseAt);
-
-        List<Cryptids.Popup> pops = Cryptids.started(state(rise + 500));
-        assertEquals(1, pops.size());
-        assertEquals("blood moon", pops.get(0).title());
-        assertTrue(Cryptids.started(state(rise + 1000)).isEmpty());
 
         List<Cryptids.Row> rows = Cryptids.rows(state(rise + 100_000), ms -> ms / 1000 + "s");
         assertEquals(new Cryptids.Row("blood moon", "500s", Cryptids.BLOOD, true), rows.get(0));

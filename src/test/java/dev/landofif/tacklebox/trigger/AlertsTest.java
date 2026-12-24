@@ -18,8 +18,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Your own pet drops and rare catches are built in; each kind of drop can lose its title, totem pop or sound in the settings. */
-class RareDropsTest {
+/** The built-in alerts: every one fires on its line and not on other players', each keeps the look you gave it, and old triggers move over once. */
+class AlertsTest {
     private int sounds;
     /** The engine's cooldowns outlive a test, so each one starts a minute later. */
     private static long clock = 900_000;
@@ -52,8 +52,8 @@ class RareDropsTest {
 
     private static void reset() {
         TackleboxSettings s = TackleboxSettings.get();
-        s.rareDrops = true;
-        s.dropsMigrated = false;
+        s.alertsMigrated = false;
+        Alerts.ALL.forEach(Alerts.Alert::reset);
         s.dropTitleOff.clear();
         s.dropPopOff.clear();
         s.dropSoundOff.clear();
@@ -63,36 +63,57 @@ class RareDropsTest {
         TriggerEngine.onGameMessage(Text.literal(line), false);
     }
 
-    private static Matcher.Result match(Trigger t, String line) {
-        return Matcher.of(t).match(line);
+    /** The alerts that answer to a line. */
+    private static List<String> keys(String line) {
+        return Alerts.ALL.stream().filter(a -> a.match(line) != null).map(a -> a.key).toList();
     }
 
-    private static String row(String line) {
-        for (Trigger t : RareDrops.triggers()) {
-            Matcher.Result r = match(t, line);
-            if (r != null) {
-                return RareDrops.row(t, r);
-            }
-        }
-        return null;
+    private static Trigger alert(String key) {
+        return Alerts.get(key).trigger();
     }
 
     @Test
-    void everyKindOfDropHasItsRow() {
-        assertEquals(RareDrops.PET, row("PET DROP! You pulled a [COMMON] Capybara Pet"));
-        assertEquals(RareDrops.SHARD, row("RARE CATCH! You pulled a 1x Subtropical Shard"));
-        assertEquals(RareDrops.SHARD, row("RARE CATCH! You pulled a 3x Arctic Shard"));
-        assertEquals(RareDrops.BOTTLE, row("RARE CATCH! You pulled 1x Lightning in a Bottle"));
-        assertEquals(RareDrops.CAPSULE, row("RARE CATCH! You pulled 1x Infusion Capsule"));
-        assertEquals(RareDrops.AMULET, row("RARE CATCH! You pulled 1x Prospecting Amulet"));
-        assertEquals(RareDrops.BIGFOOT, row("RARE CATCH! You pulled 1x Bigfoot Tooth"));
-        assertEquals(RareDrops.OTHER, row("RARE CATCH! You pulled 1x Something New"));
-        assertNull(row("! [366] meowfih » RARE CATCH! You pulled 1x Prospecting Amulet"), "other players' drops never show");
-        assertNull(row("! [366] meowfih » PET DROP! You pulled a Capybara Pet"));
-        assertEquals(RareDrops.ROWS.size(), 7);
-        assertEquals(RareDrops.PET, row(" +  Lynx Pet"), "a quest's pet reward is a pet drop too");
-        assertNull(row(" + 2x Mediterranean Shard (x3)"));
-        assertNull(row(" - 🎣 Lynx Pet  \n    ┗ (0/1) ∞ x5\n"));
+    void everyAlertAnswersToItsSampleAndNoOther() {
+        for (Alerts.Alert a : Alerts.ALL) {
+            assertEquals(List.of(a.key), keys(a.sample), a.sample);
+            assertTrue(a.trigger().enabled, a.key + " starts switched on");
+            for (String text : List.of(a.trigger().title.title, a.trigger().title.subtitle, a.trigger().totem.item)) {
+                String filled = TriggerEngine.fill(text, a.sampleValues());
+                assertFalse(filled.contains("{"), a.key + " leaves a placeholder: " + filled);
+            }
+        }
+        assertEquals(Alerts.ALL.size(), Alerts.ALL.stream().map(a -> a.key).distinct().count());
+    }
+
+    @Test
+    void otherPlayersLinesNeverShow() {
+        for (Alerts.Alert a : Alerts.ALL) {
+            if (a.chat) {
+                assertEquals(List.of(), keys("! [366] meowfih » " + a.sample), a.key);
+            }
+        }
+        assertEquals(List.of(), keys("PET DROP! Cyrinacle caught a  Hippo Pet"));
+    }
+
+    @Test
+    void everyKindOfDropHasItsAlert() {
+        assertEquals(List.of("pet"), keys("PET DROP! You pulled a [COMMON] Capybara Pet"));
+        assertEquals(List.of("shard"), keys("RARE CATCH! You pulled a 1x Subtropical Shard"));
+        assertEquals(List.of("shard"), keys("RARE CATCH! You pulled a 3x Arctic Shard"));
+        assertEquals(List.of("bottle"), keys("RARE CATCH! You pulled 1x Lightning in a Bottle"));
+        assertEquals(List.of("capsule"), keys("RARE CATCH! You pulled 1x Infusion Capsule"));
+        assertEquals(List.of("amulet"), keys("RARE CATCH! You pulled 1x Prospecting Amulet"));
+        assertEquals(List.of("bigfoot"), keys("RARE CATCH! You pulled 1x Bigfoot Tooth"));
+        assertEquals(List.of("other"), keys("RARE CATCH! You pulled 1x Something New"));
+        assertEquals(List.of("pet"), keys(" +  Lynx Pet"), "a quest's pet reward is a pet drop too");
+        assertEquals(List.of(), keys(" + 2x Mediterranean Shard (x3)"));
+        assertEquals(List.of(), keys(" - \uD83C\uDFA3 Lynx Pet  \n    ┗ (0/1) ∞ x5\n"));
+    }
+
+    @Test
+    void variantsTakeAAndAn() {
+        assertEquals(List.of("variant"), keys("ALBINO! You caught an Arctic Char"));
+        assertEquals(List.of("variant"), keys("MELANISTIC! You caught a Grass Carp"));
     }
 
     @Test
@@ -130,7 +151,7 @@ class RareDropsTest {
 
     @Test
     void titleOffKeepsThePopAndTheSound() {
-        TackleboxSettings.get().dropTitleOff.add(RareDrops.SHARD);
+        alert("shard").title.enabled = false;
         chat("RARE CATCH! You pulled a 1x Subtropical Shard");
         assertEquals(List.of(), titles());
         assertEquals("Subtropical Shard", TotemPop.last());
@@ -139,7 +160,7 @@ class RareDropsTest {
 
     @Test
     void popOffKeepsTheTitle() {
-        TackleboxSettings.get().dropPopOff.add(RareDrops.PET);
+        alert("pet").totem.enabled = false;
         String before = TotemPop.last();
         chat("PET DROP! You pulled a [COMMON] Capybara Pet");
         assertEquals(List.of("+ Capybara Pet"), titles());
@@ -148,7 +169,7 @@ class RareDropsTest {
 
     @Test
     void soundOffIsSilent() {
-        TackleboxSettings.get().dropSoundOff.add(RareDrops.BOTTLE);
+        alert("bottle").sound.enabled = false;
         chat("RARE CATCH! You pulled 1x Lightning in a Bottle");
         assertEquals(List.of("+ Lightning in a Bottle"), titles());
         assertEquals(0, sounds);
@@ -156,63 +177,97 @@ class RareDropsTest {
 
     @Test
     void oneKindOffLeavesTheOthers() {
-        TackleboxSettings.get().dropTitleOff.add(RareDrops.SHARD);
+        alert("shard").title.enabled = false;
         chat("RARE CATCH! You pulled 1x Lightning in a Bottle");
         assertEquals(List.of("+ Lightning in a Bottle"), titles());
     }
 
     @Test
-    void allThreeOffMeansNothingFiresAndNoCooldownIsUsed() {
-        TackleboxSettings s = TackleboxSettings.get();
-        s.dropTitleOff.add(RareDrops.AMULET);
-        s.dropPopOff.add(RareDrops.AMULET);
-        s.dropSoundOff.add(RareDrops.AMULET);
-        assertNull(RareDrops.apply(RareDrops.triggers().get(1), match(RareDrops.triggers().get(1), "RARE CATCH! You pulled 1x Prospecting Amulet")));
-        chat("RARE CATCH! You pulled 1x Prospecting Amulet");
+    void aSwitchedOffAlertIsQuietAndLeavesItsLineInChat() {
+        alert("amulet").enabled = false;
+        alert("amulet").hideMessage = true;
+        assertTrue(TriggerEngine.onGameMessage(Text.literal("RARE CATCH! You pulled 1x Prospecting Amulet"), false));
         assertEquals(List.of(), titles());
         assertEquals(0, sounds);
         chat("RARE CATCH! You pulled 1x Infusion Capsule");
-        assertEquals(1, titles().size(), "the next drop is not blocked by a cooldown");
+        assertEquals(1, titles().size(), "the others still show");
     }
 
     @Test
-    void mainSwitchOffRemovesTheBuiltIns() {
-        TackleboxSettings.get().rareDrops = false;
-        assertTrue(RareDrops.triggers().isEmpty());
+    void onlyOnFishOnMc() {
+        TriggerEngine.assumeFishOnMc = false;
         chat("PET DROP! You pulled a [COMMON] Capybara Pet");
         assertEquals(List.of(), titles());
     }
 
     @Test
-    void theBuiltInsAreNotAffectedByTheCopy() {
-        Trigger pet = RareDrops.triggers().get(0);
-        TackleboxSettings.get().dropTitleOff.add(RareDrops.PET);
-        Trigger copy = RareDrops.apply(pet, match(pet, "PET DROP! You pulled a [COMMON] Capybara Pet"));
-        assertNotNull(copy);
-        assertFalse(copy.title.enabled);
-        assertTrue(pet.title.enabled);
-        assertEquals(pet.id, copy.id);
+    void anAlertOfYourOwnTakesThePlaceOfTheBuiltIn() {
+        Trigger own = AlertLooks.blank();
+        own.pattern = "pet drop! you pulled a {pet} pet";
+        TriggerStore.all().add(own);
+        chat("PET DROP! You pulled a [COMMON] Capybara Pet");
+        assertEquals(List.of("hello!"), titles());
+        assertEquals(1, sounds, "one sound, not two");
     }
 
     @Test
-    void oldPresetTriggersAreSwitchedOffOnceAndEditedOnesStay() {
-        Trigger oldPet = TriggerPresets.petDrop();
-        Trigger oldRare = TriggerPresets.rareCatch();
-        Trigger edited = TriggerPresets.rareCatch();
-        edited.pattern = edited.pattern + "x";
-        Trigger quest = TriggerPresets.questComplete();
-        TriggerStore.all().addAll(List.of(oldPet, oldRare, edited, quest));
+    void onlyChangedLooksAreSavedAndComeBack() {
+        assertEquals("[]", Alerts.write());
+        alert("fabled").title.title = "&lgo go go";
+        alert("tackle").enabled = false;
+        String json = Alerts.write();
+        Alerts.ALL.forEach(Alerts.Alert::reset);
+        assertEquals("&lfabled event", alert("fabled").title.title);
+        Alerts.read(json);
+        assertEquals("&lgo go go", alert("fabled").title.title);
+        assertFalse(alert("tackle").enabled);
+        assertTrue(alert("storm").enabled);
+        assertEquals(2, Alerts.ALL.stream().filter(Alerts.Alert::changed).count());
+    }
 
-        assertTrue(RareDrops.migrate());
-        assertFalse(oldPet.enabled);
-        assertFalse(oldRare.enabled);
-        assertTrue(edited.enabled);
-        assertTrue(quest.enabled);
-        assertTrue(TackleboxSettings.get().dropsMigrated);
+    @Test
+    void aSharedAlertFindsItsWayBack() {
+        alert("sold").title.title = "&lcash";
+        Trigger t = TriggerStore.readCode("look: " + TriggerStore.exportCode(alert("sold")));
+        Alerts.get("sold").reset();
+        Alerts.byId(t.id).take(t);
+        assertEquals("&lcash", alert("sold").title.title);
+        assertEquals("alert:sold", alert("sold").id);
+        assertNull(Alerts.byId(AlertLooks.blank().id));
+        assertNotNull(TriggerStore.importCode(TriggerStore.exportCode(alert("sold"))));
+    }
 
-        oldPet.enabled = true; // luna switches it back on herself: not touched again
-        assertFalse(RareDrops.migrate());
-        assertTrue(oldPet.enabled);
+    @Test
+    void oldPresetTriggersMoveOverOnce() {
+        Trigger untouched = AlertLooks.questComplete();
+        Trigger sold = AlertLooks.sold();
+        sold.title.title = "&lcash {amount}";
+        sold.enabled = false;
+        Trigger rare = AlertLooks.rareCatch();
+        rare.title.title = "&l+ {item}"; // how the preset was saved
+        rare.enabled = false;
+        Trigger editedPet = AlertLooks.petDrop();
+        editedPet.title.scale = 5;
+        Trigger mine = AlertLooks.fabled();
+        mine.pattern = "something else";
+        TriggerStore.all().addAll(List.of(untouched, sold, rare, editedPet, mine));
+        TackleboxSettings s = TackleboxSettings.get();
+        s.dropPopOff.add("pet");
+        s.dropSoundOff.add("shard");
+
+        Alerts.migrate();
+        assertEquals(List.of(editedPet, mine), TriggerStore.all(), "only what no built-in alert stands for");
+        assertFalse(Alerts.get("quest").changed());
+        assertEquals("&lcash {amount}", alert("sold").title.title);
+        assertTrue(alert("sold").enabled, "picked alerts start switched on");
+        assertFalse(alert("pet").totem.enabled);
+        assertFalse(alert("shard").sound.enabled);
+        assertTrue(alert("shard").title.enabled);
+        assertTrue(s.dropPopOff.isEmpty() && s.dropSoundOff.isEmpty());
+
+        TriggerStore.all().add(untouched);
+        Alerts.migrate();
+        assertTrue(TriggerStore.all().contains(untouched), "never a second time");
     }
 
     private static String subtitle() {
@@ -249,10 +304,9 @@ class RareDropsTest {
     }
 
     @Test
-    void questPetFollowsThePetRowsSwitches() {
-        TackleboxSettings s = TackleboxSettings.get();
-        s.dropTitleOff.add(RareDrops.PET);
-        s.dropSoundOff.add(RareDrops.PET);
+    void questPetFollowsThePetAlertsSwitches() {
+        alert("pet").title.enabled = false;
+        alert("pet").sound.enabled = false;
         chat(" +  Lynx Pet");
         assertEquals(List.of(), titles());
         assertEquals(0, sounds);

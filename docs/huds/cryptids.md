@@ -1,12 +1,12 @@
-# Cryptids hud and popups
+# Cryptids hud
 
-What can be caught where right now, and when the next chance comes (luna, 2026-11-01). Off by default (`cryptidHud`), popups on (`cryptidPopups`). Settings page "huds", group "cryptids", with one switch per kind of event (`cryptidOff`): moons, rainbow, storms, fabled, bigfoot, titanoboa, bessie. A switched-off kind is gone from the hud, the popups and the dry streak counting. The popups are not triggers: nothing has to be added in /triggers.
+What can be caught where right now, and when the next chance comes (luna, 2026-11-01). Off by default (`cryptidHud`). Settings page "huds", group "cryptids", with one switch per kind of event (`cryptidOff`): moons, rainbow, storms, fabled, bigfoot, titanoboa, bessie. A switched-off kind is gone from the hud and the dry streak counting. The popups it had are built-in alerts since 2026-12-24 (`display/alerts.md`): moons, storms, weather, fabled and cryptid hours; `Cryptids.briefs` gives them the spots.
 
 ## Key files
 
-- `hud/Cryptids`: pure (the tests run it). The spots, the moon prediction, the clock windows, the rows, the popups, dry streak counting and drop matching.
-- `hud/CryptidHud`: feeds it the chat state of `ServerHud` (moon, `Rainbow`, `Storm`, fabled place), the top bar clock (`ServerInfo.time/ampm`) and the settings, draws the hud, shows popups (`TitleOverlay` + `SoundQueue`, id "cryptids"), hooks chat and catches.
-- Hooks: `Tacklebox` chat (`CryptidHud.onChat`), tick (`CryptidHud.tick`, twice a second), `custom_huds` render, `HudMover` box (`cryptidPos/Scale/Align`), `CatchWatch.onCatch`.
+- `hud/Cryptids`: pure (the tests run it). The spots, the moon prediction, the clock windows, the rows, the spots as one line (`briefs`), dry streak counting and drop matching.
+- `hud/CryptidHud`: feeds it the chat state of `ServerHud` (moon, `Rainbow`, `Storm`, fabled place), the top bar clock (`ServerInfo.time/ampm`) and the settings, draws the hud, hooks chat and catches.
+- Hooks: `Tacklebox` chat (`CryptidHud.onChat`), `custom_huds` render, `HudMover` box (`cryptidPos/Scale/Align`), `CatchWatch.onCatch`.
 
 ## What it says
 
@@ -41,10 +41,9 @@ From the time in the top bar. A game day is assumed to be 20 real minutes like v
 ## Gotchas
 
 - Joining during a storm gives `STORM » A Thunderstorm is ongoing`, read as "Thunderstorm" (or "Supercell"); `Cryptids.now` treats anything not "Supercell" as a thunderstorm.
-- Popups fire once per event while it lasts (`Cryptids.started`); after leaving the server they can fire again for an event still on.
 
 ## Tests
 
-`CryptidsTest` (moon from logged rises and a phase shift, clock parsing, windows across midnight, rows, switches, dry streak counting and drop lines, popups), `CryptidsIntegrationTest` (real chat lines through the server hud and `CryptidHud`: blood moon rows, popup once and next moon; dry streak through catches and a drop; ongoing storm; fabled place with the clock and a switched-off kind).
+`CryptidsTest` (moon from logged rises and a phase shift, clock parsing, windows across midnight, rows, switches, dry streak counting and drop lines, `briefs`), `CryptidsIntegrationTest` (real chat lines through the server hud and `CryptidHud`: blood moon rows and next moon; dry streak through catches and a drop; ongoing storm; fabled place with the clock and a switched-off kind).
 
-Not run in game yet: the hud, popups, the clock speed, the cryptid drop line format, the dry streak counts.
+Not run in game yet: the hud, the clock speed, the cryptid drop line format, the dry streak counts.

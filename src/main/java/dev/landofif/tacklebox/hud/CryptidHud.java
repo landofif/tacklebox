@@ -1,9 +1,6 @@
 package dev.landofif.tacklebox.hud;
 
 import dev.landofif.tacklebox.TackleboxSettings;
-import dev.landofif.tacklebox.display.SoundQueue;
-import dev.landofif.tacklebox.display.TitleOverlay;
-import dev.landofif.tacklebox.trigger.Trigger;
 import dev.landofif.tacklebox.trigger.TriggerEngine;
 import dev.landofif.tacklebox.ui.Foe;
 import net.minecraft.client.MinecraftClient;
@@ -17,13 +14,12 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 /**
- * The cryptids hud and its popups ({@link Cryptids} decides what they say): moons, rainbow and storms from the chat lines the
+ * The cryptids hud ({@link Cryptids} decides what it says): moons, rainbow and storms from the chat lines the
  * server hud reads, the clock windows from the time in the top bar, the next moon from the last rise seen in chat. Each kind
- * has its own switch in the settings ({@code cryptidOff}); the popups are not triggers, so they need nothing in /triggers.
+ * has its own switch in the settings ({@code cryptidOff}). The alerts for these events are {@link AlertWatch}'s.
  */
 public final class CryptidHud {
     private static final Pattern RISE = Pattern.compile("^[^a-z0-9]*(full|blue|super|blood) moon > an? .* has risen", Pattern.CASE_INSENSITIVE);
-    private static int ticks;
 
     private CryptidHud() {}
 
@@ -62,34 +58,6 @@ public final class CryptidHud {
         String storm = ServerHud.event("Storm");
         return new Cryptids.State(now, ServerHud.moon(), s.moonRiseAt, storm == null ? "" : storm, ServerHud.event("Rainbow") != null,
                 ServerHud.fabledPlace(), Cryptids.clockMinutes(ServerInfo.time, ServerInfo.ampm), new HashSet<>(s.cryptidOff), s.cryptidDry);
-    }
-
-    /** Twice a second: a popup for every event that started, if popups are on. */
-    public static void tick(MinecraftClient client) {
-        if (ticks++ % 10 != 0) {
-            return;
-        }
-        if (client.world == null || !TriggerEngine.isOnFishOnMc()) {
-            Cryptids.reset();
-            return;
-        }
-        for (Cryptids.Popup p : Cryptids.started(state(System.currentTimeMillis()))) {
-            if (TackleboxSettings.get().cryptidPopups) {
-                show(p);
-            }
-        }
-    }
-
-    static void show(Cryptids.Popup p) {
-        Trigger.TitleSettings t = new Trigger.TitleSettings();
-        t.titleColor = String.format("#%06x", p.color() & 0xFFFFFF);
-        t.scale = 2.5;
-        t.staySeconds = 4;
-        t.animation = Trigger.Animation.SLIDE;
-        TitleOverlay.show("cryptids", t, "&l" + p.title(), p.subtitle());
-        Trigger.SoundSettings sound = new Trigger.SoundSettings();
-        sound.soundId = "minecraft:block.note_block.chime";
-        SoundQueue.play(sound);
     }
 
     public static void renderHud(DrawContext ctx) {

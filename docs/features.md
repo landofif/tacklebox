@@ -41,7 +41,7 @@ One line per tacklebox feature: what it does, the setting, and its topic doc. **
 - Own fishing line colour. `customLineColor`, `lineColor`, off. **(no doc)**, `display/BobberLooks`
 - Hide your own or every nametag. `hideOwnNametag`, `hideAllNametags`, off. `display/world-and-totem.md`
 - Hide xp popups (action bar line and holograms). `hideXpPopups`, off. `display/world-and-totem.md`
-- Mute catch sound: drops the challenge complete sound the server plays after every catch; trigger sounds still play. `muteCatchSound`, off. `display/catch-sound.md`
+- Mute catch sound: drops the challenge complete sound the server plays after every catch; alert sounds still play. `muteCatchSound`, off. `display/catch-sound.md`
 - Flat leaves. `flatLeaves`, off. `display/world-and-totem.md`
 - Black sky and fog. `blackSky`, off. `display/world-and-totem.md`
 - Hide the outline of the block you are looking at. `hideBlockOutline`, off. `display/world-and-totem.md`
@@ -57,24 +57,22 @@ One line per tacklebox feature: what it does, the setting, and its topic doc. **
 - Swing style and speed. `swingStyle`, `swingSlowness`, `swingTurn`. **(no doc)**, `mixin/HeldItemRendererMixin`
 - Sneak camera height. `sneakHeight` (1.5 = vanilla). `display/world-and-totem.md`
 
-## Triggers
+## Alerts
 
-- Chat triggers: a matching chat line shows an animated title and plays sounds, can hide the line. `/triggers`. `display/triggers.md`
-- Rare drops (2026-11-01): your own pet drops and rare catches are built in (not triggers), with a title, totem pop and sound switch per kind of drop in settings > fishing > rare drops. Titles keep the server's capitals ("+ Lightning in a Bottle"); pet titles (fished and quest reward pets) end with the pet's rating as a percent in the rating's colour ("+ Capybara Pet 93.4%", 2026-11-17). `display/triggers.md`
-- Trigger presets (quest completed, pet max level, fabled, storm and more). `+ new trigger`. `display/triggers.md`
-- Totem pop: a trigger can pop an item (pet head, shard head, the real item). Trigger totem tab. `display/world-and-totem.md`
-- Trigger share codes: copy and import a trigger as a short code. **(no doc)**, `trigger/TriggerStore`
-- Pet max level preset: a pet reaching level 100 pops its head. Trigger preset. `display/triggers.md`
-- Restock and reset titles: a title when the tackle shop restocks and when the cosmetic store resets. Always on. `huds/timers.md`
-- Rod not cast alarm: rod in hand and no bobber out for a while hands a line to the triggers; the "rod not cast" preset shows it. `rodIdleSeconds` (60), preset. `huds/bobber-timer.md`
-- New in compendium alert, from your catches. Trigger preset. `menus/power-and-compendium.md`
+- Built-in alerts (2026-12-24): a title, sound and maybe a totem pop for fabled, frenzy, storms, weather, moons, cryptid hours, tackle restock, bait running out, cosmetic reset, pet drops, rare catches, variants, compendium, quests, pet level 100, rod not cast, full inventory, sales, boosters, chummers and crew missions. Settings > alerts, all on. `display/alerts.md`
+- Your own alerts for any chat line, edited in the same place with a live preview; can hide the line. `/triggers`. `display/alerts.md`
+- Pet drop titles end with the pet's rating as a percent in the rating's colour ("+ Capybara Pet 93.4%", 2026-11-17). `display/alerts.md`
+- Totem pop: an alert can pop an item (pet head, shard head, the real item). `display/world-and-totem.md`
+- Alert share codes: copy and paste an alert as a short code. `display/alerts.md`
+- Rod not cast alert: rod in hand and no bobber out for a while. `rodIdleSeconds` (60). `huds/bobber-timer.md`
+- New in compendium alert, from your catches. `menus/power-and-compendium.md`
 
 ## Huds
 
 - Quests left until the next fishing and location level. `questsHud`, off. `huds/quests-left.md`
 - Hud headings (the title above each hud): a switch per hud, all off by default. `huds/mover.md`
 - Active boosts: boosters, chummers, weather, moon, frenzy, fabled. `boostsHud`, off. `huds/boosts-and-now-playing.md`
-- Cryptids hud: where to fish for what during moons, rainbow, storms, fabled and the clock windows, next moon and windows, dry streaks; popups with a switch per event. `cryptidHud`, off; `cryptidPopups`, on. `huds/cryptids.md`
+- Cryptids hud: where to fish for what during moons, rainbow, storms, fabled and the clock windows, next moon and windows, dry streaks. `cryptidHud`, off. `huds/cryptids.md`
 - Inventory hud: the 27 inventory slots on the hud, with counts, without opening the inventory. `inventoryHud`, off; `inventoryHudCells`, on. `huds/inventory.md`
 - Slots left hud: how many of the 36 inventory slots are empty, shown at or under a number you set. `slotsLeftHud`, off; `slotsLeftAt`, 5. `huds/inventory.md`
 - Now playing (playerctl). `nowPlaying`, off. `huds/boosts-and-now-playing.md`

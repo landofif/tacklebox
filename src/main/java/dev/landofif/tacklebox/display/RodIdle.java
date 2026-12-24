@@ -9,7 +9,7 @@ import net.minecraft.text.Text;
 
 /**
  * Rod not cast: a rod in hand and no bobber out for {@code rodIdleSeconds} hands the line "TACKLEBOX » Rod not cast for 60s" to
- * the triggers (not to chat), once per wait. The "rod not cast" preset turns it into a title and a sound. It never casts.
+ * the triggers (not to chat), once per wait. The "rod not cast" alert turns it into a title and a sound. It never casts.
  * The clock starts only after the first cast since joining, and putting the rod away resets it.
  */
 public final class RodIdle {

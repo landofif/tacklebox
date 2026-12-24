@@ -16,7 +16,7 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
 
-/** Loads and saves the trigger list at {@code config/tacklebox/triggers.json}. */
+/** Loads and saves the alerts you made yourself at {@code config/tacklebox/triggers.json}; the built-in ones are {@link Alerts}. */
 public final class TriggerStore {
     public static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
     private static final String SHARE_PREFIX = "tacklebox-trigger:";
@@ -39,9 +39,6 @@ public final class TriggerStore {
         TRIGGERS.clear();
         Path path = file();
         if (!Files.isRegularFile(path)) {
-            // First run: start with the quest preset switched on so there's a working example.
-            TRIGGERS.add(TriggerPresets.questComplete());
-            save();
             return;
         }
         try {
@@ -67,16 +64,33 @@ public final class TriggerStore {
     }
 
     public static void save() {
-        Path path = file();
+        write("triggers.json", GSON.toJson(TRIGGERS));
+        TriggerEngine.invalidate();
+    }
+
+    /** Writes a file of the config folder in one go, so a crash never leaves half of it. */
+    static void write(String name, String json) {
+        Path path = TackleboxSettings.dir().resolve(name);
         try {
             Files.createDirectories(path.getParent());
-            Path tmp = path.resolveSibling("triggers.json.tmp");
-            Files.writeString(tmp, GSON.toJson(TRIGGERS), StandardCharsets.UTF_8);
+            Path tmp = path.resolveSibling(name + ".tmp");
+            Files.writeString(tmp, json, StandardCharsets.UTF_8);
             Files.move(tmp, path, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
         } catch (IOException e) {
             Tacklebox.LOGGER.error("Could not save {}", path, e);
         }
-        TriggerEngine.invalidate();
+    }
+
+    /** Keeps a copy of triggers.json as {@code name}. */
+    public static void backup(String name) {
+        Path path = file();
+        if (Files.isRegularFile(path)) {
+            try {
+                Files.copy(path, path.resolveSibling(name), StandardCopyOption.REPLACE_EXISTING);
+            } catch (IOException e) {
+                Tacklebox.LOGGER.error("Could not back up {}", path, e);
+            }
+        }
     }
 
     public static void put(Trigger trigger) {
@@ -96,23 +110,20 @@ public final class TriggerStore {
         save();
     }
 
-    public static void move(int index, int delta) {
-        int to = index + delta;
-        if (index < 0 || index >= TRIGGERS.size() || to < 0 || to >= TRIGGERS.size()) {
-            return;
-        }
-        TRIGGERS.add(to, TRIGGERS.remove(index));
-        save();
-    }
-
     /** A short code to paste in Discord; {@link #importCode} turns it back into a trigger. */
     public static String exportCode(Trigger trigger) {
         String json = new Gson().toJson(trigger);
         return SHARE_PREFIX + Base64.getEncoder().encodeToString(json.getBytes(StandardCharsets.UTF_8));
     }
 
-    /** Reads a code from {@link #exportCode} (surrounding text is ignored). Null if invalid. */
+    /** Reads a code from {@link #exportCode} (surrounding text is ignored) under a new id, so importing twice doesn't overwrite. Null if invalid. */
     public static Trigger importCode(String text) {
+        Trigger t = readCode(text);
+        return t == null ? null : t.copy();
+    }
+
+    /** {@link #importCode} with the id it was shared under, which says when it is a built-in alert. */
+    public static Trigger readCode(String text) {
         if (text == null) {
             return null;
         }
@@ -137,7 +148,7 @@ public final class TriggerStore {
                 return null;
             }
             t.sanitize();
-            return t.copy(); // fresh id so importing twice doesn't overwrite
+            return t;
         } catch (IllegalArgumentException | JsonParseException e) {
             return null;
         }

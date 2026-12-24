@@ -94,7 +94,7 @@ public class PowerScreen extends TackleboxScreen {
         int key = input.key();
         boolean back = key == GLFW.GLFW_KEY_LEFT || key == GLFW.GLFW_KEY_TAB && (input.modifiers() & GLFW.GLFW_MOD_SHIFT) != 0;
         if (key == GLFW.GLFW_KEY_TAB || key == GLFW.GLFW_KEY_LEFT || key == GLFW.GLFW_KEY_RIGHT) {
-            sort = TriggerListScreen.wrap(sort, back ? -1 : 1, SORTS.length);
+            sort = Math.floorMod(sort + (back ? -1 : 1), SORTS.length);
         } else if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER || key == GLFW.GLFW_KEY_SPACE) {
             allCollections = !allCollections;
         } else if (key == GLFW.GLFW_KEY_UP || key == GLFW.GLFW_KEY_DOWN) {

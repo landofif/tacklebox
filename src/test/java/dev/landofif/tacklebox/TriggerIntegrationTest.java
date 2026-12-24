@@ -4,7 +4,7 @@ import dev.landofif.tacklebox.display.TitleOverlay;
 import dev.landofif.tacklebox.display.TotemPop;
 import dev.landofif.tacklebox.trigger.Trigger;
 import dev.landofif.tacklebox.trigger.TriggerEngine;
-import dev.landofif.tacklebox.trigger.TriggerPresets;
+import dev.landofif.tacklebox.trigger.AlertLooks;
 import dev.landofif.tacklebox.trigger.TriggerStore;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
@@ -18,8 +18,8 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Chat lines from luna's logs through the trigger engine with the presets, as the game hands them over: each title is on screen
- * in the same call, quest lines that come together share one title, rare catches stack, another trigger replaces them, and the
+ * Chat lines from luna's logs through the trigger engine with the built-in alerts, as the game hands them over: each title is on screen
+ * in the same call, quest lines that come together share one title, shards stack, another trigger replaces them, and the
  * totem pop gets the item's name. The colours are made up (the server's are not logged); the text is real.
  */
 class TriggerIntegrationTest {
@@ -48,9 +48,9 @@ class TriggerIntegrationTest {
     @Test
     void chatLinesToTitlesAndPops() throws InterruptedException {
         TriggerStore.all().clear();
-        Trigger quest = add(TriggerPresets.questComplete());
+        Trigger quest = add(AlertLooks.questComplete());
         TriggerEngine.assumeFishOnMc = true;
-        String rareId = "builtin:rare-catch", petId = "builtin:pet-drop"; // the built-in rare drops, not in the store
+        String shardId = "alert:shard", petId = "alert:pet";
 
         // two quests done by one catch: one title, changed in place by the second line
         assertTrue(TriggerEngine.onGameMessage(Text.literal("QUESTS » Quest #3 has been completed!"), false));
@@ -64,7 +64,7 @@ class TriggerIntegrationTest {
         // a rare catch is another trigger: the quest title goes, the shard shows alone, with the shard's chat colour
         TriggerEngine.onGameMessage(colored("RARE CATCH! You pulled a 1x ", "Subtropical Shard"), false);
         assertEquals(List.of("+ Subtropical Shard / "), lines(TitleOverlay.shown()));
-        assertEquals(rareId, TitleOverlay.shown().get(0).trigger());
+        assertEquals(shardId, TitleOverlay.shown().get(0).trigger());
         assertEquals("Subtropical Shard", TotemPop.last());
         assertEquals(TotemPop.Source.WAIT, TotemPop.source(TotemPop.last(), id -> false, key -> false, key -> false));
         assertEquals("shard:subtropical", TotemPop.fallback(TotemPop.last()));
@@ -73,18 +73,22 @@ class TriggerIntegrationTest {
         TriggerEngine.onGameMessage(Text.literal("! [366] meowfih » RARE CATCH! You pulled 1x Prospecting Amulet"), false);
         assertEquals(List.of("+ Subtropical Shard / "), lines(TitleOverlay.shown()));
 
-        // the next own rare catch, past the merge window and the 1 s cooldown, stacks under the first
+        // the next own shard, past the merge window and the 1 s cooldown, stacks under the first
         Thread.sleep(1100);
         TriggerEngine.tick();
-        TriggerEngine.onGameMessage(Text.literal("RARE CATCH! You pulled 1x Lightning in a Bottle"), false);
-        assertEquals(List.of("+ Subtropical Shard / ", "+ Lightning in a Bottle / "), lines(TitleOverlay.shown()));
+        TriggerEngine.onGameMessage(Text.literal("RARE CATCH! You pulled a 2x Arctic Shard"), false);
+        assertEquals(List.of("+ Subtropical Shard / ", "+2 Arctic Shard / "), lines(TitleOverlay.shown()));
         assertEquals(List.of(1, 0), TitleOverlay.shown().stream().map(TitleOverlay.Shown::place).toList());
+
+        // a lightning in a bottle is an alert of its own and shows alone
+        TriggerEngine.onGameMessage(Text.literal("RARE CATCH! You pulled 1x Lightning in a Bottle"), false);
+        assertEquals(List.of("+ Lightning in a Bottle / "), lines(TitleOverlay.shown()));
         assertEquals("Lightning in a Bottle", TotemPop.last());
         assertEquals(TotemPop.Source.INVENTORY,
                 TotemPop.source(TotemPop.last(), id -> false, key -> key.equals("lightninginabottle"), key -> false));
         assertEquals("minecraft:totem_of_undying", TotemPop.fallback(TotemPop.last()));
 
-        // a pet drop replaces both, and pops the pet's head
+        // a pet drop replaces it, and pops the pet's head
         TriggerEngine.onGameMessage(Text.literal("PET DROP! You pulled a [COMMON] Capybara Pet"), false);
         assertEquals(List.of("+ Capybara Pet / "), lines(TitleOverlay.shown()));
         assertEquals(petId, TitleOverlay.shown().get(0).trigger());
@@ -94,7 +98,7 @@ class TriggerIntegrationTest {
 
     @Test
     void petAtMaxLevelPopsItsHead() {
-        Trigger max = add(TriggerPresets.petMaxLevel());
+        Trigger max = add(AlertLooks.petMaxLevel());
         assertTrue(TriggerEngine.onGameMessage(Text.literal("PETS » Your Duck Pet is now level 98 → 99 (+1)"), false));
         assertEquals(List.of(), lines(TitleOverlay.shown()));
         TriggerEngine.onGameMessage(Text.literal("PETS » Your Marsh Rabbit Pet is now level 97 → 100 (+3)"), false);

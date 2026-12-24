@@ -107,10 +107,28 @@ public final class TitleOverlay {
         shown.title = shown.title.plus(parseTitle(shown.settings, more));
     }
 
-    /** Shows a title alone right away (the editor's preview). */
+    /** Shows a title alone right away ("play it" in the settings). */
     public static void preview(Trigger.TitleSettings settings, String title, String subtitle) {
         SHOWN.clear();
         show("preview", settings, title, subtitle);
+    }
+
+    /** A title standing still inside a box, at its height and in its real size unless it is too wide for the box. */
+    public static void still(DrawContext context, Trigger.TitleSettings s, String title, String subtitle, int x, int y, int w, int h) {
+        TextRenderer tr = MinecraftClient.getInstance().textRenderer;
+        Text big = parseTitle(s, title).toText(), small = parseSubtitle(s, subtitle).toText();
+        boolean two = !small.getString().isEmpty();
+        float scale = (float) s.scale, sub = Math.max(0.5f, scale / 2f);
+        float tall = tr.fontHeight * scale + (two ? 4 + tr.fontHeight * sub : 0);
+        float fit = Math.min(1, Math.min((h - 12) / tall, (w - 16) / Math.max(1f, Math.max(tr.getWidth(big) * scale, two ? tr.getWidth(small) * sub : 0))));
+        scale *= fit;
+        sub *= fit;
+        tall *= fit;
+        float cx = x + w / 2f, top = y + 6 + (h - 12 - tall) * (float) (s.heightPercent / 100);
+        drawCentered(context, tr, big, cx, top + tr.fontHeight * scale / 2, scale, 0xFFFFFFFF, s.shadow);
+        if (two) {
+            drawCentered(context, tr, small, cx, top + tall - tr.fontHeight * sub / 2, sub, 0xFFFFFFFF, s.shadow);
+        }
     }
 
     public static void clear() {
@@ -128,6 +146,11 @@ public final class TitleOverlay {
 
     private static RichText parseSubtitle(Trigger.TitleSettings settings, String subtitle) {
         return RichText.parse(subtitle, RichText.parseColor(settings.subtitleColor, 0xBBBBBB));
+    }
+
+    /** How long a title is on screen, in ms. */
+    public static long length(Trigger.TitleSettings s) {
+        return total(s);
     }
 
     private static long total(Trigger.TitleSettings s) {

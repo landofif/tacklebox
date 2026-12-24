@@ -48,6 +48,8 @@ public final class ServerHud {
     private static int moonColor = ChatColors.NONE, moonEffectColor = ChatColors.NONE;
     /** When "FABLED FISH EVENT" was seen; "Visit the X to" or "Caught by Y" follows a moment later, maybe after a line of another mod (FOE+). */
     private static long fabledHeader;
+    /** Who just caught the fabled fish and where ("" when not known), until {@link #takeFabledCaught}. */
+    private static String[] fabledCaught;
     /** The colour of that header's "FABLED". */
     private static int fabledColor = ChatColors.NONE;
 
@@ -90,6 +92,7 @@ public final class ServerHud {
             }
             if (fresh && EventLines.fabledEnded(s)) {
                 fabledHeader = 0;
+                fabledCaught = new String[]{s.substring("Caught by ".length()).trim(), fabledPlace()};
                 EVENTS.remove("Fabled");
                 return;
             }
@@ -118,6 +121,7 @@ public final class ServerHud {
     public static void reset() {
         EVENTS.clear();
         fabledHeader = 0;
+        fabledCaught = null;
         moon = "";
         moonEffect = "";
     }
@@ -143,6 +147,23 @@ public final class ServerHud {
     static String event(String tag) {
         Object[] e = EVENTS.get(tag);
         return e == null ? null : (String) e[2];
+    }
+
+    /** The bonus of an active event ("+500 Luck") by its chat tag, "" when the server named none. */
+    static String bonus(String tag) {
+        Object[] e = EVENTS.get(tag);
+        return e == null ? "" : (String) e[1];
+    }
+
+    static int color(String tag) {
+        return COLORS.getOrDefault(tag, 0xFFFFFF);
+    }
+
+    /** {who, where} of a fabled fish caught since the last call, or null. */
+    static String[] takeFabledCaught() {
+        String[] c = fabledCaught;
+        fabledCaught = null;
+        return c;
     }
 
     /** For {@link BoostsHud}: the active events, name and bonus in their chat colours. */

@@ -68,7 +68,7 @@ class FoePlusOverlapsIntegrationTest {
                 "event hud", "fish stats hud", "dry streak texts", "wrong gear warning")) {
             assertFalse(rows.contains(gone), gone);
         }
-        for (String kept : List.of("bobber timer", "presets screen", "item search", "command buttons", "hide foe+ buttons", "rare drops")) {
+        for (String kept : List.of("bobber timer", "presets screen", "item search", "command buttons", "hide foe+ buttons", "pet drop", "shards")) {
             assertTrue(rows.contains(kept), kept);
         }
     }

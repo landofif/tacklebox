@@ -406,11 +406,11 @@ Goal: when a chat line matches a rule, show a custom on-screen title and/or play
 | `title.timing` | fade-in, stay, fade-out (ms); animation: none / slide / pop / typewriter-reveal / shake |
 | `title.queue` | replace current or queue behind it |
 
-2026-10-28: the title queue was replaced. A title of the same trigger stacks, a different trigger replaces it (`display/triggers.md`).
+2026-10-28: the title queue was replaced. A title of the same trigger stacks, a different trigger replaces it (`display/alerts.md`).
 | `sound` | any vanilla sound id or a custom `.ogg` dropped into the mod's sound folder; volume, pitch, repeat count + interval |
 | `extra` (optional) | toast, action-bar text, screen flash colour, chat echo with the mod's prefix |
 
-Ship presets (all off by default, easy to clone): quest completed (`QUESTS » Quest #1-8 has been completed!`), `PET DROP!`, `RARE CATCH!` (shard / Lightning in a Bottle / Infusion Capsule), each weather/moon event, Fabled event start, contest ending, `SELL »` earnings.
+Superseded on 2026-12-24 by built-in alerts (`display/alerts.md`). Ship presets (all off by default, easy to clone): quest completed (`QUESTS » Quest #1-8 has been completed!`), `PET DROP!`, `RARE CATCH!` (shard / Lightning in a Bottle / Infusion Capsule), each weather/moon event, Fabled event start, contest ending, `SELL »` earnings.
 
 ### Editor screen
 List of rules → editor with a **"test against text"** box (paste a chat line, see whether it matches and what the groups capture), live preview of the title, and a play-sound button. Import/export a rule as a share string (base64 JSON), like FOECollab's custom HUD/button sharing.

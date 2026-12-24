@@ -1,6 +1,5 @@
 package dev.landofif.tacklebox.hud;
 
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
@@ -10,7 +9,7 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Moon prediction from luna's logged moonrises (Middle European time), the clock windows, the rows, the switches and the popups. */
+/** Moon prediction from luna's logged moonrises (Middle European time), the clock windows, the rows, the switches and the lines for the alerts. */
 class CryptidsTest {
     private static final ZoneId ZONE = ZoneId.of("Europe/Berlin");
 
@@ -24,11 +23,6 @@ class CryptidsTest {
 
     private static Cryptids.State quiet(long now, long rise, int clock) {
         return state(now, "", rise, "", false, "", clock, Set.of());
-    }
-
-    @AfterEach
-    void tearDown() {
-        Cryptids.reset();
     }
 
     @Test
@@ -138,7 +132,7 @@ class CryptidsTest {
         long rise = 1_000_000;
         Set<String> off = Set.of("moons", "bigfoot", "titanoboa", "bessie");
         assertTrue(Cryptids.rows(state(rise + 60_000, "Full Moon", rise, "", false, "", 90, off), ms -> "").isEmpty());
-        assertTrue(Cryptids.started(state(rise + 60_000, "Full Moon", rise, "", false, "", 90, off)).isEmpty());
+        assertTrue(Cryptids.briefs(state(rise + 60_000, "Full Moon", rise, "", false, "", 90, off)).isEmpty());
         List<String> labels = Cryptids.rows(state(0, "", 0, "Thunderstorm", true, "", -1, Set.of("rainbow")), ms -> "").stream().map(Cryptids.Row::label).toList();
         assertEquals(List.of("thunderstorm", "anywhere"), labels);
     }
@@ -175,19 +169,9 @@ class CryptidsTest {
     }
 
     @Test
-    void popupOncePerEvent() {
-        Cryptids.State on = state(0, "", 0, "", true, "", -1, Set.of());
-        List<Cryptids.Popup> first = Cryptids.started(on);
-        assertEquals(List.of(new Cryptids.Popup("rainbow", "danube garaboncias 1/250", Cryptids.RAINBOW)), first);
-        assertTrue(Cryptids.started(on).isEmpty(), "still on: no second popup");
-        Cryptids.started(state(0, "", 0, "", false, "", -1, Set.of()));
-        assertEquals(1, Cryptids.started(on).size(), "a new rainbow pops again");
-    }
-
-    @Test
-    void moonPopupNamesEverySpot() {
-        Cryptids.Popup p = Cryptids.started(state(0, "Blood Moon", 0, "", false, "", -1, Set.of())).get(0);
-        assertEquals("blood moon", p.title());
-        assertEquals("toledo rougarou 1/300 · great lakes bessie 1/500 · anywhere infusion capsule 1/300", p.subtitle());
+    void briefsNameEverySpotOfWhatIsOn() {
+        assertEquals(java.util.Map.of("rainbow", "danube garaboncias 1/250"), Cryptids.briefs(state(0, "", 0, "", true, "", -1, Set.of())));
+        assertEquals("toledo rougarou 1/300 · great lakes bessie 1/500 · anywhere infusion capsule 1/300",
+                Cryptids.briefs(state(0, "Blood Moon", 0, "", false, "", -1, Set.of())).get("blood moon"));
     }
 }

@@ -13,7 +13,8 @@ public final class Timers {
     public static final long DAY = 24L * 60 * 60 * 1000;
 
     // "TACKLE SHOP » » Tackle items restocked! Check the Fish Pro Shop ..." after Matcher.normalize; a player quoting it has "name >" in front
-    private static final Pattern RESTOCK = Pattern.compile("^tackle shop >(?: >)? tackle items restocked", Pattern.CASE_INSENSITIVE);
+    public static final String RESTOCK_LINE = "^tackle shop >(?: >)? tackle items restocked";
+    private static final Pattern RESTOCK = Pattern.compile(RESTOCK_LINE, Pattern.CASE_INSENSITIVE);
 
     /** The last cosmetic store reset seen this session (0 = none yet), so each reset gives one title. */
     private static long cosmeticSeen;
@@ -35,11 +36,6 @@ public final class Timers {
     /** Milliseconds until the cosmetic store resets (midnight UTC). */
     public static long cosmeticIn(long now) {
         return DAY - Math.floorMod(now, DAY);
-    }
-
-    /** The title for a restock line. */
-    public static Popup restocked() {
-        return new Popup("tackle shop", "restocked");
     }
 
     /**

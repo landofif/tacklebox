@@ -5,7 +5,7 @@ import dev.landofif.tacklebox.display.RodIdle;
 import dev.landofif.tacklebox.display.TitleOverlay;
 import dev.landofif.tacklebox.trigger.Trigger;
 import dev.landofif.tacklebox.trigger.TriggerEngine;
-import dev.landofif.tacklebox.trigger.TriggerPresets;
+import dev.landofif.tacklebox.trigger.AlertLooks;
 import dev.landofif.tacklebox.trigger.TriggerStore;
 import net.minecraft.text.Text;
 import org.junit.jupiter.api.AfterEach;
@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Saved seconds, a cast and a catch, then the clock's line through the trigger engine with the "rod not cast" preset. */
+/** Saved seconds, a cast and a catch, then the clock's line through the trigger engine with the "rod not cast" look. */
 class RodIdleIntegrationTest {
     @AfterEach
     void tearDown() {
@@ -31,7 +31,7 @@ class RodIdleIntegrationTest {
         assertEquals(RodIdle.MIN_SECONDS, seconds);
         assertEquals(60, new Gson().fromJson("{}", TackleboxSettings.class).rodIdleSeconds);
 
-        Trigger t = TriggerPresets.rodIdle();
+        Trigger t = AlertLooks.rodIdle();
         t.fishOnMcOnly = false; // no server in tests
         TriggerStore.all().add(t);
 

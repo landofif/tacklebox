@@ -1,7 +1,6 @@
 package dev.landofif.tacklebox.screen;
 
 import dev.landofif.tacklebox.display.DisplayCull;
-import dev.landofif.tacklebox.display.RodIdle;
 import dev.landofif.tacklebox.TackleboxSettings;
 import dev.landofif.tacklebox.ui.Foe;
 import dev.landofif.tacklebox.ui.Hypr;
@@ -36,8 +35,17 @@ public final class SettingsPages {
         }
     }
 
-    /** A group of a page. {@code main} is its on/off switch, shown next to its name in the list of groups, or null. */
-    public record Tile(String title, String icon, Text heading, List<Row> rows, Row main) {}
+    /** A group of a page. {@code main} is its on/off switch, shown next to its name in the list of groups, or null.
+     * {@code above} is a heading over it in that list, or null. {@code sections} are its settings as shown when it is picked; {@code rows}
+     * are what a search finds. An alert also has a title {@code preview}. With {@code press} it is a button: a click runs that. */
+    public record Tile(String title, String icon, Text heading, List<Row> rows, Row main, String above, AlertsPage.Preview preview, List<Section> sections, Runnable press) {
+        Tile(String title, String icon, Text heading, List<Row> rows, Row main) {
+            this(title, icon, heading, rows, main, null, null, List.of(new Section(null, rows, false)), null);
+        }
+    }
+
+    /** Rows of the right column under one heading (null: none). With room for two columns, {@code right} ones go in the second. */
+    public record Section(String heading, List<Row> rows, boolean right) {}
 
     /** A setting: a label, a tooltip and a control drawn at the right of the row. */
     public abstract static class Row {
@@ -81,7 +89,7 @@ public final class SettingsPages {
         }
     }
 
-    private static final class Toggle extends Row {
+    static final class Toggle extends Row {
         private final BooleanSupplier get;
         private final Consumer<Boolean> set;
         private float on = -1;
@@ -121,7 +129,7 @@ public final class SettingsPages {
         }
     }
 
-    private static final class Cycle<E extends Enum<E>> extends Row {
+    static final class Cycle<E extends Enum<E>> extends Row {
         private final E[] values;
         private final Function<E, String> text;
         private final Supplier<E> get;
@@ -164,8 +172,8 @@ public final class SettingsPages {
         }
     }
 
-    private static final class Slider extends Row {
-        private static final int TRACK = 70;
+    static final class Slider extends Row {
+        private final int track;
         private final double min, max, step;
         private final String unit;
         private final DoubleSupplier get;
@@ -174,7 +182,13 @@ public final class SettingsPages {
         private int trackX;
 
         Slider(String name, String desc, double min, double max, double step, String unit, DoubleSupplier get, DoubleConsumer set) {
+            this(name, desc, min, max, step, unit, get, set, 70);
+        }
+
+        /** {@code track} is the length of the bar. */
+        Slider(String name, String desc, double min, double max, double step, String unit, DoubleSupplier get, DoubleConsumer set, int track) {
             super(name, desc);
+            this.track = track;
             this.min = min;
             this.max = max;
             this.step = step;
@@ -185,7 +199,7 @@ public final class SettingsPages {
 
         @Override
         public int width(TextRenderer tr) {
-            return 32 + TRACK;
+            return 32 + track;
         }
 
         @Override
@@ -193,11 +207,11 @@ public final class SettingsPages {
             double v = get.getAsDouble();
             float target = (float) ((v - min) / (max - min));
             shown = shown < 0 ? target : Hypr.approach(shown, target, dt, 24);
-            String s = step >= 1 ? (int) Math.round(v) + unit : String.format(Locale.ROOT, "%.2f", v) + unit;
+            String s = step >= 1 ? (int) Math.round(v) + unit : String.format(Locale.ROOT, step >= 0.1 ? "%.1f" : "%.2f", v) + unit;
             c.drawTextWithShadow(tr, s, cx + 26 - tr.getWidth(s), cy + 3, Hypr.alpha(Hypr.SUB, fade));
             trackX = cx + 32;
-            Hypr.rrect(c, trackX, cy + 5, TRACK, 4, 2, Hypr.alpha(Hypr.OVERLAY, fade));
-            int knob = trackX + Math.round(Hypr.clamp01(shown) * (TRACK - 8));
+            Hypr.rrect(c, trackX, cy + 5, track, 4, 2, Hypr.alpha(Hypr.OVERLAY, fade));
+            int knob = trackX + Math.round(Hypr.clamp01(shown) * (track - 8));
             Hypr.rrect(c, trackX, cy + 5, knob - trackX + 4, 4, 2, Hypr.alpha(Hypr.acc(), fade));
             Hypr.rrect(c, knob, cy + 3, 8, 8, 4, Hypr.alpha(0xFFFFFFFF, fade));
         }
@@ -209,7 +223,7 @@ public final class SettingsPages {
 
         @Override
         public void drag(double mx) {
-            double frac = Math.max(0, Math.min(1, (mx - trackX - 4) / (TRACK - 8)));
+            double frac = Math.max(0, Math.min(1, (mx - trackX - 4) / (track - 8)));
             double v = min + Math.round(frac * (max - min) / step) * step;
             set.accept(Math.max(min, Math.min(max, v)));
         }
@@ -226,7 +240,7 @@ public final class SettingsPages {
         }
     }
 
-    private static final class Color extends Row {
+    static final class Color extends Row {
         private final IntSupplier get;
         private final IntConsumer set;
 
@@ -256,19 +270,24 @@ public final class SettingsPages {
         }
     }
 
-    private static final class Action extends Row {
-        private final String button;
+    static final class Action extends Row {
+        private final Supplier<String> button;
         private final Runnable press;
 
         Action(String name, String desc, String button, Runnable press) {
+            this(name, desc, () -> button, press);
+        }
+
+        /** {@code button} may change its words, like a delete that asks again. */
+        Action(String name, String desc, Supplier<String> button, Runnable press) {
             super(name, desc);
-            this.button = Foe.smallCaps(button);
+            this.button = () -> Foe.smallCaps(button.get());
             this.press = press;
         }
 
         @Override
         public int width(TextRenderer tr) {
-            return tr.getWidth(button) + 14;
+            return tr.getWidth(button.get()) + 14;
         }
 
         @Override
@@ -279,12 +298,119 @@ public final class SettingsPages {
             } else {
                 pill(c, cx, cy, w, fade, false);
             }
-            c.drawTextWithShadow(tr, button, cx + 7, cy + 3, Hypr.alpha(hover ? Hypr.CRUST : Hypr.TEXT, fade));
+            c.drawTextWithShadow(tr, button.get(), cx + 7, cy + 3, Hypr.alpha(hover ? Hypr.CRUST : Hypr.TEXT, fade));
         }
 
         @Override
         public void click(double mx, int button) {
             press.run();
+        }
+    }
+
+    /** One of a few named values, or a word for a value that is none of them. */
+    static final class Pick extends Row {
+        private final List<String> names;
+        private final String none;
+        private final IntSupplier get;
+        private final IntConsumer set;
+        private int pw = -1;
+
+        Pick(String name, String desc, List<String> names, String none, IntSupplier get, IntConsumer set) {
+            super(name, desc);
+            this.names = names.stream().map(Foe::smallCaps).toList();
+            this.none = Foe.smallCaps(none);
+            this.get = get;
+            this.set = set;
+        }
+
+        @Override
+        public int width(TextRenderer tr) {
+            if (pw < 0) {
+                pw = tr.getWidth(none) + 14;
+                for (String n : names) {
+                    pw = Math.max(pw, tr.getWidth(n) + 14);
+                }
+            }
+            return pw;
+        }
+
+        @Override
+        public void draw(DrawContext c, TextRenderer tr, int cx, int cy, float fade, boolean hover, float dt) {
+            pill(c, cx, cy, width(tr), fade, hover);
+            int i = get.getAsInt();
+            String s = i < 0 ? none : names.get(i);
+            c.drawTextWithShadow(tr, s, cx + (width(tr) - tr.getWidth(s)) / 2, cy + 3, Hypr.alpha(Hypr.TEXT, fade));
+        }
+
+        @Override
+        public void click(double mx, int button) {
+            int i = get.getAsInt();
+            set.accept(i < 0 ? 0 : Math.floorMod(i + (button == 1 ? -1 : 1), names.size()));
+        }
+
+        @Override
+        public void key(int dir) {
+            click(0, dir < 0 ? 1 : 0);
+        }
+    }
+
+    /** A line of text; {@link SettingsScreen} puts a real text field over it while it is edited. */
+    static final class TextRow extends Row {
+        /** How wide the box is; the screen gives it the room its label leaves. */
+        int box = 108;
+        final int max;
+        final Supplier<String> get;
+        final Consumer<String> set;
+        /** The screen draws its field here instead of the text. */
+        boolean editing;
+        /** Where the box was drawn last. */
+        int bx, by = -9999;
+
+        TextRow(String name, String desc, int max, Supplier<String> get, Consumer<String> set) {
+            super(name, desc);
+            this.max = max;
+            this.get = get;
+            this.set = set;
+        }
+
+        @Override
+        public int width(TextRenderer tr) {
+            return box;
+        }
+
+        @Override
+        public void draw(DrawContext c, TextRenderer tr, int cx, int cy, float fade, boolean hover, float dt) {
+            bx = cx;
+            by = cy;
+            Hypr.rrect(c, cx, cy, box, H, 4, Hypr.alpha(hover ? Hypr.OVERLAY : Hypr.SURFACE, fade));
+            if (editing) {
+                Hypr.ring(c, cx, cy, box, H, 4, 1, Hypr.alpha(Hypr.acc(), fade));
+                return;
+            }
+            String s = get.get();
+            boolean empty = s.isEmpty();
+            String shown = empty ? Foe.smallCaps("empty") : tr.getWidth(s) <= box - 10 ? s : tr.trimToWidth(s, box - 10 - tr.getWidth("…")) + "…";
+            c.drawText(tr, shown, cx + 5, cy + 3, Hypr.alpha(empty ? Hypr.MUTED : Hypr.TEXT, fade), false);
+        }
+    }
+
+    /** Something to read, no control. */
+    static final class Note extends Row {
+        private final Supplier<String> text;
+
+        Note(String name, String desc, Supplier<String> text) {
+            super(name, desc);
+            this.text = () -> Foe.smallCaps(text.get());
+        }
+
+        @Override
+        public int width(TextRenderer tr) {
+            return tr.getWidth(text.get());
+        }
+
+        @Override
+        public void draw(DrawContext c, TextRenderer tr, int cx, int cy, float fade, boolean hover, float dt) {
+            c.drawText(tr, text.get(), cx, cy + 3, Hypr.alpha(Hypr.TEXT, fade), false);
         }
     }
 
@@ -295,17 +421,29 @@ public final class SettingsPages {
     private String pageName, pageIcon, tileName, tileIcon;
     private Row main;
 
-    private SettingsPages() {}
+    private final Consumer<dev.landofif.tacklebox.trigger.Trigger> opened;
 
-    /** A fresh set of pages reading and writing the live settings. */
+    private SettingsPages(Consumer<dev.landofif.tacklebox.trigger.Trigger> opened) {
+        this.opened = opened;
+    }
+
     public static List<Page> build() {
-        SettingsPages p = new SettingsPages();
+        return build(t -> { });
+    }
+
+    /**
+     * A fresh set of pages reading and writing the live settings. {@code opened} hears when the list of alerts changed: the alert to
+     * show, or null after a delete.
+     */
+    static List<Page> build(Consumer<dev.landofif.tacklebox.trigger.Trigger> opened) {
+        SettingsPages p = new SettingsPages(opened);
         p.page("look", "brush");
         p.lookPage();
         p.page("menus", "book");
         p.menusPage();
         p.page("huds", "spyglass");
         p.hudsPage();
+        p.page(AlertsPage.NAME, "bell");
         p.page("inventory", "bundle");
         p.inventoryPage();
         p.page("fishing", "fishing_rod");
@@ -323,7 +461,11 @@ public final class SettingsPages {
     private void page(String name, String icon) {
         header(null, null);
         if (pageName != null) {
-            pages.add(new Page(pageName, pageIcon, new ArrayList<>(tiles)));
+            Page page = new Page(pageName, pageIcon, new ArrayList<>(tiles));
+            if (pageName.equals(AlertsPage.NAME)) {
+                AlertsPage.fill(page.tiles(), opened);
+            }
+            pages.add(page);
         }
         tiles.clear();
         pageName = name;
@@ -338,14 +480,6 @@ public final class SettingsPages {
         main = null;
         tileName = name;
         tileIcon = icon;
-    }
-
-    private void dropToggle(dev.landofif.tacklebox.trigger.RareDrops.Row r, String part, java.util.Set<String> off) {
-        toggle(r.label() + ": " + part, "the " + part + " for " + r.desc(),
-                () -> !off.contains(r.key()), v -> {
-                    if (v) off.remove(r.key());
-                    else off.add(r.key());
-                });
     }
 
     /** A row that opens one of the mods screens; closing it returns here. */
@@ -487,13 +621,11 @@ public final class SettingsPages {
         toggle("cryptids heading", "the cryptids title above the hud.", () -> s.cryptidHeading, v -> s.cryptidHeading = v);
         cycle("cryptids align", "how the text of the cryptids hud lines up inside it: left, centre or right.",
                 TackleboxSettings.HudAlign.values(), k -> k.label, () -> s.cryptidAlign, v -> s.cryptidAlign = v);
-        toggle("cryptids popups", "a title when one of the events below starts, saying where to go and what for. these are not triggers, nothing needs adding in /triggers.",
-                () -> s.cryptidPopups, v -> s.cryptidPopups = v);
         for (String[] k : new String[][]{{"moons", "rougarou at toledo and bessie at the great lakes during any moon, and the infusion capsule in a blood moon."},
                 {"rainbow", "garaboncias at the danube."}, {"storms", "lightning in a bottle anywhere, 1/500 in a thunderstorm and 1/250 in a supercell."},
                 {"fabled", "the fabled fish at the place the chat names."}, {"bigfoot", "cypress between 1 and 3 am in-game."},
                 {"titanoboa", "the amazon between 2 and 4 am in-game."}, {"bessie", "the great lakes between 4 and 6 am in-game."}}) {
-            toggle("cryptids: " + k[0], "shows " + k[0] + " on the cryptids hud and its popup: " + k[1],
+            toggle("cryptids: " + k[0], "shows " + k[0] + " on the cryptids hud: " + k[1],
                     () -> !s.cryptidOff.contains(k[0]), v -> {
                         if (v) s.cryptidOff.remove(k[0]);
                         else s.cryptidOff.add(k[0]);
@@ -563,23 +695,12 @@ public final class SettingsPages {
                 () -> s.smoothCast, v -> s.smoothCast = v);
         toggle("hide other bobbers", "hides other players bobbers and their lines.",
                 () -> s.hideOtherBobbers, v -> s.hideOtherBobbers = v);
-        slider("rod not cast after", "how long your rod can be in hand with no bobber out before the rod not cast trigger fires. add that trigger from the presets in chat triggers. it never casts for you.",
-                RodIdle.MIN_SECONDS, RodIdle.MAX_SECONDS, 5, "s", () -> s.rodIdleSeconds, v -> s.rodIdleSeconds = (int) v);
         header("line", "string");
         toggle("custom line colour", "colours your own fishing line.",
                 () -> s.customLineColor, v -> s.customLineColor = v);
         main();
         color("line colour", "the colour of your fishing line.",
                 () -> s.lineColor, v -> s.lineColor = v);
-        header("rare drops", "prismarine_shard");
-        toggle("rare drops", "your own pet drops and rare catches (shards, lightning in a bottle, infusion capsules, prospecting amulets, bigfoot items) show a title, pop their item in the totem animation and play a sound. these are built in, not triggers. other players drops never show.",
-                () -> s.rareDrops, v -> s.rareDrops = v);
-        main();
-        for (dev.landofif.tacklebox.trigger.RareDrops.Row r : dev.landofif.tacklebox.trigger.RareDrops.ROWS) {
-            dropToggle(r, "title", s.dropTitleOff);
-            dropToggle(r, "totem pop", s.dropPopOff);
-            dropToggle(r, "sound", s.dropSoundOff);
-        }
     }
 
     private void chatPage() {
@@ -601,7 +722,7 @@ public final class SettingsPages {
         header("clutter", "cobweb");
         toggle("hide xp popups", "hides the +66xp line above the hotbar after a catch.",
                 () -> s.hideXpPopups, v -> s.hideXpPopups = v);
-        toggle("mute catch sound", "mutes the challenge complete sound the server plays after every catch. triggers that use that sound still play it.",
+        toggle("mute catch sound", "mutes the challenge complete sound the server plays after every catch. alerts that use that sound still play it.",
                 () -> s.muteCatchSound, v -> s.muteCatchSound = v);
         toggle("flat leaves", "draws leaves flat like vanilla instead of the packs 3d leaves. reloads resources.",
                 () -> s.flatLeaves, v -> {
@@ -640,7 +761,6 @@ public final class SettingsPages {
 
     private void toolsPage() {
         header("tools", "iron_pickaxe");
-        tool("chat triggers", "bell", "", TriggerListScreen::new);
         tool("chat", "paper", "", ChatFilterScreen::new);
         tool("key commands", "tripwire_hook", "", KeyCommandScreen::new);
         tool("command aliases", "knowledge_book", "", AliasScreen::new);

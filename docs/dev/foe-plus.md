@@ -70,7 +70,8 @@ Old settings of the removed features are ignored; a copy of the file is kept onc
 | Item search | `inventory_config` `showSearchBar` (config/fishonmcextras/inventory_config.json) |
 | Command buttons | hidden by `hideFoePlusButtons`, above |
 | Bait sort | both work, on different keys (tacklebox R, FOE+ B) |
-| Rare drop titles | `hud_config` `showPetPopup` (on in meowfih on 2026-12-24, while tacklebox's `rareDrops` is off) |
+| Alerts for pet drops, rare catches and variants | `hud_config` `showPetPopup`, `showCatchPopup`, `variantPulseOn` (on in meowfih on 2026-12-24) |
+| Alert for a full inventory | `hud_config` `showInventoryWarning` (on in meowfih on 2026-12-24) |
 
 Keys: the fish key and FOE+'s hold-to-inspect were both left shift; FOE+'s inspect moved to left alt.
 

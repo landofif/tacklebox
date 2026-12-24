@@ -1,13 +1,13 @@
-# Restock and reset titles
+# Shop clocks
 
-A title and a sound when the tackle shop restocks and when the cosmetic store resets (luna, 2026-11-15). Always on, no switch (luna: "always a title"). The hud with the countdowns and votes that came with them was removed on 2026-12-24, FOE+ has one (`dev/foe-plus.md`).
+When the tackle shop restocks and the cosmetic store resets. The titles for them (luna, 2026-11-15) are built-in alerts since 2026-12-24, with one more five minutes before a restock (`display/alerts.md`). The hud with the countdowns and votes that came with them was removed on 2026-12-24, FOE+ has one (`dev/foe-plus.md`).
 
 Credit: the idea and the cosmetic store fact come from FOE+ (`itshaxr/FOE-Plus`, `StoreTimerHandler`), which builds on FOE-R (DannyPX) and FOECollab (Kimberlyow). No code was copied.
 
 ## Key files
 
 - `hud/Timers`: pure (the tests run it). The two clocks, the restock line's pattern, the cosmetic reset title.
-- `hud/TimersHud`: chat hook, tick (twice a second), the titles (`TitleOverlay` + `SoundQueue`, id "timers").
+- `hud/AlertWatch` asks it twice a second; `trigger/Alerts` has the restock line.
 
 ## How it works
 

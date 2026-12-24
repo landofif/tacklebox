@@ -52,14 +52,42 @@ final class SettingsNav {
         return y + h > scroll + view ? y + h - view : scroll;
     }
 
+    /** Room around the columns; they fill the rest of the screen. */
+    static final int OUT = 6;
+    /** The heading over a few entries of the middle column. */
+    static final int HEADING_H = 18;
+
     /**
-     * The three columns for a screen {@code width} wide, centred with {@code gap} between them: the left edge, then the
-     * widths of the pages, the groups and the settings.
+     * The three columns for a screen {@code width} wide with {@code gap} between them: the left edge, then the widths of the pages,
+     * the groups and the settings, which get everything that is left.
      */
     static int[] columns(int width, int gap) {
-        int total = Math.min(width - 20, 760);
+        int total = width - 2 * OUT;
         int side = width >= NARROW ? 120 : 28;
-        int groups = total >= 640 ? 190 : total >= 420 ? 150 : 110;
-        return new int[]{(width - total) / 2, side, groups, total - side - groups - 2 * gap};
+        int groups = total >= 800 ? 200 : total >= 420 ? 150 : 110;
+        return new int[]{OUT, side, groups, total - side - groups - 2 * gap};
+    }
+
+    /** The tops of the entries of the middle column, each {@code rowH} tall, and the end of the last one; {@code heading[i]} has one above entry i. */
+    static int[] tops(boolean[] heading, int rowH) {
+        int[] y = new int[heading.length + 1];
+        int at = 0;
+        for (int i = 0; i < heading.length; i++) {
+            at += heading[i] ? HEADING_H : 0;
+            y[i] = at;
+            at += rowH;
+        }
+        y[heading.length] = at;
+        return y;
+    }
+
+    /** The entry at {@code y} (from {@link #tops}), or -1 on a heading or outside. */
+    static int at(int[] tops, int rowH, double y) {
+        for (int i = 0; i < tops.length - 1; i++) {
+            if (y >= tops[i] && y < tops[i] + rowH) {
+                return i;
+            }
+        }
+        return -1;
     }
 }

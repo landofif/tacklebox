@@ -24,7 +24,7 @@ class TriggerEngineTest {
         TriggerEngine.clock = () -> now[0];
         TriggerEngine.playSound = s -> sounds++;
         TitleOverlay.clear();
-        quest = TriggerPresets.questComplete();
+        quest = AlertLooks.questComplete();
         quest.fishOnMcOnly = false;
         quest.title.subtitle = "{matches} line{s}";
         TriggerStore.all().clear();

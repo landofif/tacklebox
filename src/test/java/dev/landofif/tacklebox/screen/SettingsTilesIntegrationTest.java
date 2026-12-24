@@ -24,8 +24,8 @@ class SettingsTilesIntegrationTest {
     }
 
     @Test
-    void theEightPagesInOrder() {
-        assertEquals(List.of("look", "menus", "huds", "inventory", "fishing", "chat", "world", "tools"),
+    void theNinePagesInOrder() {
+        assertEquals(List.of("look", "menus", "huds", "alerts", "inventory", "fishing", "chat", "world", "tools"),
                 SettingsPages.build().stream().map(Page::name).toList());
     }
 
@@ -36,7 +36,7 @@ class SettingsTilesIntegrationTest {
         assertEquals(List.of("menus", "presets", "chest menus", "vaults", "tooltips"), groups(pages, "menus"));
         assertEquals(List.of("quests left", "active boosts", "cryptids", "server hud", "now playing"), groups(pages, "huds"));
         assertEquals(List.of("inventory hud", "slots left", "command buttons", "item search", "foe+ buttons"), groups(pages, "inventory"));
-        assertEquals(List.of("bobber", "line", "rare drops"), groups(pages, "fishing"));
+        assertEquals(List.of("bobber", "line"), groups(pages, "fishing"));
         assertEquals(List.of("chat"), groups(pages, "chat"));
         assertEquals(List.of("nametags", "clutter", "crowds", "lag", "server pack", "screenshots"), groups(pages, "world"));
     }
@@ -59,6 +59,9 @@ class SettingsTilesIntegrationTest {
         Set<String> names = new HashSet<>();
         int n = 0;
         for (Page p : SettingsPages.build()) {
+            if (p.name().equals("alerts")) {
+                continue; // named after the alerts, see AlertsPageIntegrationTest
+            }
             for (Tile t : p.tiles()) {
                 for (Row r : t.rows()) {
                     assertTrue(names.add(r.name), "twice: " + r.name);
@@ -68,11 +71,11 @@ class SettingsTilesIntegrationTest {
         }
         // settings that used to sit on other pages, by the names they always had
         for (String name : List.of("accent colour", "ask before disconnect", "scroll hotbar with wheel", "fishonmc menu", "presets screen", "item search",
-                "hide foe+ buttons", "inventory hud", "slots left hud", "rare drops", "hide login messages", "screenshot preview",
+                "hide foe+ buttons", "inventory hud", "slots left hud", "hide login messages", "screenshot preview",
                 "bobber timer", "move huds")) {
             assertTrue(names.contains(name), name);
         }
-        assertTrue(n >= 115, "only " + n + " settings");
+        assertTrue(n >= 90, "only " + n + " settings");
     }
 
     @Test

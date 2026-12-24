@@ -116,19 +116,20 @@ public class TackleboxSettings {
     public HudAlign boostsAlign = HudAlign.LEFT;
     /** What hud/EventHud read from /event and chat, for the /event panel (saved so it survives a restart). */
     public dev.landofif.tacklebox.hud.EventHud.State eventState;
-    /** Your own pet drops and rare catches (trigger/RareDrops), built in instead of triggers; the kinds of drop whose title, totem pop or sound are switched off. */
-    public boolean rareDrops = true;
+    /** The switches of the old rare drops settings (kinds of drop whose title, totem pop or sound were off), read once by Alerts.migrate. */
     public java.util.Set<String> dropTitleOff = new java.util.HashSet<>();
     public java.util.Set<String> dropPopOff = new java.util.HashSet<>();
     public java.util.Set<String> dropSoundOff = new java.util.HashSet<>();
-    /** The old pet drop and rare catch triggers were switched off once (RareDrops.migrate). */
-    public boolean dropsMigrated;
-    /** The cryptids hud (hud/CryptidHud): what can be caught where now and what comes next; the popups when an event starts. */
+    /** Triggers made from the old presets became built-in alerts once (Alerts.migrate). */
+    public boolean alertsMigrated;
+    /** The bait alert shows at this many uses left, the inventory alert at this many empty slots (hud/AlertWatch). */
+    public int alertBaitAt = 20;
+    public int alertSlotsAt = 5;
+    /** The cryptids hud (hud/CryptidHud): what can be caught where now and what comes next. */
     public boolean cryptidHud;
     /** The "cryptids" title above the hud; off by default, like every hud heading. */
     public boolean cryptidHeading;
-    public boolean cryptidPopups = true;
-    /** The kinds of event switched off, from {@code Cryptids.KINDS}: hidden from the hud and the popups. */
+    /** The kinds of event switched off, from {@code Cryptids.KINDS}: hidden from the hud, and the clock ones from their alert. */
     public java.util.Set<String> cryptidOff = new java.util.HashSet<>();
     /** The last moonrise seen in chat (epoch ms); the next ones are every 160 minutes from it. */
     public long moonRiseAt = dev.landofif.tacklebox.hud.Cryptids.SEEN_RISE;
@@ -502,6 +503,8 @@ public class TackleboxSettings {
         vmScale = Math.max(0.1, Math.min(3, vmScale));
         swingSlowness = Math.max(0.25, Math.min(4, swingSlowness));
         sneakHeight = dev.landofif.tacklebox.display.SneakHeight.clamp(sneakHeight);
+        alertBaitAt = Math.max(1, Math.min(200, alertBaitAt));
+        alertSlotsAt = Math.max(0, Math.min(dev.landofif.tacklebox.hud.SlotsLeft.SLOTS, alertSlotsAt));
         rodIdleSeconds = dev.landofif.tacklebox.display.RodIdle.clamp(rodIdleSeconds);
         swingTurn = Math.max(0, Math.min(100, swingTurn));
         if (locLevels == null) locLevels = new java.util.LinkedHashMap<>();

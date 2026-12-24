@@ -165,50 +165,56 @@ public final class TriggerEngine {
         boolean onFishOnMc = isOnFishOnMc();
         boolean show = true;
         long now = clock.getAsLong();
-        int[] colors = null;
 
-        List<Trigger> all = new ArrayList<>(RareDrops.triggers());
-        all.addAll(TriggerStore.all());
-        for (Trigger trigger : all) {
+        boolean ownTitle = false;
+        for (Trigger trigger : TriggerStore.all()) {
             if (!trigger.enabled || (trigger.fishOnMcOnly && !onFishOnMc)) {
                 continue;
             }
             Matcher.Result result = matcher(trigger).match(raw);
+            if (result != null) {
+                ownTitle |= trigger.title.enabled;
+                show &= !trigger.hideMessage;
+                line(trigger, result, message, now);
+            }
+        }
+        if (!onFishOnMc) {
+            return show;
+        }
+        for (Alerts.Alert alert : Alerts.ALL) {
+            Trigger trigger = alert.trigger();
+            Matcher.Result result = trigger.enabled ? alert.match(raw) : null;
             if (result == null) {
                 continue;
             }
-            if (RareDrops.isBuiltIn(trigger)) {
-                trigger = RareDrops.apply(trigger, result);
-                if (trigger == null) {
-                    continue; // every part of this drop is switched off
-                }
-            }
-            if (trigger.title.chatColors && colors == null) {
-                colors = lineColors(message);
-            }
-            Merge merge = MERGING.get(trigger.id);
-            if (merge != null && now < merge.until) {
-                merge.add(result, trigger.title.chatColors ? colors : null);
-                merge.update();
-            } else {
-                long last = LAST_FIRED.getOrDefault(trigger.id, 0L);
-                if (now - last < (long) (trigger.cooldownSeconds * 1000)) {
-                    continue;
-                }
-                LAST_FIRED.put(trigger.id, now);
-                merge = new Merge(trigger, now + MERGE_MS, FIRE_COUNTS.merge(trigger.id, 1, Integer::sum));
-                merge.add(result, trigger.title.chatColors ? colors : null);
-                MERGING.put(trigger.id, merge);
-                merge.title = fire(trigger, merge.joined(), merge.joinedColors());
-                if (RareDrops.isPet(trigger)) {
-                    dev.landofif.tacklebox.display.PetRating.await(merge.title, result.values().get("pet"));
-                }
-            }
-            if (trigger.hideMessage) {
-                show = false;
+            show &= !trigger.hideMessage;
+            if (!ownTitle) { // an alert you made for the same line takes the place of the built-in one
+                line(trigger, result, message, now);
             }
         }
         return show;
+    }
+
+    /** A line of {@code trigger}: joins the title it just made, or fires unless the cooldown runs. */
+    private static void line(Trigger trigger, Matcher.Result result, Text message, long now) {
+        int[] colors = trigger.title.chatColors ? lineColors(message) : null;
+        Merge merge = MERGING.get(trigger.id);
+        if (merge != null && now < merge.until) {
+            merge.add(result, colors);
+            merge.update();
+            return;
+        }
+        if (now - LAST_FIRED.getOrDefault(trigger.id, 0L) < (long) (trigger.cooldownSeconds * 1000)) {
+            return;
+        }
+        LAST_FIRED.put(trigger.id, now);
+        merge = new Merge(trigger, now + MERGE_MS, FIRE_COUNTS.merge(trigger.id, 1, Integer::sum));
+        merge.add(result, colors);
+        MERGING.put(trigger.id, merge);
+        merge.title = fire(trigger, merge.joined(), merge.joinedColors());
+        if (Alerts.PET.equals(trigger.id) && merge.title != null) {
+            dev.landofif.tacklebox.display.PetRating.await(merge.title, result.values().get("pet"));
+        }
     }
 
     /** Shows the title, pops the totem and plays the sound, all at once. @return the title on screen, or null */

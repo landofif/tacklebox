@@ -38,15 +38,15 @@ class SettingsNavTest {
     @Test
     void columnsAtGuiScaleTwo() {
         int[] c = SettingsNav.columns(960, 6);
-        assertArrayEquals(new int[]{100, 120, 190, 438}, c);
+        assertArrayEquals(new int[]{6, 120, 200, 616}, c);
     }
 
     @Test
     void columnsFillTheScreenAndStayOnIt() {
         for (int width : new int[]{320, 480, 519, 520, 640, 960, 1920}) {
             int[] c = SettingsNav.columns(width, 6);
-            assertTrue(c[0] >= 10, "left edge at " + width);
-            assertTrue(c[0] + c[1] + c[2] + c[3] + 12 <= width - 10, "right edge at " + width);
+            assertEquals(6, c[0], "left edge at " + width);
+            assertEquals(width - 6, c[0] + c[1] + c[2] + c[3] + 12, "right edge at " + width);
             assertTrue(c[3] >= 120, "room for a setting at " + width + ": " + c[3]);
         }
     }
@@ -77,5 +77,17 @@ class SettingsNavTest {
         assertEquals(20, SettingsNav.reveal(40, 20, 20, 100), "above: its top at the top");
         assertEquals(80, SettingsNav.reveal(40, 160, 20, 100), "below: its bottom at the bottom");
     }
-}
 
+    @Test
+    void headingsPushTheEntriesUnderThemDown() {
+        int[] tops = SettingsNav.tops(new boolean[]{true, false, true}, 24);
+        assertArrayEquals(new int[]{18, 42, 84, 108}, tops);
+        assertEquals(-1, SettingsNav.at(tops, 24, 5), "on a heading");
+        assertEquals(0, SettingsNav.at(tops, 24, 18));
+        assertEquals(1, SettingsNav.at(tops, 24, 65));
+        assertEquals(-1, SettingsNav.at(tops, 24, 70), "on the second heading");
+        assertEquals(2, SettingsNav.at(tops, 24, 107));
+        assertEquals(-1, SettingsNav.at(tops, 24, 108), "past the end");
+        assertEquals(-1, SettingsNav.at(tops, 24, -3));
+    }
+}

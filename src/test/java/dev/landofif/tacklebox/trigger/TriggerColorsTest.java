@@ -1,6 +1,5 @@
 package dev.landofif.tacklebox.trigger;
 
-import dev.landofif.tacklebox.TackleboxSettings;
 import dev.landofif.tacklebox.display.SoundQueue;
 import dev.landofif.tacklebox.display.TitleOverlay;
 import dev.landofif.tacklebox.util.RichText;
@@ -27,7 +26,6 @@ class TriggerColorsTest {
     @AfterEach
     void tearDown() {
         TriggerEngine.playSound = SoundQueue::play;
-        TackleboxSettings.get().rareDrops = true;
         TriggerStore.all().clear();
         TitleOverlay.clear();
     }
@@ -107,12 +105,11 @@ class TriggerColorsTest {
     }
 
     private static Trigger rare(boolean chatColors) {
-        Trigger t = TriggerPresets.rareCatch();
+        Trigger t = AlertLooks.rareCatch();
         t.fishOnMcOnly = false;
         t.title.chatColors = chatColors;
         t.title.subtitle = "{item.lower}"; // the built-in has the item in its title; a subtitle keeps this test on the subtitle colour
         t.totem.enabled = false;
-        TackleboxSettings.get().rareDrops = false; // the built-in rare catch would fire next to this copy
         TriggerStore.all().clear();
         TriggerStore.all().add(t);
         TriggerEngine.playSound = s -> {};
@@ -139,13 +136,14 @@ class TriggerColorsTest {
     }
 
     @Test
-    void savedTriggersKeepTheirLookPresetsTakeChatColours() {
+    void savedTriggersKeepTheirLookAlertsTakeChatColours() {
         Trigger saved = TriggerStore.GSON.fromJson("{\"name\":\"old\",\"title\":{\"title\":\"&lhi\"}}", Trigger.class);
         saved.sanitize();
         assertFalse(saved.title.chatColors);
         assertFalse(new Trigger().title.chatColors);
-        for (TriggerPresets.Preset p : TriggerPresets.all()) {
-            assertTrue(p.create().get().title.chatColors, p.name());
+        for (Alerts.Alert a : Alerts.ALL) {
+            assertTrue(a.fresh().title.chatColors, a.key);
         }
+        assertTrue(AlertLooks.blank().title.chatColors);
     }
 }

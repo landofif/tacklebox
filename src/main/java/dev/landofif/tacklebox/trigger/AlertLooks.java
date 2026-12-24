@@ -1,47 +1,42 @@
 package dev.landofif.tacklebox.trigger;
 
-import java.util.List;
-import java.util.function.Supplier;
+/**
+ * How the built-in alerts look out of the box ({@link Alerts} says when each one shows). The patterns are the ones of the old trigger
+ * presets, which {@link Alerts#migrate} still knows a saved trigger by.
+ */
+public final class AlertLooks {
+    private AlertLooks() {}
 
-/** Ready-made triggers for common FishOnMC chat lines, offered when creating a new trigger. */
-public final class TriggerPresets {
-    public record Preset(String name, String description, Supplier<Trigger> create) {}
-
-    private TriggerPresets() {}
-
-    public static List<Preset> all() {
-        return List.of(
-                new Preset("blank trigger", "start from scratch", TriggerPresets::blank),
-                new Preset("quest completed", "quests > quest #1-8 has been completed!", TriggerPresets::questComplete),
-                new Preset("pet max level", "pets > your ... pet is now level ... → 100 with a totem pop of the pets head", TriggerPresets::petMaxLevel),
-                new Preset("variant catch", "albino! / melanistic! / trophy! ... you caught a ...", TriggerPresets::variant),
-                new Preset("new in compendium", "a catch of yours that was missing in the compendium (needs one read of that species page)", TriggerPresets::compendium),
-                new Preset("fabled event", "fabled > a fabled event is active at ...", TriggerPresets::fabled),
-                new Preset("storm", "storm > a thunderstorm / supercell has formed!", TriggerPresets::storm),
-                new Preset("moon rising", "full / blue / super / blood moon has risen", TriggerPresets::moon),
-                new Preset("fish sold", "sell > you just earned $... from selling your fish!", TriggerPresets::sold),
-                new Preset("rod not cast", "your rod in hand and no bobber out for a while (time in settings > bobber). it never casts for you", TriggerPresets::rodIdle)
-        );
-    }
-
-    /** A new trigger for a preset; captured words keep their chat colours. */
-    private static Trigger preset(String name) {
+    /** A trigger to give a look; captured words keep their chat colours. */
+    private static Trigger look(String name) {
         Trigger t = new Trigger();
         t.name = name;
         t.title.chatColors = true;
         return t;
     }
 
+    /** A new alert of your own: nothing to look for yet. */
     public static Trigger blank() {
-        Trigger t = preset("my trigger");
-        t.pattern = "";
+        Trigger t = look("my alert");
         t.title.title = "&lhello!";
-        t.title.subtitle = "";
+        return t;
+    }
+
+    /** A title in one colour with a line under it and one sound; the look of the alerts that never were presets. */
+    static Trigger plain(String name, String title, String subtitle, String color, Trigger.Animation animation, String sound) {
+        Trigger t = look(name);
+        t.title.title = "&l" + title;
+        t.title.subtitle = subtitle;
+        t.title.titleColor = color;
+        t.title.scale = 2.5;
+        t.title.staySeconds = 4;
+        t.title.animation = animation;
+        t.sound.soundId = sound;
         return t;
     }
 
     public static Trigger questComplete() {
-        Trigger t = preset("quest completed");
+        Trigger t = look("quest completed");
         t.pattern = "quests > quest #{n} has been completed!";
         t.title.title = "&lquest{s} {n} complete";
         t.title.subtitle = "type /quests to claim it";
@@ -54,8 +49,11 @@ public final class TriggerPresets {
     /** Anchored: other players' drops are broadcast as "! [366] name » PET DROP! ..." and must not fire. The rarity is a tag glyph (removed before matching), a word or a word in brackets ("[COMMON]", as the game log shows it), so it is optional here. */
     static final String PET_DROP = "^pet drop! you (?:pulled|caught) (?:an? )?(?:\\[?(?<rarity>common|rare|epic|legendary|mythic|mythical)]? )?(?<pet>.+?) pet\\b";
 
+    /** A quest's pet reward, the line " + <rarity glyph> Lynx Pet" under the quest's other rewards. */
+    static final String QUEST_PET = "^\\+ (?:\\[?(?<rarity>common|rare|epic|legendary|mythic|mythical)]? )?(?<pet>.+?) pet(?: \\(x\\d+\\))?$";
+
     public static Trigger petDrop() {
-        Trigger t = preset("pet drop");
+        Trigger t = look("pet drop");
         t.mode = Trigger.MatchMode.REGEX;
         t.pattern = PET_DROP;
         t.title.title = "&l+ {pet} Pet"; // the server's capitals: "+ Capybara Pet"; display/PetRating adds the rating at the end
@@ -70,10 +68,10 @@ public final class TriggerPresets {
     }
 
     /** "PETS » Your Bullfrog Pet is now level 99 → 100 (+1)", also jumps like "97 → 100 (+3)". 100 is the top: no log line goes past it. */
-    private static final String PET_MAX = "^pets > your (?<pet>.+?) pet is now level \\d+ → 100\\b";
+    static final String PET_MAX = "^pets > your (?<pet>.+?) pet is now level \\d+ → 100\\b";
 
     public static Trigger petMaxLevel() {
-        Trigger t = preset("pet max level");
+        Trigger t = look("pet max level");
         t.mode = Trigger.MatchMode.REGEX;
         t.pattern = PET_MAX;
         t.title.title = "&l{pet.lower} max level!";
@@ -94,10 +92,10 @@ public final class TriggerPresets {
     static final String RARE_CATCH = "^rare catch! you (?:pulled|caught) (?:an? )?(?<n>\\d+)x (?<item>.+?)!?$";
 
     public static Trigger rareCatch() {
-        Trigger t = preset("rare catch");
+        Trigger t = look("rare catch");
         t.mode = Trigger.MatchMode.REGEX;
         t.pattern = RARE_CATCH;
-        t.title.title = "&l+ {item}"; // the server's capitals: "+ Lightning in a Bottle"
+        t.title.title = "&l{plus} {item}"; // the server's capitals: "+ Lightning in a Bottle", "+3 Arctic Shard"
         t.title.titleColor = "#ffaa00";
         t.title.animation = Trigger.Animation.POP;
         t.totem.enabled = true;
@@ -108,12 +106,16 @@ public final class TriggerPresets {
         return t;
     }
 
+    static final String VARIANT = "^(?<variant>[A-Z]{4,})! You caught an? (?<fish>.+)$";
+    /** The pattern of saved triggers made from the old preset. */
+    static final String OLD_VARIANT = "^(?<variant>[A-Z]{4,})! You caught a (?<fish>.+)$";
+
     /** Your own variant catches: "MELANISTIC! You caught a Grass Carp" (others read "name caught ..."). */
     public static Trigger variant() {
-        Trigger t = preset("variant catch");
+        Trigger t = look("variant catch");
         t.mode = Trigger.MatchMode.REGEX;
         t.ignoreCase = false;
-        t.pattern = "^(?<variant>[A-Z]{4,})! You caught a (?<fish>.+)$";
+        t.pattern = OLD_VARIANT;
         t.title.title = "&l{variant.lower}!";
         t.title.titleColor = "#55ff55";
         t.title.subtitle = "{fish.lower}";
@@ -125,7 +127,7 @@ public final class TriggerPresets {
 
     /** The line is made by the mod (menu/Compendium) when a catch fills a missing compendium entry, it is not a server line. */
     public static Trigger compendium() {
-        Trigger t = preset("new in compendium");
+        Trigger t = look("new in compendium");
         t.pattern = "compendium > new {variant} fish: {fish} at {place}";
         t.title.title = "&lnew in compendium!";
         t.title.titleColor = "#55ff55";
@@ -137,7 +139,7 @@ public final class TriggerPresets {
     }
 
     public static Trigger fabled() {
-        Trigger t = preset("fabled event");
+        Trigger t = look("fabled event");
         t.pattern = "fabled > a fabled event is active at {place}";
         t.title.title = "&lfabled event";
         t.title.titleColor = "#f7453e";
@@ -149,7 +151,7 @@ public final class TriggerPresets {
     }
 
     public static Trigger storm() {
-        Trigger t = preset("storm");
+        Trigger t = look("storm");
         t.pattern = "storm > a {kind} has formed!";
         t.title.title = "&l⚡ {kind.lower}";
         t.title.titleColor = "#ffff55";
@@ -161,7 +163,7 @@ public final class TriggerPresets {
     }
 
     public static Trigger moon() {
-        Trigger t = preset("moon rising");
+        Trigger t = look("moon rising");
         t.mode = Trigger.MatchMode.REGEX;
         t.pattern = "(?<moon>full|blue|super|blood) moon > a .* has risen";
         t.title.title = "&l{moon.lower} moon";
@@ -173,7 +175,7 @@ public final class TriggerPresets {
     }
 
     public static Trigger sold() {
-        Trigger t = preset("fish sold");
+        Trigger t = look("fish sold");
         t.pattern = "sell > you just earned {amount} from selling your fish!";
         t.title.title = "&l+{amount}";
         t.title.titleColor = "#55ff55";
@@ -187,7 +189,7 @@ public final class TriggerPresets {
 
     /** The line is made by the mod ({@code display/RodIdle}), not the server: the rod has been in hand with no bobber out for {@code rodIdleSeconds}. */
     public static Trigger rodIdle() {
-        Trigger t = preset("rod not cast");
+        Trigger t = look("rod not cast");
         t.pattern = "tacklebox > rod not cast for {seconds}s";
         t.title.title = "&lcast your rod";
         t.title.titleColor = "#ffaa00";

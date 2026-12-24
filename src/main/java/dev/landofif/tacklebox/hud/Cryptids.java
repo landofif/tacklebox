@@ -57,11 +57,11 @@ public final class Cryptids {
 
     private Cryptids() {}
 
-    /** What is on, as the hud and the popups see it. {@code moon} is "Blood Moon" or "", {@code storm} "Thunderstorm", "Supercell" or "", {@code fabled} the place or "". */
+    /** What is on, as the hud and the alerts see it. {@code moon} is "Blood Moon" or "", {@code storm} "Thunderstorm", "Supercell" or "", {@code fabled} the place or "". */
     public record State(long now, String moon, long moonRise, String storm, boolean rainbow, String fabled, int clock, java.util.Set<String> off,
                         Map<String, Integer> dry) {}
 
-    /** The switches in the settings, one per kind of event; each hides it from the hud and the popups. */
+    /** The switches in the settings, one per kind of event; each hides it from the hud. */
     public static final List<String> KINDS = List.of("moons", "rainbow", "storms", "fabled", "bigfoot", "titanoboa", "bessie");
 
     /** The switch an event name belongs to: "blood moon" is "moons", "supercell" is "storms". */
@@ -94,7 +94,7 @@ public final class Cryptids {
         }
     }
 
-    /** The events on now, each with its spots, by name: the hud's top rows and the popups' lines. */
+    /** The events on now, each with its spots, by name: the hud's top rows and the alerts' lines. */
     static Map<String, List<Spot>> now(State s) {
         Map<String, List<Spot>> out = new LinkedHashMap<>();
         if (!s.moon.isEmpty()) {
@@ -197,15 +197,11 @@ public final class Cryptids {
         return CLOCK;
     }
 
-    /** A popup: the event as the title, where to go as the subtitle ("danube garaboncias 1/250"), in the event's colour. */
-    public record Popup(String title, String subtitle, int color) {}
-
-    static Popup popup(String name, List<Spot> spots) {
-        List<String> parts = new ArrayList<>();
-        for (Spot s : spots) {
-            parts.add(s.brief());
-        }
-        return new Popup(name, String.join(" · ", parts), color(name));
+    /** Where to go for each event on now, by name: "danube garaboncias 1/250", several joined by " · ". */
+    static Map<String, String> briefs(State s) {
+        Map<String, String> out = new LinkedHashMap<>();
+        now(s).forEach((name, spots) -> out.put(name, String.join(" · ", spots.stream().map(Spot::brief).toList())));
+        return out;
     }
 
     /** The dry streaks a catch at {@code location} adds one to: every spot of an event that is on, at that place or anywhere. */
@@ -237,25 +233,5 @@ public final class Cryptids {
             }
         }
         return null;
-    }
-
-    private static java.util.Set<String> shown = new java.util.HashSet<>();
-
-    /** The popups of events that started since the last call (each once while it lasts). */
-    public static List<Popup> started(State s) {
-        Map<String, List<Spot>> on = now(s);
-        List<Popup> out = new ArrayList<>();
-        for (Map.Entry<String, List<Spot>> e : on.entrySet()) {
-            if (!shown.contains(e.getKey())) {
-                out.add(popup(e.getKey(), e.getValue()));
-            }
-        }
-        shown = new java.util.HashSet<>(on.keySet());
-        return out;
-    }
-
-    /** For tests and on leaving: forget which popups were shown. */
-    public static void reset() {
-        shown = new java.util.HashSet<>();
     }
 }

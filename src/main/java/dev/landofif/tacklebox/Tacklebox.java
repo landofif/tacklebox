@@ -10,8 +10,8 @@ import dev.landofif.tacklebox.display.TitleOverlay;
 import dev.landofif.tacklebox.hud.ServerInfo;
 import dev.landofif.tacklebox.hud.XpEstimate;
 import dev.landofif.tacklebox.screen.ChatFilterScreen;
-import dev.landofif.tacklebox.screen.TriggerEditScreen;
-import dev.landofif.tacklebox.screen.TriggerListScreen;
+import dev.landofif.tacklebox.screen.SettingsScreen;
+import dev.landofif.tacklebox.trigger.Alerts;
 import dev.landofif.tacklebox.trigger.TriggerEngine;
 import dev.landofif.tacklebox.trigger.TriggerStore;
 import dev.landofif.tacklebox.util.ConfigMigration;
@@ -99,8 +99,12 @@ public final class Tacklebox implements ClientModInitializer {
         TriggerStore.load();
         TackleboxSettings.load();
         dev.landofif.tacklebox.util.ServerPackHook.startup();
-        if (dev.landofif.tacklebox.trigger.RareDrops.migrate()) {
+        Alerts.load();
+        if (!TackleboxSettings.get().alertsMigrated) {
+            TriggerStore.backup("triggers.before-alerts.json");
+            Alerts.migrate();
             TriggerStore.save();
+            Alerts.save();
             TackleboxSettings.save();
         }
         TackleboxSettings cs = TackleboxSettings.get();
@@ -122,7 +126,7 @@ public final class Tacklebox implements ClientModInitializer {
                 if (dev.landofif.tacklebox.hud.EventHud.onChat(dev.landofif.tacklebox.trigger.Matcher.normalize(message.getString()), System.currentTimeMillis())) {
                     TackleboxSettings.save();
                 }
-                dev.landofif.tacklebox.hud.TimersHud.onChat(dev.landofif.tacklebox.trigger.Matcher.normalize(message.getString()));
+                dev.landofif.tacklebox.hud.AlertWatch.check(MinecraftClient.getInstance()); // after the huds read the line
             }
             boolean show = TriggerEngine.onGameMessage(message, overlay);
             return show && (overlay || ChatTweaks.allow(message));
@@ -184,6 +188,7 @@ public final class Tacklebox implements ClientModInitializer {
             saveCommunity();
             TackleboxSettings.save(); // what the quests left hud learned
             dev.landofif.tacklebox.hud.ServerHud.reset();
+            dev.landofif.tacklebox.hud.AlertWatch.reset();
             dev.landofif.tacklebox.hud.BoostsHud.reset();
             dev.landofif.tacklebox.display.Chummers.reset();
             dev.landofif.tacklebox.input.FishKey.reset();
@@ -218,8 +223,8 @@ public final class Tacklebox implements ClientModInitializer {
                 });
         HudElementRegistry.addLast(Identifier.of(MOD_ID, "trigger_titles"), (context, tickCounter) -> {
             MinecraftClient client = MinecraftClient.getInstance();
-            // The editor draws its own live preview on top of its UI.
-            if (client.options.hudHidden || client.currentScreen instanceof TriggerEditScreen) {
+            // The settings draw a played alert on top of themselves.
+            if (client.options.hudHidden || client.currentScreen instanceof SettingsScreen) {
                 return;
             }
             TitleOverlay.render(context);
@@ -248,8 +253,7 @@ public final class Tacklebox implements ClientModInitializer {
             XpEstimate.tick(client);
             dev.landofif.tacklebox.display.BobberTimer.tick(client);
             dev.landofif.tacklebox.display.RodIdle.tick(client);
-            dev.landofif.tacklebox.hud.CryptidHud.tick(client);
-            dev.landofif.tacklebox.hud.TimersHud.tick(client);
+            dev.landofif.tacklebox.hud.AlertWatch.tick(client);
             dev.landofif.tacklebox.display.PetHeads.tick(client);
             dev.landofif.tacklebox.display.PetRating.tick(client);
             dev.landofif.tacklebox.display.TotemPop.tick(client);
@@ -259,7 +263,7 @@ public final class Tacklebox implements ClientModInitializer {
             TriggerEngine.tick();
             while (openKey.wasPressed()) {
                 if (client.currentScreen == null) {
-                    client.setScreen(new dev.landofif.tacklebox.screen.SettingsScreen(null));
+                    client.setScreen(new SettingsScreen(null));
                 }
             }
             if (pendingScreen != null) {
@@ -271,7 +275,7 @@ public final class Tacklebox implements ClientModInitializer {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
             dispatcher.register(settingsCommand("tacklebox"));
             dispatcher.register(settingsCommand("dofi")); // the name before the rename still works
-            dispatcher.register(ClientCommandManager.literal("triggers").executes(ctx -> open(() -> new TriggerListScreen(null))));
+            dispatcher.register(ClientCommandManager.literal("triggers").executes(ctx -> open(() -> new SettingsScreen(null, "alerts"))));
             dev.landofif.tacklebox.input.TravelCommand.register(dispatcher);
             dev.landofif.tacklebox.input.InstanceCommand.register(dispatcher);
         });
@@ -280,8 +284,9 @@ public final class Tacklebox implements ClientModInitializer {
     private static LiteralArgumentBuilder<FabricClientCommandSource> settingsCommand(String name) {
         LiteralArgumentBuilder<FabricClientCommandSource> command = ClientCommandManager.literal(name);
         return command
-                .executes(ctx -> open(() -> new dev.landofif.tacklebox.screen.SettingsScreen(null)))
-                .then(ClientCommandManager.literal("triggers").executes(ctx -> open(() -> new TriggerListScreen(null))))
+                .executes(ctx -> open(() -> new SettingsScreen(null)))
+                .then(ClientCommandManager.literal("alerts").executes(ctx -> open(() -> new SettingsScreen(null, "alerts"))))
+                .then(ClientCommandManager.literal("triggers").executes(ctx -> open(() -> new SettingsScreen(null, "alerts"))))
                 .then(ClientCommandManager.literal("words").executes(ctx -> open(() -> new dev.landofif.tacklebox.screen.WordSwapScreen(null))))
                 .then(ClientCommandManager.literal("keys").executes(ctx -> open(() -> new dev.landofif.tacklebox.screen.KeyCommandScreen(null))))
                 .then(ClientCommandManager.literal("viewmodel").executes(ctx -> open(() -> new dev.landofif.tacklebox.screen.ViewmodelScreen(null))))
