@@ -1,6 +1,7 @@
 package dev.landofif.tacklebox.screen;
 
 import dev.landofif.tacklebox.TackleboxSettings;
+import dev.landofif.tacklebox.display.BiteSound;
 import dev.landofif.tacklebox.display.BobberTimer;
 import dev.landofif.tacklebox.ui.TackleboxScreen;
 import dev.landofif.tacklebox.ui.Foe;
@@ -65,6 +66,7 @@ public class BobberScreen extends TackleboxScreen {
         toggle(list, rw, "text shadow", () -> s.biteShadow, v -> s.biteShadow = v);
         color(list, rw, "colour", "bite colour", () -> s.biteColor, v -> s.biteColor = v);
         toggle(list, rw, "hide server title", () -> s.biteHideTitle, v -> s.biteHideTitle = v);
+        islider(list, rw, "sound volume", 0, BiteSound.MAX, 10, "%", () -> s.biteVolume, v -> s.biteVolume = v);
         toggle(list, rw, "focus window on bite", () -> s.biteFocus, v -> s.biteFocus = v);
 
         int half = (w - 4) / 2;

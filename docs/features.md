@@ -81,6 +81,7 @@ One line per tacklebox feature: what it does, the setting, and its topic doc. **
 - Bobber timer, on the hud or over the bobber. `/tacklebox bobber`, on. `huds/bobber-timer.md`
 - Bite countdown style for the timer. `timerStyle`. `huds/bobber-timer.md`
 - Bite notification replacing the server's BITE! title. `biteOn`, on. `huds/bobber-timer.md`
+- Bite sound volume, silent to 3x. `biteVolume`, 100%. `huds/bobber-timer.md`
 - Focus the game window on a bite (Umbriel). `biteFocus`, off. `huds/bobber-timer.md`
 - Turn off the mouse wheel changing hotbar slots (number keys still work; menus, chat and spectator flying keep the wheel). `hotbarWheel`, on. `ui/look-and-settings.md`
 - Hide the vanilla health, hunger, armor and air bars, one switch each, so a resource pack or hud can show them instead. `healthBar`, `hungerBar`, `armorBar`, `airBar`, all on. `ui/look-and-settings.md`

@@ -339,6 +339,8 @@ public class TackleboxSettings {
     public BiteAnim biteAnim = BiteAnim.POP;
     /** Hide the servers own BITE! title while the notification is on. */
     public boolean biteHideTitle = true;
+    /** Volume of the server's bite pling in percent, 0 to 300 (display/BiteSound). */
+    public int biteVolume = 100;
     /** Focus the game window through umbriel on a bite (display/BiteFocus). Umbriel only. */
     public boolean biteFocus = false;
     /** Seconds with a rod in hand and no bobber out before the "rod not cast" line goes to the triggers (display/RodIdle). */
@@ -429,6 +431,7 @@ public class TackleboxSettings {
         if (timerStyle == null) timerStyle = TimerStyle.UP;
         if (biteAnim == null) biteAnim = BiteAnim.POP;
         if (biteText == null) biteText = "bite!";
+        biteVolume = dev.landofif.tacklebox.display.BiteSound.clamp(biteVolume);
         if (swingStyle == null) swingStyle = SwingStyle.NORMAL;
         menuBgColor &= 0xFFFFFF;
         if (chatFilters == null) chatFilters = new java.util.ArrayList<>();

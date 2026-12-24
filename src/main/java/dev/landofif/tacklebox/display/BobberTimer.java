@@ -51,6 +51,12 @@ public final class BobberTimer {
         }
     }
 
+    /** Your bobber is out and you have not reeled it in yet. */
+    public static boolean waiting() {
+        FishingBobberEntity hook = own(MinecraftClient.getInstance());
+        return hook != null && hook.getId() != reeledId;
+    }
+
     public static void tick(MinecraftClient client) {
         if (own(client) == null) {
             biteAt = 0;
@@ -110,8 +116,9 @@ public final class BobberTimer {
         return s.biteHideTitle;
     }
 
-    /** Plays the notification once (the bobber screen's test button). */
+    /** Plays the notification and the bite sound once (the bobber screen's test button). */
     public static void testBite() {
+        BiteSound.test();
         biteAt = System.currentTimeMillis();
     }
 
