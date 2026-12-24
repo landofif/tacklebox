@@ -75,7 +75,7 @@ public final class TravelCommand {
         return step != Step.NONE;
     }
 
-    /** While a travel runs, the server's chests open hidden: no travel map or menu panel flashing up. */
+    /** While a travel runs, the server's chests open hidden: no menu panel flashing up. */
     public static boolean hides(Screen screen) {
         return busy() && screen instanceof GenericContainerScreen;
     }

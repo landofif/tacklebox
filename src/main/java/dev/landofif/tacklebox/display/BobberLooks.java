@@ -2,32 +2,19 @@ package dev.landofif.tacklebox.display;
 
 import dev.landofif.tacklebox.TackleboxSettings;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
-import net.minecraft.util.Identifier;
 
-import java.util.EnumMap;
-import java.util.Map;
-
-/** Client-side bobber skins and your own fishing line colour. Nobody else sees these. */
+/** Your own fishing line's colour. Nobody else sees it. */
 public final class BobberLooks {
-    private static final Identifier VANILLA = Identifier.ofVanilla("textures/entity/fishing_hook.png");
-    private static final Map<TackleboxSettings.BobberSkin, RenderLayer> LAYERS = new EnumMap<>(TackleboxSettings.BobberSkin.class);
-
     /** Set while a bobber is being drawn: is it yours? */
     public static boolean drawingMine;
     private static RenderLayer lastBobberLayer;
 
     private BobberLooks() {}
 
-    /** The layer (texture) for the bobber being drawn right now. */
-    public static RenderLayer bobberLayer() {
-        TackleboxSettings s = TackleboxSettings.get();
-        TackleboxSettings.BobberSkin skin = drawingMine || s.skinEveryone ? s.bobberSkin : TackleboxSettings.BobberSkin.DEFAULT;
-        RenderLayer layer = LAYERS.computeIfAbsent(skin, k -> RenderLayers.entityCutout(k.texture == null
-                ? VANILLA
-                : Identifier.of("tacklebox", "textures/entity/bobber/" + k.texture + ".png")));
+    /** Remembers the layer the bobber itself is drawn with, so {@link #wrap} leaves it alone. */
+    public static RenderLayer bobberLayer(RenderLayer layer) {
         lastBobberLayer = layer;
         return layer;
     }

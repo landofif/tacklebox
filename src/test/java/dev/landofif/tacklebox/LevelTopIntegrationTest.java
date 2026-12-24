@@ -1,6 +1,5 @@
 package dev.landofif.tacklebox;
 
-import dev.landofif.tacklebox.hud.LevelBars;
 import dev.landofif.tacklebox.hud.XpEstimate;
 import dev.landofif.tacklebox.menu.FishMenu;
 import dev.landofif.tacklebox.menu.Locations;
@@ -11,7 +10,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Lake Biwa at the top level: its compendium tooltip, then location xp from chat, to the level hud's row (luna, 2026-11-17). */
+/** Lake Biwa at the top level: its compendium tooltip, then location xp from chat, to the level and the xp past the top (luna, 2026-11-17). */
 class LevelTopIntegrationTest {
     @AfterEach
     void tearDown() {
@@ -29,7 +28,5 @@ class LevelTopIntegrationTest {
         double[] at = XpEstimate.toNext(id);
         assertEquals(20, (int) at[0], "never 21");
         assertEquals(14_424_170, XpEstimate.need(21) - at[1], 0.5, "the chat xp adds to what is past the max");
-        assertEquals("14.4M", LevelBars.locationXp(at, false));
-        assertEquals("14.42M", LevelBars.locationXp(at, true));
     }
 }

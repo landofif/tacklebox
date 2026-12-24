@@ -401,18 +401,6 @@ public final class SettingsPages {
                 () -> s.confirmDisconnect, v -> s.confirmDisconnect = v);
         main();
         header("hotbar", "item_frame");
-        cycle("hotbar look", "what sits behind the hotbar slots: nothing, the vanilla sprite, a see-through fill, a thin outline or both. the vanilla sprite only fits 20 pixel spacing.",
-                TackleboxSettings.BoxLook.values(), k -> k.label, () -> s.hotbarLook, v -> s.hotbarLook = v);
-        slider("hotbar spacing", "the distance between hotbar slots in pixels. 20 is vanilla, 16 puts the items right next to each other. not used by the vanilla sprite look.", 16, 24, 1, "",
-                () -> s.hotbarSpacing, v -> s.hotbarSpacing = (int) Math.round(v));
-        slider("hotbar size", "how big the hotbar is. it grows from the bottom middle.", 50, 200, 5, "%",
-                () -> s.hotbarScale, v -> s.hotbarScale = (int) Math.round(v));
-        cycle("selected slot", "how the slot you hold is marked: the vanilla frame, a round ring, a simple line under the item, or nothing.",
-                TackleboxSettings.SelectionStyle.values(), k -> k.label, () -> s.hotbarSelection, v -> s.hotbarSelection = v);
-        color("selected colour", "the colour of the round ring and the simple line. the frame keeps its own.",
-                () -> s.hotbarSelectColor, v -> s.hotbarSelectColor = v);
-        toggle("offhand box", "the box next to the hotbar for your offhand item.",
-                () -> s.hotbarOffhand, v -> s.hotbarOffhand = v);
         toggle("scroll hotbar with wheel", "the mouse wheel changes the slot you hold. off, only the number keys do. menus, chat and spectator flying still scroll.",
                 () -> s.hotbarWheel, v -> s.hotbarWheel = v);
         toggle("health bar", "the hearts above the hotbar. off hides them, so a resource pack or another hud can show your health its own way.",
@@ -423,10 +411,6 @@ public final class SettingsPages {
                 () -> s.armorBar, v -> s.armorBar = v);
         toggle("air bar", "the bubbles that show under water. off hides them.",
                 () -> s.airBar, v -> s.airBar = v);
-        color("box outline colour", "the colour of the thin outline around the hotbar and equipment boxes.",
-                () -> s.boxOutlineColor, v -> s.boxOutlineColor = v);
-        slider("box fill opacity", "how strong the accent fill behind the hotbar and equipment is. 0 is see-through.", 0, 100, 5, "%",
-                () -> s.boxOpacity, v -> s.boxOpacity = (int) Math.round(v));
     }
 
     private void menusPage() {
@@ -448,20 +432,10 @@ public final class SettingsPages {
         });
         toggle("flat buttons", "every button as a flat see-through fill instead of the bevelled texture, in the game menus too.",
                 () -> s.flatButtons, v -> s.flatButtons = v);
-        toggle("rarity circles", "a see-through circle in the rarity colour behind items in your inventory.",
-                () -> s.rarityCircles, v -> s.rarityCircles = v);
-        cycle("rarity shape", "the rarity mark as a circle behind the item, or a square around it.",
-                TackleboxSettings.RarityShape.values(), e -> e.label, () -> s.rarityShape, v -> s.rarityShape = v);
-        slider("rarity opacity", "how strong the rarity circles and squares are. 0 hides them.", 0, 100, 5, "%",
-                () -> s.rarityOpacity, v -> s.rarityOpacity = (int) Math.round(v));
-        toggle("square gradient", "the rarity square fades toward its top, clear at the top. only for the square shape.",
-                () -> s.rarityGradient, v -> s.rarityGradient = v);
         toggle("fishonmc menu", "the main menu, /travel, quests, stats and crew as one dark panel with tabs and rows. off gives the chest back.",
                 () -> s.fishMenu, v -> s.fishMenu = v);
         slider("menu size", "how much of the screen the fishonmc menu fills.", 40, 100, 1, "%",
                 () -> s.menuSize, v -> s.menuSize = (int) Math.round(v));
-        toggle("travel map", "/tt, /travel and /turbotravel open as a world map: every place sits where it is in the world, left click travels, right click shows its species, the wheel zooms and a drag moves the map. a button on it shows the tile menu instead. off gives the tiles or the chest back.",
-                () -> s.travelMap, v -> s.travelMap = v);
         header("presets", "armor_stand");
         toggle("presets screen", "/presets as a wardrobe of cards with player models. off gives the chest back.",
                 () -> s.presetsMenu, v -> s.presetsMenu = v);
@@ -473,8 +447,6 @@ public final class SettingsPages {
         header("chest menus", "chest_minecart");
         slider("chest menu scale", "the gui scale of server chest menus while one is open, in whole steps like the games gui scale. the hud behind it changes with it. 0 keeps the games scale.", 0, 6, 1, "",
                 () -> s.chestScale, v -> s.chestScale = (int) Math.round(v));
-        toggle("page wheel", "the mouse wheel turns the pages of paged server menus, like the compendium and the auction house: down clicks next, up clicks back. not in quest menus.",
-                () -> s.pageWheel, v -> s.pageWheel = v);
         toggle("flat quest buttons", "the coloured blocks in the /quests chest as flat squares of their colour, and a clicked one stays in place instead of jumping onto the mouse.",
                 () -> s.questSquares, v -> s.questSquares = v);
         header("vaults", "iron_door");
@@ -482,9 +454,6 @@ public final class SettingsPages {
                 () -> s.vaultMenu, v -> s.vaultMenu = v);
         toggle("vault buttons", "buttons 1 to 7 under your inventory and under an open vault. clicking one opens that vault with /pv.",
                 () -> s.vaultButtons, v -> s.vaultButtons = v);
-        toggle("lure and bait uses", "every lure and bait shows its uses left in the corner of its slot, in vaults, your inventory and the hotbar. 1.2k is 1,200 or more.",
-                () -> s.lureUses, v -> s.lureUses = v);
-        main();
         header("tooltips", "oak_sign");
         toggle("short fish tooltips", "a caught fish with no scientific name, value or ecosystem line, no kg or cm, weight and length on one line and the rarity mark next to the name. only changes what you see.",
                 () -> s.shortFishTooltips, v -> s.shortFishTooltips = v);
@@ -504,30 +473,6 @@ public final class SettingsPages {
         toggle("quests left heading", "the quests left title above the hud.", () -> s.questsHeading, v -> s.questsHeading = v);
         cycle("quests left align", "how the text of the quests left hud lines up inside it: left, centre or right.",
                 TackleboxSettings.HudAlign.values(), k -> k.label, () -> s.questsAlign, v -> s.questsAlign = v);
-        header("level progress", "experience_bottle");
-        toggle("level progress hud", "two thin bars: your fishing level (from the vanilla xp bar) and the level of the location you are at. the location bar starts when you open /comp once and then follows the location xp of quest rewards and chat. move it with move huds.",
-                () -> s.levelBars, v -> s.levelBars = v);
-        main();
-        toggle("level progress heading", "the green level progress title above the bars.",
-                () -> s.levelBarsHeading, v -> s.levelBarsHeading = v);
-        toggle("level progress fishing line", "the fishing level bar.",
-                () -> s.levelBarsFishing, v -> s.levelBarsFishing = v);
-        toggle("level progress location line", "the bar for the location you are at.",
-                () -> s.levelBarsLocation, v -> s.levelBarsLocation = v);
-        toggle("level progress bar", "the thin bar itself. off leaves just the level, the percent and the location xp as text.",
-                () -> s.levelBarsBar, v -> s.levelBarsBar = v);
-        toggle("level progress percent", "the percent after each bar.",
-                () -> s.levelBarsPercent, v -> s.levelBarsPercent = v);
-        toggle("level progress location xp", "the location xp into the level over what it needs, after the location bar.",
-                () -> s.levelBarsXp, v -> s.levelBarsXp = v);
-        toggle("level progress main xp", "the xp into the fishing level over what it needs, after the fishing bar.",
-                () -> s.levelBarsMainXp, v -> s.levelBarsMainXp = v);
-        toggle("level progress decimals", "decimal places in the location xp, 367K instead of 367.27K.",
-                () -> s.levelBarsDecimals, v -> s.levelBarsDecimals = v);
-        slider("level progress bar width", "how long the bars are, in pixels.", 40, 200, 10, "",
-                () -> s.levelBarsWidth, v -> s.levelBarsWidth = (int) v);
-        cycle("level progress align", "how the text of the level progress hud lines up inside it: left, centre or right.",
-                TackleboxSettings.HudAlign.values(), k -> k.label, () -> s.levelBarsAlign, v -> s.levelBarsAlign = v);
         header("active boosts", "firework_rocket");
         toggle("active boosts hud", "what is on right now: player boosters with a countdown, the chummer, and the weather events and moon. read from chat lines only. the server hud shows the events and moon too, switch its weather and moon lines off if you only want them here. move it with move huds.",
                 () -> s.boostsHud, v -> s.boostsHud = v);
@@ -535,22 +480,6 @@ public final class SettingsPages {
         toggle("active boosts heading", "the active title above the boosts.", () -> s.boostsHeading, v -> s.boostsHeading = v);
         cycle("active boosts align", "how the text of the active boosts hud lines up inside it: left, centre or right.",
                 TackleboxSettings.HudAlign.values(), k -> k.label, () -> s.boostsAlign, v -> s.boostsAlign = v);
-        header("event", "nether_star");
-        toggle("event hud", "the points, the next threshold with its rewards, your placement and your missions of the running event. the points and thresholds are read from /event when you open it and then follow the chat. move it with move huds.",
-                () -> s.eventHud, v -> s.eventHud = v);
-        main();
-        toggle("event heading", "the event's name above the hud.", () -> s.eventHeading, v -> s.eventHeading = v);
-        cycle("event align", "how the text of the event hud lines up inside it: left, centre or right.",
-                TackleboxSettings.HudAlign.values(), k -> k.label, () -> s.eventAlign, v -> s.eventAlign = v);
-        toggle("event missions", "lists the missions that are not done yet and the repeatable ones on the event hud, coloured like the menu, with the points earned and the points one catch gives. read from the mission book in /event and then follow the chat.",
-                () -> s.eventMissions, v -> s.eventMissions = v);
-        header("mini event", "glowstone_dust");
-        toggle("mini event hud", "the running mini event: when it ends, when the daily missions reroll, and your missions with their progress. while this is on the mod sends /minievent by itself every 10 minutes and a few seconds after a catch and hides the answer, and counts your catches in between. off sends nothing. move it with move huds.",
-                () -> s.miniEventHud.on, v -> s.miniEventHud.on = v);
-        main();
-        toggle("mini event heading", "the mini event's name above the hud.", () -> s.miniEventHud.heading, v -> s.miniEventHud.heading = v);
-        cycle("mini event align", "how the text of the mini event hud lines up inside it: left, centre or right.",
-                TackleboxSettings.HudAlign.values(), k -> k.label, () -> s.miniEventHud.align, v -> s.miniEventHud.align = v);
         header("cryptids", "ender_eye");
         toggle("cryptids hud", "what can be caught where right now (moons, rainbow, storms, fabled, and the cryptids of the in-game clock) with the odds and the drops, then when the next moon and clock window come. read from chat and the clock in the top bar. move it with move huds.",
                 () -> s.cryptidHud, v -> s.cryptidHud = v);
@@ -570,38 +499,6 @@ public final class SettingsPages {
                         else s.cryptidOff.add(k[0]);
                     });
         }
-        header("timers", "clock");
-        toggle("timers hud", "countdowns to the next tackle shop restock (every 4 hours) and the cosmetic store reset (midnight utc), and your votes of today (back to 0 at midnight utc). a title shows on every restock and reset whether this hud is on or not. move it with move huds.",
-                () -> s.timersHud.on, v -> s.timersHud.on = v);
-        main();
-        toggle("timers heading", "the timers title above the hud.", () -> s.timersHud.heading, v -> s.timersHud.heading = v);
-        cycle("timers align", "how the text of the timers hud lines up inside it: left, centre or right.",
-                TackleboxSettings.HudAlign.values(), k -> k.label, () -> s.timersHud.align, v -> s.timersHud.align = v);
-        toggle("timers votes", "the votes line: how many of the 7 vote sites you voted on today, counted from the vote reward lines in chat. it goes back to 0 at midnight utc.",
-                () -> s.timersVotes, v -> s.timersVotes = v);
-        header("fish stats", "tropical_fish");
-        toggle("fish stats hud", "your catches by rarity, size and variant, pets and shards, and the time you spent fishing with fish per hour. the clock pauses after a minute without a catch. on the first join it imports the stats foecollab saved. /tacklebox stats reset starts from 0. move it with move huds.",
-                () -> s.fishStatsHud.on, v -> s.fishStatsHud.on = v);
-        main();
-        toggle("fish stats heading", "the fish stats title above the hud.", () -> s.fishStatsHud.heading, v -> s.fishStatsHud.heading = v);
-        cycle("fish stats align", "how the text of the fish stats hud lines up inside it: left, centre or right.",
-                TackleboxSettings.HudAlign.values(), k -> k.label, () -> s.fishStatsHud.align, v -> s.fishStatsHud.align = v);
-        for (dev.landofif.tacklebox.hud.FishStats.RowKind k : dev.landofif.tacklebox.hud.FishStats.ROWS) {
-            toggle("fish stats: " + k.label(), "the " + k.label() + " row on the fish stats hud.",
-                    () -> s.fishStatsRows.contains(k.key()), v -> {
-                        if (v) s.fishStatsRows.add(k.key());
-                        else s.fishStatsRows.remove(k.key());
-                    });
-        }
-        header("wrong gear", "barrier");
-        toggle("wrong gear warning", "a red warning on the hud while your equipped pet is not the pet of the place you are at, or your armor is for another climate. it names the right pet and says if it is in your inventory. nothing at the cypress lake spawn. the pet is learned from the chat line when you equip it. move it with move huds.",
-                () -> s.gearHud.on, v -> s.gearHud.on = v);
-        main();
-        toggle("wrong gear heading", "the warning title above the hud.", () -> s.gearHud.heading, v -> s.gearHud.heading = v);
-        toggle("wrong gear chat line", "one chat line a moment after you arrive somewhere with the wrong pet or armor. only you see it.",
-                () -> s.gearChat, v -> s.gearChat = v);
-        cycle("wrong gear align", "how the text of the wrong gear warning lines up inside it: left, centre or right.",
-                TackleboxSettings.HudAlign.values(), k -> k.label, () -> s.gearHud.align, v -> s.gearHud.align = v);
         header("server hud", "oak_hanging_sign");
         toggle("server hud", "a sidebar styled hud: time, location, wallet and credits, the tackle shop and moon timers, and the weather events and moon that are active. move and resize it with move huds.",
                 () -> s.serverHud, v -> s.serverHud = v);
@@ -628,24 +525,6 @@ public final class SettingsPages {
     }
 
     private void inventoryPage() {
-        header("equipment", "iron_chestplate");
-        toggle("equipment hud", "your chestplate, leggings and boots and the reel, pole and line of your rod as two rounded groups above the hotbar.",
-                () -> s.equipHud, v -> s.equipHud = v);
-        main();
-        slider("equipment size", "how big the armour and rod parts row is. move it with move huds.", 50, 200, 5, "%",
-                () -> s.equipScale, v -> s.equipScale = (int) Math.round(v));
-        cycle("equipment place", "where the armour and rod parts row sits: above the hotbar, or level with it on its left or right. you can still drag it from there.",
-                TackleboxSettings.EquipPlace.values(), k -> k.label, () -> s.equipPlace, v -> s.equipPlace = v);
-        cycle("equipment look", "how each group of three armour or rod parts is boxed, or nothing at all.",
-                java.util.Arrays.stream(TackleboxSettings.BoxLook.values()).filter(k -> k != TackleboxSettings.BoxLook.DEFAULT).toArray(TackleboxSettings.BoxLook[]::new), k -> k.label, () -> s.equipLook, v -> s.equipLook = v);
-        slider("equipment spacing", "the distance between equipment slots in pixels. 22 is the default.", 16, 26, 1, "",
-                () -> s.equipSpacing, v -> s.equipSpacing = (int) Math.round(v));
-        toggle("equipment circles", "a circle in the rarity colour behind each equipment item, instead of a bar under it.",
-                () -> s.equipCircle, v -> s.equipCircle = v);
-        toggle("equipment colour", "uses one colour for the circle or bar instead of the rarity colour.",
-                () -> s.equipRecolor, v -> s.equipRecolor = v);
-        color("equipment colour pick", "the colour used when equipment colour is on.",
-                () -> s.equipColor, v -> s.equipColor = v);
         header("inventory hud", "hopper");
         toggle("inventory hud", "your inventory on the hud without opening it: the 27 slots above the hotbar as three rows of nine, with the item counts. display only. hidden while a chest or the inventory is open. move and resize it with move huds.",
                 () -> s.inventoryHud.on, v -> s.inventoryHud.on = v);
@@ -686,87 +565,12 @@ public final class SettingsPages {
                 () -> s.hideOtherBobbers, v -> s.hideOtherBobbers = v);
         slider("rod not cast after", "how long your rod can be in hand with no bobber out before the rod not cast trigger fires. add that trigger from the presets in chat triggers. it never casts for you.",
                 RodIdle.MIN_SECONDS, RodIdle.MAX_SECONDS, 5, "s", () -> s.rodIdleSeconds, v -> s.rodIdleSeconds = (int) v);
-        header("skin", "pufferfish");
-        cycle("bobber skin", "swaps your bobber for a skin. only you see it.",
-                TackleboxSettings.BobberSkin.values(), k -> k.label, () -> s.bobberSkin, v -> s.bobberSkin = v);
-        toggle("skin every bobber", "uses your skin on other players bobbers too, on your screen only.",
-                () -> s.skinEveryone, v -> s.skinEveryone = v);
         header("line", "string");
         toggle("custom line colour", "colours your own fishing line.",
                 () -> s.customLineColor, v -> s.customLineColor = v);
         main();
         color("line colour", "the colour of your fishing line.",
                 () -> s.lineColor, v -> s.lineColor = v);
-        header("water", "prismarine_crystals");
-        toggle("water rings", "thin rings on the water at your own bobber: quicker ones while a fish swims in, a small wake behind the fish and one ring where you caught it. they grow a little and fade. only your own bobber and fish.",
-                () -> s.waterFx, v -> s.waterFx = v);
-        main();
-        toggle("bite rings", "rings at your bobber while a fish swims to it, coming quicker as it gets close, and a bigger one on the bite. they follow the same fish particles as the bite countdown.",
-                () -> s.waterBiteRings, v -> s.waterBiteRings = v);
-        toggle("fish wake", "small fainter rings behind the fish as it swims to your bobber.",
-                () -> s.waterWake, v -> s.waterWake = v);
-        toggle("catch ring", "one ring where your bobber was when you catch a fish, in its rarity colour. commons get a faint white one.",
-                () -> s.waterCatchRing, v -> s.waterCatchRing = v);
-        toggle("catch sparkles", "a few slow dust sparkles in the rarity colour where you caught a legendary fish or better. switching off the dust particle hides them too.",
-                () -> s.waterSparkles, v -> s.waterSparkles = v);
-        slider("water ring opacity", "how strong the rings are when they start.", 5, 100, 5, "%",
-                () -> s.waterOpacity, v -> s.waterOpacity = (int) Math.round(v));
-        color("water ring colour", "the colour of the bite rings and the wake. the catch ring takes the fish's rarity colour.",
-                () -> s.waterColor, v -> s.waterColor = v);
-        header("catch title", "tropical_fish");
-        toggle("catch title", "when you catch a fish: its picture, under it the rarity badge and the name, under that the size with weight and length. the lines come from the fish in your inventory, so with a full inventory only the server's own line shows. move it with move huds.",
-                () -> s.catchTitle, v -> s.catchTitle = v);
-        main();
-        toggle("catch title hides the server's", "hides the server's own big catch title and its subtitle while the catch title is on.",
-                () -> s.catchHideTitle, v -> s.catchHideTitle = v);
-        toggle("catch title picture", "the picture of the caught fish on top, the same one the server shows.",
-                () -> s.catchImage, v -> s.catchImage = v);
-        slider("catch title picture size", "how tall the picture is. 100 is 32 pixels.", 25, 300, 5, "%",
-                () -> s.catchImageSize, v -> s.catchImageSize = (int) Math.round(v));
-        toggle("catch title rarity", "the rarity badge before the name.",
-                () -> s.catchRarity, v -> s.catchRarity = v);
-        toggle("catch title variant", "the badge of a fish that is not normal (albino, melanistic, trophy, fabled, event variants) before the name.",
-                () -> s.catchVariant, v -> s.catchVariant = v);
-        toggle("catch title name", "the name of the fish.",
-                () -> s.catchName, v -> s.catchName = v);
-        toggle("catch title name in rarity colour", "the name in the colour of its rarity instead of the text colour.",
-                () -> s.catchNameRarity, v -> s.catchNameRarity = v);
-        toggle("catch title size class", "baby, juvenile, adult, large or gigantic on the second line, in its own colour.",
-                () -> s.catchSize, v -> s.catchSize = v);
-        toggle("catch title weight", "the weight in lb on the second line.",
-                () -> s.catchWeight, v -> s.catchWeight = v);
-        toggle("catch title length", "the length in inches on the second line.",
-                () -> s.catchLength, v -> s.catchLength = v);
-        color("catch title text colour", "the colour of the name and of the weight and length.",
-                () -> s.catchColor, v -> s.catchColor = v);
-        toggle("catch title shadow", "a shadow behind the text. the pictures never get one.",
-                () -> s.catchShadow, v -> s.catchShadow = v);
-        slider("catch title seconds", "how long the catch title stays.", 0.5, 10, 0.5, "s",
-                () -> s.catchSeconds, v -> s.catchSeconds = v);
-        cycle("catch title animation", "how the catch title comes in.",
-                TackleboxSettings.BiteAnim.values(), k -> k.label, () -> s.catchAnim, v -> s.catchAnim = v);
-        slider("catch title size", "how big the whole catch title is. scrolling it in move huds does the same.", 50, 400, 10, "%",
-                () -> s.catchScale, v -> s.catchScale = (int) Math.round(v));
-        header("big catches", "nether_star");
-        toggle("big catch moment", "when you catch a fabled, trophy, mythical or gigantic fish: a soft glow in its colour at the edges of the screen, one light sweep over the catch title's name and a sound. nothing moves or flashes.",
-                () -> s.bigCatch, v -> s.bigCatch = v);
-        main();
-        toggle("fabled catches", "fabled fish get the moment. a fish that is several kinds gets the first one that is on: fabled, trophy, mythical, gigantic.",
-                () -> s.bigFabled, v -> s.bigFabled = v);
-        toggle("trophy catches", "trophy fish get the moment.",
-                () -> s.bigTrophy, v -> s.bigTrophy = v);
-        toggle("mythical catches", "mythical fish get the moment.",
-                () -> s.bigMythical, v -> s.bigMythical = v);
-        toggle("gigantic catches", "gigantic fish get the moment. with a full inventory the size is not known, so they get none.",
-                () -> s.bigGigantic, v -> s.bigGigantic = v);
-        toggle("edge glow", "a soft glow in the fish's colour that fades in and out at the edges of the screen.",
-                () -> s.bigGlow, v -> s.bigGlow = v);
-        slider("edge glow strength", "how strong the edge glow gets at its peak.", 5, 100, 5, "%",
-                () -> s.bigGlowOpacity, v -> s.bigGlowOpacity = (int) Math.round(v));
-        toggle("title shine", "one light band sweeps across the name on the catch title. needs the catch title on.",
-                () -> s.bigShine, v -> s.bigShine = v);
-        toggle("big catch sound", "a sound for each kind: a deep one for fabled, a bell chord for trophy, level up for mythical, an amethyst chime for gigantic.",
-                () -> s.bigSound, v -> s.bigSound = v);
         header("rare drops", "prismarine_shard");
         toggle("rare drops", "your own pet drops and rare catches (shards, lightning in a bottle, infusion capsules, prospecting amulets, bigfoot items) show a title, pop their item in the totem animation and play a sound. these are built in, not triggers. other players drops never show.",
                 () -> s.rareDrops, v -> s.rareDrops = v);
@@ -776,12 +580,6 @@ public final class SettingsPages {
             dropToggle(r, "totem pop", s.dropPopOff);
             dropToggle(r, "sound", s.dropSoundOff);
         }
-        header("chummer", "cod_bucket");
-        toggle("chummer range ring", "draws a thin ring on the ground at the range of every placed chummer your client can see, 20 blocks out. read from the chummer's hologram, not from chat.",
-                () -> s.chummerRing, v -> s.chummerRing = v);
-        main();
-        color("ring colour", "the colour of the chummer range ring.",
-                () -> s.chummerRingColor, v -> s.chummerRingColor = v);
     }
 
     private void chatPage() {
@@ -792,15 +590,6 @@ public final class SettingsPages {
                 () -> s.hideEmptyChat, v -> s.hideEmptyChat = v);
         toggle("hide huds behind chat", "huds that would sit under the chat, a chat box or the player list are hidden while they overlap. off by default.",
                 () -> s.hideBehindChat, v -> s.hideBehindChat = v);
-        header("dry streaks", "dried_kelp");
-        for (dev.landofif.tacklebox.chat.DryStreaks.Kind k : dev.landofif.tacklebox.chat.DryStreaks.KINDS) {
-            toggle("dry streak: " + k.label(), "a chat line when you get " + k.desc() + ", saying how many catches it took. only you see it.",
-                    () -> s.dryOn.contains(k.key()), v -> {
-                        if (v) s.dryOn.add(k.key());
-                        else s.dryOn.remove(k.key());
-                    });
-        }
-        link("dry streak texts", "what each dry streak line says, with %item% and %streak%.", DryStreakScreen::new);
     }
 
     private void worldPage() {
@@ -809,8 +598,6 @@ public final class SettingsPages {
                 () -> s.hideOwnNametag, v -> s.hideOwnNametag = v);
         toggle("hide all nametags", "hides every players nametag, the servers and the vanilla one.",
                 () -> s.hideAllNametags, v -> s.hideAllNametags = v);
-        toggle("short rank tags", "draws rank tags like admiral, captain and staff as a small box with one letter, in chat, the tab list and nametags. admirals keep their own colours.",
-                () -> s.shortRankTags, v -> s.shortRankTags = v);
         header("clutter", "cobweb");
         toggle("hide xp popups", "hides the +66xp line above the hotbar after a catch.",
                 () -> s.hideXpPopups, v -> s.hideXpPopups = v);
@@ -860,7 +647,6 @@ public final class SettingsPages {
         tool("word swaps", "feather", "", WordSwapScreen::new);
         tool("bait picker", "wheat_seeds", "", BaitScreen::new);
         tool("power", "blaze_powder", "", PowerScreen::new);
-        tool("pet prices", "emerald", "what pets sell for between players, by rating and rarity, from the community's pet price sheet. downloaded at most once a day.", PetPricesScreen::new);
         tool("bobber timer", "repeater", "", BobberScreen::new);
         tool("viewmodel", "iron_sword", "", ViewmodelScreen::new);
         tool("move huds", "lead", "", dev.landofif.tacklebox.hud.HudMover::new);

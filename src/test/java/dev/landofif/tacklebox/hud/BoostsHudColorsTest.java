@@ -1,7 +1,7 @@
 package dev.landofif.tacklebox.hud;
 
 import dev.landofif.tacklebox.TackleboxSettings;
-import dev.landofif.tacklebox.display.ChummerRing;
+import dev.landofif.tacklebox.display.Chummers;
 import dev.landofif.tacklebox.util.ChatColors;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
@@ -174,10 +174,10 @@ class BoostsHudColorsTest {
 
     @Test
     void chummerFromItsHologramInTheHologramGreenOwnerWhite() throws ReflectiveOperationException {
-        // only ChummerRing.tick fills the list, from the world's text displays
-        java.lang.reflect.Field detected = ChummerRing.class.getDeclaredField("detected");
+        // only Chummers.tick fills the list, from the world's text displays
+        java.lang.reflect.Field detected = Chummers.class.getDeclaredField("detected");
         detected.setAccessible(true);
-        detected.set(null, List.of(new ChummerRing.Detected("meowfih", 75, System.currentTimeMillis() + 600_000)));
+        detected.set(null, List.of(new Chummers.Detected("meowfih", 75, System.currentTimeMillis() + 600_000)));
         try {
             BoostsHud.Row r = row("chummer +75");
             assertNotNull(r);

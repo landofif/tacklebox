@@ -2,23 +2,10 @@ package dev.landofif.tacklebox.display;
 
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** The square rarity mark is 14x14 around the item, so neighbouring squares keep a gap. */
+/** The rarity colours behind the items of the vault overview. */
 class FoeRarityTest {
-    @Test
-    void squareIsCentredOnTheItem() {
-        assertArrayEquals(new int[]{11, 21, 25, 35}, Rarity.markSquare(10, 20));
-    }
-
-    @Test
-    void neighbouringSquaresKeepAGap() {
-        // chest slots are 18 pixels apart, both ways
-        assertEquals(4, Rarity.markSquare(26, 18)[0] - Rarity.markSquare(8, 18)[2]);
-        assertEquals(4, Rarity.markSquare(8, 36)[1] - Rarity.markSquare(8, 18)[3]);
-    }
-
     @Test
     void rarityIdsGiveTheServersColours() {
         assertEquals(0xFFFFFF, Rarity.color("common"));

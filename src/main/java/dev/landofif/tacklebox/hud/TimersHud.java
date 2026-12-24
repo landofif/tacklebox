@@ -1,33 +1,24 @@
 package dev.landofif.tacklebox.hud;
 
-import dev.landofif.tacklebox.TackleboxSettings;
 import dev.landofif.tacklebox.display.SoundQueue;
 import dev.landofif.tacklebox.display.TitleOverlay;
 import dev.landofif.tacklebox.trigger.Trigger;
 import dev.landofif.tacklebox.trigger.TriggerEngine;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
 
 /**
- * The timers hud ({@link Timers} decides what it says) and the titles for a tackle shop restock and a cosmetic store reset.
- * The titles always show, whether the hud is on or not.
+ * The titles for a tackle shop restock and a cosmetic store reset ({@link Timers} decides when). They always show.
  */
 public final class TimersHud {
     private static int ticks;
 
     private TimersHud() {}
 
-    /** A restock line gives its title, a vote line counts a vote. {@code s} is the normalized line; true when something is to be saved. */
-    public static boolean onChat(String s, long now) {
+    /** A restock line gives its title. {@code s} is the normalized line. */
+    public static void onChat(String s) {
         if (Timers.restockLine(s)) {
             show(Timers.restocked());
-            return false;
         }
-        if (Timers.voteLine(s)) {
-            Timers.addVote(TackleboxSettings.get().votes, now);
-            return true;
-        }
-        return false;
     }
 
     /** Twice a second: the title when the cosmetic store resets. */
@@ -54,17 +45,5 @@ public final class TimersHud {
         Trigger.SoundSettings sound = new Trigger.SoundSettings();
         sound.soundId = "minecraft:block.note_block.chime";
         SoundQueue.play(sound);
-    }
-
-    public static void renderHud(DrawContext ctx) {
-        if (TackleboxSettings.get().timersHud.on && TriggerEngine.isOnFishOnMc()) {
-            draw(ctx);
-        }
-    }
-
-    /** Draws the hud at its saved spot and returns {x, y, w, h}. */
-    public static int[] draw(DrawContext ctx) {
-        TackleboxSettings s = TackleboxSettings.get();
-        return TextHud.draw(ctx, s.timersHud, "timers", Timers.rows(System.currentTimeMillis(), s.votes, s.timersVotes, ServerHud::clock));
     }
 }

@@ -10,7 +10,6 @@ import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Tacklebox stands alone: no mixin, class lookup, texture or mod entry reaches into foecollab. */
 class NoFoeCollabIntegrationTest {
@@ -36,14 +35,5 @@ class NoFoeCollabIntegrationTest {
         }
         assertFalse(Files.exists(SRC.resolve("java/dev/landofif/tacklebox/compat")));
         assertFalse(Files.exists(SRC.resolve("java/dev/landofif/tacklebox/foemixin")));
-    }
-
-    @Test
-    void theOldEquipmentLookBecomesTheModsOwn() {
-        TackleboxSettings s = new com.google.gson.Gson().fromJson("{\"equipLook\": \"DEFAULT\", \"lookVersion\": 1}", TackleboxSettings.class);
-        s.sanitize();
-        assertEquals(TackleboxSettings.BoxLook.HYPR, s.equipLook);
-        assertEquals(s.equipSpacing, s.equipPitch());
-        assertTrue(s.equipSpacing >= 16 && s.equipSpacing <= 26);
     }
 }

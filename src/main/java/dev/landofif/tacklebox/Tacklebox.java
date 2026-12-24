@@ -90,8 +90,7 @@ public final class Tacklebox implements ClientModInitializer {
             LOGGER.error("Could not back up config/{}", MOD_ID, e);
         }
         dev.landofif.tacklebox.menu.FishMenu.register();
-        dev.landofif.tacklebox.display.TooltipScroll.register(); // before the page wheel: a tall tooltip takes the wheel first
-        dev.landofif.tacklebox.menu.MenuPages.register();
+        dev.landofif.tacklebox.display.TooltipScroll.register();
         dev.landofif.tacklebox.menu.Vaults.register();
         dev.landofif.tacklebox.menu.VaultButtons.register();
         dev.landofif.tacklebox.screen.InvButtonOverlay.register();
@@ -108,8 +107,6 @@ public final class Tacklebox implements ClientModInitializer {
         dev.landofif.tacklebox.hud.CommunityGoal.restore(cs.communityCurrent, cs.communityGoal, cs.communityMine);
         dev.landofif.tacklebox.hud.NowPlaying.start();
         dev.landofif.tacklebox.display.FlatLeaves.register();
-        dev.landofif.tacklebox.display.ChummerRing.register();
-        dev.landofif.tacklebox.display.WaterRingRenderer.register();
         dev.landofif.tacklebox.display.ScreenshotPreview.register();
 
         ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> {
@@ -125,21 +122,7 @@ public final class Tacklebox implements ClientModInitializer {
                 if (dev.landofif.tacklebox.hud.EventHud.onChat(dev.landofif.tacklebox.trigger.Matcher.normalize(message.getString()), System.currentTimeMillis())) {
                     TackleboxSettings.save();
                 }
-                if (dev.landofif.tacklebox.hud.TimersHud.onChat(dev.landofif.tacklebox.trigger.Matcher.normalize(message.getString()), System.currentTimeMillis())) {
-                    TackleboxSettings.save();
-                }
-                if (dev.landofif.tacklebox.hud.GearWarning.onChat(dev.landofif.tacklebox.trigger.Matcher.normalize(message.getString()))) {
-                    TackleboxSettings.save();
-                }
-                if (dev.landofif.tacklebox.hud.FishStatsHud.onChat(dev.landofif.tacklebox.trigger.Matcher.normalize(message.getString()))) {
-                    TackleboxSettings.save();
-                }
-                if (dev.landofif.tacklebox.chat.DryStreakChat.onChat(dev.landofif.tacklebox.trigger.Matcher.normalize(message.getString()), System.currentTimeMillis())) {
-                    TackleboxSettings.save();
-                }
-            }
-            if (!overlay && dev.landofif.tacklebox.hud.MiniEventHud.onChat(message, System.currentTimeMillis())) {
-                return false; // the answer to the mod's own quiet /minievent
+                dev.landofif.tacklebox.hud.TimersHud.onChat(dev.landofif.tacklebox.trigger.Matcher.normalize(message.getString()));
             }
             boolean show = TriggerEngine.onGameMessage(message, overlay);
             return show && (overlay || ChatTweaks.allow(message));
@@ -202,12 +185,8 @@ public final class Tacklebox implements ClientModInitializer {
             TackleboxSettings.save(); // what the quests left hud learned
             dev.landofif.tacklebox.hud.ServerHud.reset();
             dev.landofif.tacklebox.hud.BoostsHud.reset();
-            dev.landofif.tacklebox.display.ChummerRing.reset();
-            dev.landofif.tacklebox.display.WaterRings.reset();
+            dev.landofif.tacklebox.display.Chummers.reset();
             dev.landofif.tacklebox.input.FishKey.reset();
-            dev.landofif.tacklebox.chat.DryStreaks.reset();
-            dev.landofif.tacklebox.hud.GearCheck.reset();
-            dev.landofif.tacklebox.hud.MiniEvent.reset();
         });
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
             dev.landofif.tacklebox.chat.ChatRestore.stopping(client);
@@ -222,30 +201,15 @@ public final class Tacklebox implements ClientModInitializer {
                 return;
             }
             XpEstimate.renderHud(context);
-            dev.landofif.tacklebox.hud.LevelBars.renderHud(context);
-            dev.landofif.tacklebox.hud.EquipmentRow.renderHud(context);
             dev.landofif.tacklebox.hud.ServerHud.renderHud(context);
             dev.landofif.tacklebox.hud.BoostsHud.renderHud(context);
-            dev.landofif.tacklebox.hud.EventHud.renderHud(context);
             dev.landofif.tacklebox.hud.CryptidHud.renderHud(context);
-            dev.landofif.tacklebox.hud.TimersHud.renderHud(context);
-            dev.landofif.tacklebox.hud.FishStatsHud.renderHud(context);
-            dev.landofif.tacklebox.hud.GearWarning.renderHud(context);
-            dev.landofif.tacklebox.hud.MiniEventHud.renderHud(context);
             dev.landofif.tacklebox.hud.InventoryHud.renderHud(context);
             dev.landofif.tacklebox.hud.SlotsLeft.renderHud(context);
             dev.landofif.tacklebox.hud.NowPlaying.renderHud(context);
             dev.landofif.tacklebox.display.BobberTimer.renderHud(context);
-            dev.landofif.tacklebox.display.CatchTitle.renderHud(context);
         });
-        // the big catch edge glow: over the vanilla overlays (vignette, pumpkin), under the crosshair, hotbar and titles
         dev.landofif.tacklebox.display.StatusBars.register();
-        HudElementRegistry.attachElementAfter(net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.MISC_OVERLAYS,
-                Identifier.of(MOD_ID, "big_catch_glow"), (context, tickCounter) -> {
-                    if (!MinecraftClient.getInstance().options.hudHidden) {
-                        dev.landofif.tacklebox.display.BigCatch.renderHud(context);
-                    }
-                });
         HudElementRegistry.attachElementAfter(net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.CHAT,
                 Identifier.of(MOD_ID, "chat_boxes"), (context, tickCounter) -> {
                     if (!dev.landofif.tacklebox.hud.HudMover.isMover(MinecraftClient.getInstance().currentScreen)) { // it draws the boxes itself
@@ -283,19 +247,13 @@ public final class Tacklebox implements ClientModInitializer {
             ServerInfo.tick(client);
             XpEstimate.tick(client);
             dev.landofif.tacklebox.display.BobberTimer.tick(client);
-            dev.landofif.tacklebox.display.WaterRingRenderer.tick(client); // after the bobber timer, which resets the countdown
             dev.landofif.tacklebox.display.RodIdle.tick(client);
             dev.landofif.tacklebox.hud.CryptidHud.tick(client);
             dev.landofif.tacklebox.hud.TimersHud.tick(client);
-            dev.landofif.tacklebox.hud.FishStatsHud.tick(client);
-            dev.landofif.tacklebox.chat.DryStreakChat.tick(client);
-            dev.landofif.tacklebox.hud.GearWarning.tick(client);
-            dev.landofif.tacklebox.hud.MiniEventHud.tick(client);
-            dev.landofif.tacklebox.hud.EquipmentRow.tick(client);
             dev.landofif.tacklebox.display.PetHeads.tick(client);
             dev.landofif.tacklebox.display.PetRating.tick(client);
             dev.landofif.tacklebox.display.TotemPop.tick(client);
-            dev.landofif.tacklebox.display.ChummerRing.tick(client);
+            dev.landofif.tacklebox.display.Chummers.tick(client);
             dev.landofif.tacklebox.input.KeyCommands.tick(client);
             ChatPeek.tick(client);
             TriggerEngine.tick();
@@ -331,7 +289,6 @@ public final class Tacklebox implements ClientModInitializer {
                 .then(ClientCommandManager.literal("serverhud").executes(ctx -> open(() -> new dev.landofif.tacklebox.screen.ServerHudScreen(null))))
                 .then(ClientCommandManager.literal("bait").executes(ctx -> open(() -> new dev.landofif.tacklebox.screen.BaitScreen(null))))
                 .then(ClientCommandManager.literal("power").executes(ctx -> open(() -> new dev.landofif.tacklebox.screen.PowerScreen(null))))
-                .then(ClientCommandManager.literal("prices").executes(ctx -> open(() -> new dev.landofif.tacklebox.screen.PetPricesScreen(null))))
                 .then(ClientCommandManager.literal("chat").executes(ctx -> open(() -> new ChatFilterScreen(null))))
                 .then(ClientCommandManager.literal("debug")
                         .then(ClientCommandManager.literal("displays").executes(ctx -> dev.landofif.tacklebox.display.DebugDump.toggleDisplays()))
@@ -341,8 +298,6 @@ public final class Tacklebox implements ClientModInitializer {
                                 .then(ClientCommandManager.argument("radius", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 64))
                                         .executes(ctx -> dev.landofif.tacklebox.display.DebugDump.entities(
                                                 com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "radius"))))))
-                .then(ClientCommandManager.literal("stats")
-                        .then(ClientCommandManager.literal("reset").executes(ctx -> dev.landofif.tacklebox.hud.FishStatsHud.reset())))
                 .then(ClientCommandManager.literal("move").executes(ctx -> open(() -> new dev.landofif.tacklebox.hud.HudMover(null))));
     }
 

@@ -9,7 +9,6 @@ luna plays with FOE+ (itshaxr/FOE-Plus, mod id `fishonmcextras`) installed next 
 - FOE+ replaces the vanilla `HOTBAR` hud element and adds its own after `CROSSHAIR` and `EXPERIENCE_LEVEL`. FOE+ rewrites chat lines at `HEAD` of `ChatHud.addMessage` (short rarity badges), so tacklebox sees its version of a line.
 - FOE+ adds its own chat lines in the middle of a multi-line server message: `[FOE+] FABLED CAUGHT Cape Cod · by cnoble` comes between `FABLED FISH EVENT` and `Caught by cnoble` (log of 2026-12-22, FOE+ 1.1.16). Never expect the next line of a server message to follow directly.
 - FOE+ silently opens menus for its own refreshes (`/contest`, quests, events, mini event, community) and cancels those screen packets, so tacklebox never sees them.
-- Rank tags: tacklebox reads tags FOE+ already shortened (`fishonmcextras:tags` font), see `display/rank-tags.md`.
 
 ## FOE+'s inventory buttons are hidden
 
@@ -30,29 +29,40 @@ Tacklebox's own widgets there (command buttons, the item search) implement `FoeP
 
 FOE+ still draws the open drawer's backing and "You have no custom buttons" itself, so the drawer is also closed in FOE+'s saved button data, and `showSearchBar` is off in its config (that one setting covers its bars on the inventory, chests, vaults, auction house and tackle box; tacklebox's item search replaces them, `menus/item-search.md`).
 
-## Features that exist in both
+## What FOE+ does, tacklebox does not
 
-These are doubled when both are on. In meowfih the FOE+ side was switched off on 2026-12-16 (backup of its config in `config/fishonmcextras-backup-2026-12-16-before-tacklebox/`):
+On 2026-12-24 luna asked to remove everything FOE+ has too: "keep bobber timer and wardrobe, the rest can go", plus tacklebox's own replacements for FOE+ features. Don't build these again unless luna asks.
 
-| Tacklebox | FOE+ setting switched off |
+| Removed from tacklebox | FOE+ setting that shows its own |
 |---|---|
-| Bobber timer | `renderer_config` `showBobberTimer` |
 | Water rings | `renderer_config` `waterRingsOn` |
-| Rarity circles | `renderer_config` `showRarityMarker` |
+| Rarity circles (not the ones in the vault overview) | `renderer_config` `showRarityMarker` |
 | Lure and bait uses | `renderer_config` `showStackCountOnBait` |
 | Bobber skins | `renderer_config` `showNewFishingHook` |
-| Rank tags | `renderer_config` `cleanTabListTags` |
+| Short rank tags | `renderer_config` `cleanTabListTags` |
 | Level bars | `hud_config` `foeXpBars` |
 | Hotbar look, equipment row | `hud_config` `showHotbarElement`, `showFoeRHotbar`, `showEquipmentBar` |
 | Big catch moment | `hud_config` `bigCatchOn` |
-| Catch title, rare drop titles | `hud_config` `showCatchPopup`, `showPetPopup` |
-| Chummer range ring | `hud_config` `showChummerPanel` |
-| Presets wardrobe | `main_config` `presetsPanel` |
+| Catch title | `hud_config` `showCatchPopup` |
+| Chummer range wall | `hud_config` `showChummerPanel` |
 | Mouse wheel page turning | `keybinding_config` `scrollWheelScrolling` |
+| Travel map, pet prices, timers hud, mini event hud, event hud, fish stats hud, dry streak messages, wrong pet and armor warning | in FOE+'s own settings; names not checked yet |
+
+In meowfih these FOE+ settings were switched off on 2026-12-16 while tacklebox had its own (backup of the config before that: `config/fishonmcextras-backup-2026-12-16-before-tacklebox/`). They have to go back on now, with the game closed (FOE+ saves its config while the game runs) or in its own settings screen. Not done yet.
+
+Old settings of the removed features are ignored; a copy of the file is kept once, see `backups.md`.
+
+## Kept in both
+
+| Tacklebox | FOE+ setting that stays off |
+|---|---|
+| Bobber timer | `renderer_config` `showBobberTimer` |
+| Presets wardrobe | `main_config` `presetsPanel` |
 | Item search | `inventory_config` `showSearchBar` (config/fishonmcextras/inventory_config.json) |
+| Command buttons | hidden by `hideFoePlusButtons`, above |
+| Bait sort | both work, on different keys (tacklebox R, FOE+ B) |
+| Rare drop titles | `hud_config` `showPetPopup` (off since 2026-12-16) |
 
-Keys: the fish key and FOE+'s hold-to-inspect were both left shift; FOE+'s inspect moved to left alt. Bait sort is in both (tacklebox R, FOE+ B), on different keys.
+Keys: the fish key and FOE+'s hold-to-inspect were both left shift; FOE+'s inspect moved to left alt.
 
-FOE+ saves its config while the game runs, so change these with the game closed, or in its own settings screen.
-
-Not run in game yet: start meowfih, check the bobber skin and line colour, the bite title hiding, the hotbar, the catch title and that FOE+'s own panels still work.
+Not run in game yet: start meowfih, check your line colour with FOE+'s bobber, the bite title hiding, and that FOE+'s own panels show again.

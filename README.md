@@ -4,14 +4,14 @@ client side fabric mod for **fishonmc** (minecraft 1.21.11).
 
 needs: [fabric api](https://modrinth.com/mod/fabric-api). [mod menu](https://modrinth.com/mod/modmenu) is optional.
 
-tacklebox doesn't need foecollab or foe-r. it reads catches and game data itself.
+tacklebox doesn't need foecollab or foe-r. it reads catches and game data itself. it runs next to foe+ and leaves out what foe+ already does (travel map, pet prices, timers, mini event and more).
 
 almost everything is off by default. turn on what you want in the settings.
 
 ## getting around
 
 - `/tacklebox` (or `/dofi`, or right shift) opens the settings: pages on the left, their groups in the middle, the settings of a group on the right, a search over everything, hover for help
-- `/tacklebox move` moves every hud, the hotbar, chat and the chat boxes. drag to move, right click to put back
+- `/tacklebox move` moves every hud, chat and the chat boxes. drag to move, right click to put back
 - `/tacklebox triggers`, `chat`, `keys`, `bobber`, `viewmodel`, `words` jump straight to one part
 - with mod menu: mods → tacklebox → configure
 
@@ -19,8 +19,6 @@ almost everything is off by default. turn on what you want in the settings.
 
 - **bait picker** (`/tacklebox bait`): the fastest quest and best bait for a place
 - **power** (`/tacklebox power`): your power by source, the cheapest next level, all places in a table
-- **pet prices** (`/tacklebox prices`): what pets sell for between players by rating and rarity, from the community's pet price sheet
-- **travel map**: `/tt`, `/travel` and `/turbotravel` as a world map. left click a place to travel, right click for its species
 - **fishonmc menu**: travel, stats, crew, event and quests as one dark panel with place tiles and bars
 - **vault overview**: all seven `/pv` vaults on one screen, with search
 - **presets wardrobe**: your armour sets on player models, click to equip
@@ -29,33 +27,25 @@ almost everything is off by default. turn on what you want in the settings.
 
 - **simple menus**: chests and your inventory as bare items, no boxes
 - **/travel and /quests marks**: frenzy place green, fabled place red; after a quest, its difficulty and tier get a green slot to start it again
-- **page wheel**: the mouse wheel turns pages in the compendium, auction house, vaults and presets
 - **chest scale**: its own gui scale for server menus
-- **short tooltips** for fish and pets, **pet profit marks** in the auction house, **rarity circles** behind items, and **tooltip scroll** for tooltips taller than the screen
+- **short tooltips** for fish and pets, **pet profit marks** in the auction house, and **tooltip scroll** for tooltips taller than the screen
 
 ## huds
 
 all huds move in `/tacklebox move`, and each has an optional title.
 
 - **bobber timer**: on the hud or over the bobber, with a bite countdown and its own bite title
-- **catch title**: the fish's picture, rarity, name, weight and length in place of the server's catch title
-- **quests left** until your next fishing and place level, and **level bars**
+- **quests left** until your next fishing and place level
 - **active boosts**: boosters, chummers, weather, moon, frenzy, fabled
-- **event** and **mini event**: points, placement and missions. the mini event hud quietly sends `/minievent` every 10 minutes and hides the answer
 - **cryptids**: where to fish for what during moons, rainbows, storms and fabled, with popups
 - **inventory** (your 27 slots on screen) and **slots left** (shows when your inventory is almost full)
-- **timers**: tackle shop restock, cosmetic store reset, today's votes
-- **wrong gear warning**: when your pet or armor doesn't fit the place you're at, and which one does
 - **server hud**: sidebar-style lines, compendium, frenzy schedule, community goal
-- **equipment row** above the hotbar, and a **hotbar** with its own look, size and spacing
 
 ## fishing and catches
 
 - **rare drops**: a title, totem pop and sound for your own pet drops and rare catches. pet titles end with the pet's rating ("+ capybara pet 93.4%")
-- **water rings** at your bobber while a fish swims in, a bigger one on the bite, and one in the rarity colour where you caught it
-- **big catch moment**: an edge glow, a light sweep and a sound for fabled, trophy, mythical and gigantic fish
-- **dry streaks**: a chat line saying how many catches a pet, shard, capsule or gigantic took
-- **rod not cast** alarm, **chummer range** ring, and **bite focus** (hyprland) to bring the game to the front on a bite
+- a title when the tackle shop restocks and when the cosmetic store resets
+- **rod not cast** alarm, and **bite focus** (umbriel) to bring the game to the front on a bite
 
 ## chat triggers
 
@@ -91,7 +81,7 @@ all huds move in `/tacklebox move`, and each has an optional title.
 these only change what you see.
 
 - **still bobber**, **smooth cast** on a laggy connection
-- **bobber skins** (ten), on your bobber or everyone's, and your own **line colour**
+- your own **line colour**
 - hide **other bobbers**, **other players' fish**, **nametags**, **xp popups**, the **block outline** and **far server displays** (for fps)
 - **particle switches**: turn off any particle type, like rain splashes
 - **flat leaves**, **black sky**, **sneak camera height**

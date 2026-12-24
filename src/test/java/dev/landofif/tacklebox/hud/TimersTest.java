@@ -4,8 +4,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -50,30 +48,5 @@ class TimersTest {
         assertTrue(Timers.restockLine("TACKLE SHOP > > Tackle items restocked! Check the Fish Pro Shop to see your selection."));
         assertFalse(Timers.restockLine("TACKLE SHOP > You have purchased Crankbait for $9K!"));
         assertFalse(Timers.restockLine("[142] someone > TACKLE SHOP > > Tackle items restocked!"));
-        assertTrue(Timers.voteLine("VOTE > You received a Standard Bait Package"));
-        assertFalse(Timers.voteLine("[93] someone > VOTE > You received a thing"));
-    }
-
-    @Test
-    void votesResetAtMidnightUtc() {
-        List<Long> votes = new ArrayList<>();
-        Timers.addVote(votes, at("2026-11-17T15:42:55Z"));
-        Timers.addVote(votes, at("2026-11-17T15:45:25Z"));
-        assertEquals(2, Timers.votes(votes, at("2026-11-17T23:59:59Z")));
-        assertEquals(0, Timers.votes(votes, at("2026-11-18T00:00:00Z")), "a new day starts at 0, not 24 hours after each vote");
-        Timers.addVote(votes, at("2026-11-18T00:01:00Z"));
-        assertEquals(1, votes.size(), "yesterday's are dropped when one is added");
-        for (int i = 0; i < 10; i++) {
-            Timers.addVote(votes, at("2026-11-18T08:00:00Z") + i);
-        }
-        assertEquals(Timers.VOTE_SITES, Timers.votes(votes, at("2026-11-18T09:00:00Z")));
-    }
-
-    @Test
-    void rows() {
-        long now = at("2026-11-15T22:00:00Z");
-        List<TextHud.Row> rows = Timers.rows(now, List.of(now - 1000), true, ms -> ms / 60_000 + "m");
-        assertEquals(List.of(new TextHud.Row("tackle shop", "60m"), new TextHud.Row("cosmetic store", "120m"), new TextHud.Row("votes", "1/7")), rows);
-        assertEquals(2, Timers.rows(now, List.of(), false, ms -> "").size());
     }
 }

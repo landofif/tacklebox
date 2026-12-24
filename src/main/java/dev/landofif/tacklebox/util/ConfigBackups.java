@@ -19,6 +19,7 @@ import java.util.zip.ZipOutputStream;
  * Restore by unzipping one into config/tacklebox while the game is closed.
  */
 public final class ConfigBackups {
+    static final String BEFORE_REMOVAL = "settings-before-foe-plus-removal.json";
     public static final int KEEP = 7;
     public static final String FOLDER = "backups";
 
@@ -83,5 +84,18 @@ public final class ConfigBackups {
         for (int i = keep; i < zips.size(); i++) {
             Files.deleteIfExists(zips.get(i));
         }
+    }
+
+    /**
+     * Settings from before 2026-12-24 still hold the fish stats, dry streak counts and hud settings of features that were removed
+     * because FOE+ has them. The next save drops those, so that file is copied once and the numbers are not lost.
+     */
+    public static boolean keepRemoved(Path settings) throws IOException {
+        Path copy = settings.resolveSibling(BEFORE_REMOVAL);
+        if (Files.exists(copy) || !Files.readString(settings).contains("\"fishStats\"")) {
+            return false;
+        }
+        Files.copy(settings, copy);
+        return true;
     }
 }

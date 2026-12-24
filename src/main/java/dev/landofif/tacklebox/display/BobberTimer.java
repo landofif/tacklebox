@@ -59,7 +59,7 @@ public final class BobberTimer {
     }
 
     /**
-     * Every particle packet. Feeds the bite countdown and the water rings' wake ({@link WaterRings}) with the fish's approach
+     * Every particle packet. Feeds the bite countdown with the fish's approach
      * particles of your own bobber: the bobber whose line to the particle is most perpendicular to its sideways speed is the
      * one that sent it ({@link OwnFish}). Returns true to drop the particle: "only my fish" is on and it swims to someone
      * else's bobber.
@@ -68,8 +68,7 @@ public final class BobberTimer {
         MinecraftClient client = MinecraftClient.getInstance();
         TackleboxSettings s = TackleboxSettings.get();
         boolean countdown = s.timerStyle == TackleboxSettings.TimerStyle.COUNTDOWN;
-        boolean water = WaterRings.wantsApproach(s); // the bite rings follow the countdown too
-        if ((!countdown && !water && !s.ownFishOnly) || !client.isOnThread() || client.world == null) {
+        if ((!countdown && !s.ownFishOnly) || !client.isOnThread() || client.world == null) {
             return false; // the handler also runs on the network thread first
         }
         if (packet.getCount() != 0 || packet.getParameters().getType() != ParticleTypes.FISHING) {
@@ -84,13 +83,9 @@ public final class BobberTimer {
         double px = packet.getX(), pz = packet.getZ();
         FishingBobberEntity mine = own(client);
         FishingBobberEntity owner = OwnFish.owner(px, pz, packet.getOffsetX(), packet.getOffsetZ(), bobbers, Entity::getX, Entity::getZ);
-        if ((countdown || water) && owner != null && owner == mine) {
-            long now = System.currentTimeMillis();
+        if (countdown && owner != null && owner == mine) {
             double dx = px - mine.getX(), dz = pz - mine.getZ();
-            BiteCountdown.onApproach(Math.sqrt(dx * dx + dz * dz), now);
-            if (water) {
-                WaterRings.onWake(px, WaterRingRenderer.waterTop(client.world, px, packet.getY(), pz), pz, now);
-            }
+            BiteCountdown.onApproach(Math.sqrt(dx * dx + dz * dz), System.currentTimeMillis());
         }
         return OwnFish.drops(s.ownFishOnly, owner, mine);
     }
@@ -103,7 +98,6 @@ public final class BobberTimer {
         }
         long now = System.currentTimeMillis();
         BiteCountdown.onBite(now);
-        WaterRings.onBite(now);
         if (!s.biteOn) {
             return false;
         }
@@ -186,7 +180,7 @@ public final class BobberTimer {
 
     /**
      * A notification {@code t} seconds into its {@code seconds} on screen: {alpha, scale, x shift, y shift}, or null once it
-     * is over. Every style but none fades out at the end. Shared with the catch title ({@link CatchTitle}).
+     * is over. Every style but none fades out at the end.
      */
     public static float[] anim(TackleboxSettings.BiteAnim anim, float t, double seconds) {
         if (t > seconds) {

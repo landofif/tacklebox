@@ -8,7 +8,7 @@ This sends a command and clicks menus for you. luna allowed it as an exception t
 
 - `menu/QuickTravel`: pure (the tests run it). Finds the place from what you typed, the place's item in the /tt menu and the teleport in the place's menu. Also holds the list of place commands.
 - `input/TravelCommand`: the client commands, and the steps that run on each tick (`Tacklebox` end tick).
-- `mixin/MinecraftClientMixin`: while a travel runs, `TravelCommand.hides` cancels any server chest screen before the travel map or menu panel can take it.
+- `mixin/MinecraftClientMixin`: while a travel runs, `TravelCommand.hides` cancels any server chest screen before the menu panel can take it.
 - `menu/FishMenu.forgetCommand`: the `/tt` the command sends doesn't count as typed, so the next chest isn't swapped.
 
 ## How it works

@@ -85,40 +85,10 @@ public final class HudMover extends Screen {
         });
         chatBox.edges(true, HudMover::chatOpen, HudMover::dragChat);
         add.add(chatBox);
-        add.add(new Box(ctx -> {
-            int w = 182 * s.hotbarScale / 100, h = 22 * s.hotbarScale / 100;
-            return new int[]{sw() / 2 - w / 2 + s.hotbarX, sh() - h + s.hotbarY, w, h};
-        }, (x, y, r) -> {
-            s.hotbarX = Math.max(-sw() / 2 + r[2] / 2, Math.min(sw() / 2 - r[2] / 2, x - (sw() / 2 - r[2] / 2)));
-            s.hotbarY = Math.max(-sh() + r[3], Math.min(0, y - (sh() - r[3])));
-        }, (step, shift) -> s.hotbarScale = Math.max(50, Math.min(200, s.hotbarScale + step * 5)), () -> {
-            s.hotbarX = 0;
-            s.hotbarY = 0;
-            s.hotbarScale = 100;
-        }));
-        add.add(new Box(ctx -> {
-            int w = 131 * s.equipScale / 100, h = 20 * s.equipScale / 100; // default place: the row above the hotbar
-            int[] off = s.equipOffset();
-            return new int[]{sw() / 2 - w / 2 + s.hotbarX + s.equipX + off[0], sh() - 28 - h + s.hotbarY + s.equipY + off[1], w, h};
-        }, (x, y, r) -> {
-            int[] off = s.equipOffset();
-            s.equipX = x - (sw() / 2 - r[2] / 2 + s.hotbarX + off[0]);
-            s.equipY = y - (sh() - 28 - r[3] + s.hotbarY + off[1]);
-        }, (step, shift) -> s.equipScale = Math.max(50, Math.min(200, s.equipScale + step * 5)), () -> {
-            s.equipX = 0;
-            s.equipY = 0;
-            s.equipScale = 100;
-        }));
         if (s.questsHud) {
             add.add(new Box(ctx -> XpEstimate.draw(ctx, true), (x, y, r) -> s.questsPos.moveTo(sw(), sh(), x, y, r[2], r[3]), (step, shift) -> s.questsScale = Math.max(50, Math.min(300, s.questsScale + step * 5)), () -> {
                 s.questsScale = 100;
                 s.questsPos = new HudPos(4, 70);
-            }));
-        }
-        if (s.levelBars) {
-            add.add(new Box(ctx -> dev.landofif.tacklebox.hud.LevelBars.draw(ctx, true), (x, y, r) -> s.levelBarsPos.moveTo(sw(), sh(), x, y, r[2], r[3]), (step, shift) -> s.levelBarsScale = Math.max(50, Math.min(300, s.levelBarsScale + step * 5)), () -> {
-                s.levelBarsScale = 100;
-                s.levelBarsPos = new HudPos(4, 40);
             }));
         }
         if (s.boostsHud) {
@@ -127,22 +97,12 @@ public final class HudMover extends Screen {
                 s.boostsPos = new HudPos(182, 70);
             }));
         }
-        if (s.eventHud) {
-            add.add(new Box(ctx -> dev.landofif.tacklebox.hud.EventHud.draw(ctx, true), (x, y, r) -> s.eventPos.moveTo(sw(), sh(), x, y, r[2], r[3]), (step, shift) -> s.eventScale = Math.max(50, Math.min(300, s.eventScale + step * 5)), () -> {
-                s.eventScale = 100;
-                s.eventPos = new HudPos(360, 70);
-            }));
-        }
         if (s.cryptidHud) {
             add.add(new Box(ctx -> dev.landofif.tacklebox.hud.CryptidHud.draw(ctx, true), (x, y, r) -> s.cryptidPos.moveTo(sw(), sh(), x, y, r[2], r[3]), (step, shift) -> s.cryptidScale = Math.max(50, Math.min(300, s.cryptidScale + step * 5)), () -> {
                 s.cryptidScale = 100;
                 s.cryptidPos = new HudPos(360, 150);
             }));
         }
-        spot(add, s.timersHud, dev.landofif.tacklebox.hud.TimersHud::draw);
-        spot(add, s.fishStatsHud, dev.landofif.tacklebox.hud.FishStatsHud::draw);
-        spot(add, s.gearHud, ctx -> dev.landofif.tacklebox.hud.GearWarning.draw(ctx, true));
-        spot(add, s.miniEventHud, ctx -> dev.landofif.tacklebox.hud.MiniEventHud.draw(ctx, true));
         spot(add, s.inventoryHud, dev.landofif.tacklebox.hud.InventoryHud::draw);
         spot(add, s.slotsLeftHud, ctx -> dev.landofif.tacklebox.hud.SlotsLeft.draw(ctx, true));
         if (s.nowPlaying) {
@@ -175,16 +135,6 @@ public final class HudMover extends Screen {
                 s.biteX = 50;
                 s.biteY = 40;
                 s.biteSize = 250;
-            }));
-        }
-        if (s.catchTitle) {
-            add.add(new Box(ctx -> dev.landofif.tacklebox.display.CatchTitle.draw(ctx, true), (x, y, r) -> {
-                s.catchX = Math.max(0, Math.min(100, (x + r[2] / 2.0) * 100 / Math.max(1, sw()))); // its middle sideways, its top downwards
-                s.catchY = Math.max(0, Math.min(100, y * 100.0 / Math.max(1, sh())));
-            }, (step, shift) -> s.catchScale = Math.max(50, Math.min(400, s.catchScale + step * 10)), () -> {
-                s.catchX = 50;
-                s.catchY = 25;
-                s.catchScale = 100;
             }));
         }
         for (ChatBox box : s.chatBoxes) {

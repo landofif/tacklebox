@@ -34,11 +34,10 @@ class SettingsTilesIntegrationTest {
         List<Page> pages = SettingsPages.build();
         assertEquals(List.of("accent", "pause menu", "hotbar"), groups(pages, "look"));
         assertEquals(List.of("menus", "presets", "chest menus", "vaults", "tooltips"), groups(pages, "menus"));
-        assertEquals(List.of("quests left", "level progress", "active boosts", "event", "mini event", "cryptids", "timers", "fish stats", "wrong gear",
-                "server hud", "now playing"), groups(pages, "huds"));
-        assertEquals(List.of("equipment", "inventory hud", "slots left", "command buttons", "item search", "foe+ buttons"), groups(pages, "inventory"));
-        assertEquals(List.of("bobber", "skin", "line", "water", "catch title", "big catches", "rare drops", "chummer"), groups(pages, "fishing"));
-        assertEquals(List.of("chat", "dry streaks"), groups(pages, "chat"));
+        assertEquals(List.of("quests left", "active boosts", "cryptids", "server hud", "now playing"), groups(pages, "huds"));
+        assertEquals(List.of("inventory hud", "slots left", "command buttons", "item search", "foe+ buttons"), groups(pages, "inventory"));
+        assertEquals(List.of("bobber", "line", "rare drops"), groups(pages, "fishing"));
+        assertEquals(List.of("chat"), groups(pages, "chat"));
         assertEquals(List.of("nametags", "clutter", "crowds", "lag", "server pack", "screenshots"), groups(pages, "world"));
     }
 
@@ -68,13 +67,12 @@ class SettingsTilesIntegrationTest {
             }
         }
         // settings that used to sit on other pages, by the names they always had
-        for (String name : List.of("accent colour", "ask before disconnect", "hotbar look", "box outline colour", "box fill opacity",
-                "fishonmc menu", "travel map", "equipment hud", "inventory hud", "slots left hud", "catch title", "rare drops",
-                "chummer range ring", "hide login messages", "dry streak texts", "wrong gear warning", "mini event hud",
-                "screenshot preview", "pet prices", "move huds")) {
+        for (String name : List.of("accent colour", "ask before disconnect", "scroll hotbar with wheel", "fishonmc menu", "presets screen", "item search",
+                "hide foe+ buttons", "inventory hud", "slots left hud", "rare drops", "hide login messages", "screenshot preview",
+                "bobber timer", "move huds")) {
             assertTrue(names.contains(name), name);
         }
-        assertTrue(n >= 150, "only " + n + " settings");
+        assertTrue(n >= 115, "only " + n + " settings");
     }
 
     @Test
@@ -114,13 +112,10 @@ class SettingsTilesIntegrationTest {
         for (String t : groups(pages, "huds")) {
             assertNotNull(tile(pages, "huds", t).main(), t);
         }
-        assertEquals("equipment hud", tile(pages, "inventory", "equipment").main().name);
         assertEquals("inventory hud", tile(pages, "inventory", "inventory hud").main().name);
         assertEquals("slots left hud", tile(pages, "inventory", "slots left").main().name);
         assertEquals("command buttons", tile(pages, "inventory", "command buttons").main().name);
-        assertEquals("catch title", tile(pages, "fishing", "catch title").main().name);
-        assertEquals("water rings", tile(pages, "fishing", "water").main().name);
-        assertEquals("big catch moment", tile(pages, "fishing", "big catches").main().name);
+        assertEquals("custom line colour", tile(pages, "fishing", "line").main().name);
         assertNull(tile(pages, "look", "hotbar").main(), "the hotbar has no on/off");
     }
 }

@@ -65,7 +65,7 @@ The server pushes a resource pack; most UI is bitmap-font glyphs in the Unicode 
 | `U+F102` | Spooky (event variant) | 2E2E8F |
 | `U+F179` | Frozen (event variant) | 7FB0E7 |
 | `U+F032` / `U+F031` / `U+F030` / `U+F029` / `U+F028` | Ranks: Angler / Sailor / Mariner / Captain / Admiral | 20BBD7 / 96F564 / 66F8AE / FCA307 / AE5AF6 |
-| `U+F210` x45 + `U+F209` | Admiral since 2026-12: 45 tinted 1 px columns (each followed by `U+EEE1`), `U+EEE6 EEE4 EEE3 EEE1`, then the tinted word; colours are the player's choice (`display/rank-tags.md`) | per player |
+| `U+F210` x45 + `U+F209` | Admiral since 2026-12: 45 tinted 1 px columns (each followed by `U+EEE1`), `U+EEE6 EEE4 EEE3 EEE1`, then the tinted word; colours are the player's choice | per player |
 | `U+F024` Staff, `U+F026` Designer, `U+F027` Builder, `U+F023` Manager, `U+F022` Admin, `U+F021` Owner, `U+F088` Community Manager | Staff ranks | |
 | `U+F039` | Marker in the time/weather boss bar | |
 | `U+F00C` | Credits icon in scoreboard | |
@@ -146,7 +146,7 @@ Hook via Fabric `ClientReceiveMessageEvents.ALLOW_GAME` (observe/suppress) and `
 **Boosters and chummers** (from luna's logs, checked 2026-10-09)
 - `/active` (seen 2026-10-29) answers with one plain line per running booster, no header: `Global <type> Booster » 2x activated by <name> with 45m 47s remaining. Use /tipall to gain an extra 500 XP and $500!` (types seen: Money, XP, Luck, Scale, Event). The reply with no booster running is not known yet.
 - `BOOSTER » <name> has activated a Global <Luck|Scale|Money|XP> Booster » 2x for 30m! (/tipall)`; lengths seen: 30m, 60m. One player can activate several at once and several players can run the same type. Ends with `BOOSTER » Global <type> Booster from <name> has expired!`, exactly the announced length after the activation line (20:09:02 to 20:39:02). Global: nothing repeats them when you join.
-- `CHUMMER » <name> activated a <rarity glyph> Chummer. (+75 Bite Speed)` (+75 common, +130 rare, +180 epic, +250 legendary, +375 mythical seen); no length in the line, the item says `Lasts for 15 minutes` (`timer:15.0f` for every rarity). Ends with `CHUMMER » Chummer has run out of stock.`, 15:14 to 15:23 after the activation line in the 2026-10-09 logs, 15:00 to 15:06 (mostly exactly 15:00) in the logs from 2026-10-10 on. Range: new chummers reach 20 blocks, about year-old ones 10 (only in the item lore, not in `custom_data`); see `huds/chummer-range.md`. Other lines: `CHUMMER > Place the Chummer on a block.` (using the item needs a block click) and `CHUMMER > There is already a Chummer activated nearby.` Activations often come seconds after a run out line, so they seem to queue.
+- `CHUMMER » <name> activated a <rarity glyph> Chummer. (+75 Bite Speed)` (+75 common, +130 rare, +180 epic, +250 legendary, +375 mythical seen); no length in the line, the item says `Lasts for 15 minutes` (`timer:15.0f` for every rarity). Ends with `CHUMMER » Chummer has run out of stock.`, 15:14 to 15:23 after the activation line in the 2026-10-09 logs, 15:00 to 15:06 (mostly exactly 15:00) in the logs from 2026-10-10 on. Range: new chummers reach 20 blocks, about year-old ones 10 (only in the item lore, not in `custom_data`); see `huds/chummers.md`. Other lines: `CHUMMER > Place the Chummer on a block.` (using the item needs a block click) and `CHUMMER > There is already a Chummer activated nearby.` Activations often come seconds after a run out line, so they seem to queue.
 - Event lengths measured from start to end lines (single digits of samples): Rain Shower ~9 min, Thunderstorm ~11 min, Gold Rush ~15 min, Blooming Oasis ~15.5 min. The end lines say it, so the mod shows no countdown for them.
 - Moon lines carry the bonus: `BLUE MOON » A Blue Moon has risen. (5x Fishing XP)`, `SUPER MOON » ... (+150 Reel Speed)`, `FULL MOON » ... (+120 Bite Speed)`, `BLOOD MOON » ... (+120 Bite Speed)`; ends `The <X> Moon has set.`
 
@@ -158,7 +158,25 @@ Hook via Fabric `ClientReceiveMessageEvents.ALLOW_GAME` (observe/suppress) and `
 - More prefixes seen: `REACTIONS`, `BOOSTER`, `VOTE`, `TIP` (`You tipped <name>! + 500xp | $500`), `LOCATION` (`Lake Biwa gained 4.17K xp`), `TP`, `PURCHASE!`, `CHUMMER` (`<name> activated a <glyph> Chummer. (+75 Bite Speed)`), `CONTESTS` (`0.2lb → 0.43lb (+0.24lb)`), `NOTIFICATION`, `TRAILS`, `HATS`, `ROD PARTS`, `ARTISAN`, `MANUFACTURER`, `PAY`, `TRADE`, `TPA`, `AUCTION HOUSE`, `<LOCATION> MINI EVENT` (message starts with a newline), and FOECollab's own `FOE » You went <n> fish dry before catching a ...`.
 - Gameplay logs to grep for more: `/home/luna/.local/share/PrismLauncher/instances/fishonmc-dev/minecraft/logs/` (luna offered them, 2026-10-03).
 
-**Mini event** (luna's logs 2026-11): the `/minievent` answer, mission lines and `MISSION COMPLETE` blocks are written down in `huds/mini-event.md`.
+**Mini event** (luna's logs 2026-11): the `/minievent` answer, mission lines and `MISSION COMPLETE` blocks look like this. One chat message each; a mission is one message of two lines:
+
+```
+MED SEA MINI EVENT » Ends in 2d 1h 13m 26s
+Daily missions reroll in 18h 13m 26s
+ - 🎣 Mediterranean Sea  
+    ┗ (59/100) ∞ x25
+ - 🎣 Mediterranean Sea ɢɪɢᴀɴᴛɪᴄ  ✔
+    ┗ (2/2) One Timer
+ - 🎣 Mediterranean Sea <U+F041>  
+    ┗ (0/1) One Timer
+ - 🎣 Mediterranean Sea Rays  
+    ┗ (16/18) Daily
+```
+
+- Marks: `∞ xN` (repeats, N times done), `One Timer`, `Daily`. `✔` after the name when done. Zero units are left out of the times (`2d 4h 54s`).
+- A variant is the pack's badge glyph in the name (`U+F041` albino, `F042` melanistic, `F043` trophy), gigantic is in small capitals. `Matcher.normalize` would drop the glyphs, so the raw message is parsed. Two missions can have the same name (`Mediterranean Sea` repeating and daily), so a mission is told by name and mark.
+- A finished mission comes as `\n<EVENT> MINI EVENT » MISSION COMPLETE`, then the mission's message with its new count (`(0/100) ∞ x7`), then the reward (` + 1x Mediterranean Shard`). Other lines: `... » You have completed every Mini Event Mission in the Mediterranean today!`, `KENAI MINI EVENT » Mini Event missions are now available. (/minievent)`.
+
 
 **Other**
 - `SELL » You just earned $38.48K from selling your fish!` (money earned per sell; good stat)
@@ -260,6 +278,30 @@ Player level and progress = vanilla `experienceLevel` / `experienceProgress` (Fi
 | crewisland | Crew Island | - | - | |
 
 Spawn hub bounding box: x 95..145, z −58..38 (treated as Cypress Lake).
+
+### Pet and climate per location
+
+The pet that belongs to each place and the climate its armor needs (from FOE+'s and FOECollab's tables). A worn armor piece's custom_data `name` holds its climate id, a pet item's custom_data `pet` its pet.
+
+| Location | Pet | Climate |
+|---|---|---|
+| Cypress Lake | Bullfrog | subtropical |
+| Kenai River | Bear | subarctic |
+| Lake Biwa | Fox | subtropical |
+| Murray River | Kangaroo | semi-arid |
+| Everglades | Marsh Rabbit | savanna |
+| Key West | Sea Turtle | savanna |
+| Toledo Bend | Duck | subtropical |
+| Great Lakes | Eagle | continental |
+| Danube River | Wolf | continental |
+| Oil Rig | Pelican | savanna |
+| Amazon River | Capybara | rainforest |
+| Mediterranean Sea | Lynx | mediterranean |
+| Cape Cod | Shark | oceanic |
+| Hawaii | Dolphin | savanna |
+| Cairns | Koala | monsoon |
+| Lofoten Islands | Sheep | subarctic |
+| Nile River | Hippo | arid |
 
 ## 8. Menus (screen titles are glyph strings)
 

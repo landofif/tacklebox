@@ -40,14 +40,6 @@ class XpEstimateTest {
     }
 
     @Test
-    void levelRowShowsOnlyTheXpPastTheTop() {
-        double[] top = {20, XpEstimate.need(21) - 14_420_000};
-        assertEquals("14.4M", LevelBars.locationXp(top, false));
-        assertEquals("14.42M", LevelBars.locationXp(top, true));
-        assertEquals("929/432Klxp", LevelBars.locationXp(new double[]{11, XpEstimate.need(12) - 929.25}, false));
-    }
-
-    @Test
     void levelsBelowTheTopStillGoUp() {
         assertEquals(12, (int) XpEstimate.toNext(new double[]{11, XpEstimate.need(12) + 100})[0]);
         double[] top = XpEstimate.toNext(new double[]{19, XpEstimate.need(20) + 5000});

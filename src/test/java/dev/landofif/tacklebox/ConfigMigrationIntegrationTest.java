@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class ConfigMigrationIntegrationTest {
     private static final String OLD = """
-            {"levelBars": true, "levelBarsX": 745, "levelBarsY": 1,
+            {"boostsHud": true, "boostsX": 787, "boostsY": 306,
              "chatBoxes": [
                {"name": "dms", "enabled": true, "x": 61.458333333333336, "y": 74.07407407407408, "width": 180, "lines": 7}]}
             """;
@@ -40,15 +40,15 @@ class ConfigMigrationIntegrationTest {
 
         assertTrue(ConfigMigration.run(config, Tacklebox.MOD_ID)); // first start after the rename
         TackleboxSettings s = readSettings();
-        assertTrue(s.levelBars);
-        assertTrue(s.levelBarsBar); // a setting added later is on in an old file that does not have it
+        assertTrue(s.boostsHud);
+        assertTrue(s.hotbarWheel); // a setting added later is on in an old file that does not have it
         ChatBox dms = s.chatBoxes.get(0);
         assertEquals("dms", dms.name);
         assertEquals(180, dms.width);
         assertArrayEquals(new byte[] {1, 2, 3}, Files.readAllBytes(config.resolve(Tacklebox.MOD_ID).resolve("menu.png")));
 
-        Files.writeString(config.resolve(Tacklebox.MOD_ID).resolve("settings.json"), "{\"levelBars\": false}"); // changed in the new version
+        Files.writeString(config.resolve(Tacklebox.MOD_ID).resolve("settings.json"), "{\"boostsHud\": false}"); // changed in the new version
         assertFalse(ConfigMigration.run(config, Tacklebox.MOD_ID)); // second start
-        assertFalse(readSettings().levelBars);
+        assertFalse(readSettings().boostsHud);
     }
 }

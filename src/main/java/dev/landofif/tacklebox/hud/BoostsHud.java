@@ -1,7 +1,7 @@
 package dev.landofif.tacklebox.hud;
 
 import dev.landofif.tacklebox.TackleboxSettings;
-import dev.landofif.tacklebox.display.ChummerRing;
+import dev.landofif.tacklebox.display.Chummers;
 import dev.landofif.tacklebox.menu.Locations;
 import dev.landofif.tacklebox.trigger.Matcher;
 import dev.landofif.tacklebox.trigger.TriggerEngine;
@@ -150,8 +150,8 @@ public final class BoostsHud {
         for (Booster b : BOOSTERS.values()) {
             rows.add(new Row(List.of(new Part(b.type() + " booster", b.typeColor()), new Part(b.times(), b.timesColor())), timer(b.end() - now)));
         }
-        List<ChummerRing.Detected> holograms = ChummerRing.detected();
-        for (ChummerRing.Detected d : holograms) {
+        List<Chummers.Detected> holograms = Chummers.detected();
+        for (Chummers.Detected d : holograms) {
             rows.add(new Row(List.of(new Part("chummer" + (d.bite() >= 0 ? " +" + d.bite() : ""), HOLOGRAM_GREEN), new Part(d.owner(), WHITE)),
                     d.endMs() > 0 ? timer(Math.max(0, d.endMs() - now)) : new Part("", ChatColors.NONE)));
         }

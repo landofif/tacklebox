@@ -37,8 +37,18 @@ class EventHudTest {
         return "\nHALLOWEEN 2026 EVENT MISSION [+" + gained + " pts]\n  🎣 " + name + " " + done + "\n    ┗ " + progress + "\n";
     }
 
-    private static String value(List<String[]> rows, String label) {
-        return rows.stream().filter(r -> r[0].equals(label)).map(r -> r[1]).findFirst().orElse(null);
+    private static EventHud.Mission mission(String name) {
+        return EventHud.state().missions.get(name);
+    }
+
+    /** A mission as "count/of points so far pts/points a catch gives pts", or null when it is not known. */
+    private static String progress(String name) {
+        EventHud.Mission m = mission(name);
+        return m == null ? null : m.cur() + "/" + m.max() + " " + EventHud.fmt(m.earned()) + "pts/" + EventHud.fmt(m.per()) + "pts";
+    }
+
+    private static String points() {
+        return EventHud.fmt(EventHud.state().points);
     }
 
     @BeforeEach
@@ -47,27 +57,19 @@ class EventHudTest {
     }
 
     @Test
-    void nothingReadYetShowsDashesOnlyInPreview() {
-        assertTrue(EventHud.rows(false, true).isEmpty());
-        assertEquals("-", EventHud.rows(true, true).get(0)[1]);
-    }
-
-    @Test
     void zeroPointsAndPlacementFromTheMenu() {
         assertTrue(EventHud.read(menu("<none>", "<none>")));
-        List<String[]> rows = EventHud.rows(false, true);
-        assertArrayEquals(new String[]{"points", "0"}, rows.get(0));
-        assertEquals("unranked", value(rows, "placement"));
+        assertEquals("0", points());
+        assertEquals("unranked", EventHud.state().placement);
         assertFalse(EventHud.read(menu("<none>", "<none>")), "reading the same menu again is no change");
     }
 
     @Test
     void pointsFollowTheMenu() {
         EventHud.read(menu("900", "900"));
-        List<String[]> rows = EventHud.rows(false, true);
-        assertEquals("900", value(rows, "points"));
+        assertEquals("900", points());
         EventHud.read(menu("2k", "2k"));
-        assertEquals("2K", value(EventHud.rows(false, true), "points"));
+        assertEquals("2K", points());
     }
 
     @Test
@@ -79,30 +81,17 @@ class EventHudTest {
         }
         done.add(new EventHud.Item("event leaderboards", List.of("event leaderboards", "your placement: #28", "event points: 5570.91 pts")));
         EventHud.read(done);
-        assertEquals("#28", value(EventHud.rows(false, true), "placement"));
+        assertEquals("#28", EventHud.state().placement);
         done.set(2, new EventHud.Item("event leaderboards", List.of("event leaderboards", "your placement: #22", "event points: 5570.91 pts")));
         assertTrue(EventHud.read(done));
-        assertEquals("#22", value(EventHud.rows(false, true), "placement"));
-    }
-
-    @Test
-    void noThresholdRowsAreShown() {
-        EventHud.read(menu("900", "900"));
-        assertTrue(EventHud.rows(false, true).stream().noneMatch(r -> r[0].contains("threshold")));
-    }
-
-    @Test
-    void catchesAreTheCompletedFreshwaterCyclesPlusTheRunningOne() {
-        EventHud.read(List.of(new EventHud.Item("event missions → 5.57k pts", List.of("event missions → 5.57k pts", "",
-                "- 🎣 freshwater", "┗ (6/100) [104 pts|2 pts] ∞"))));
-        assertEquals("5206", value(EventHud.rows(false, true), "catches"));
+        assertEquals("#22", EventHud.state().placement);
     }
 
     @Test
     void aMenuWithoutThresholdsChangesNothing() {
         EventHud.read(menu("500", "500"));
         assertFalse(EventHud.read(List.of(new EventHud.Item("close", List.of()))));
-        assertEquals("500", EventHud.rows(false, true).get(0)[1]);
+        assertEquals("500", points());
     }
 
     private static final List<String> BOOK = List.of("event missions → 2.61k pts", "",
@@ -129,18 +118,17 @@ class EventHudTest {
     }
 
     @Test
-    void theBookListsEveryMissionAndTheHudKeepsTheOpenAndTheRepeatableOnes() {
+    void theBookListsEveryMission() {
         assertTrue(EventHud.read(bookMenu()));
-        List<String[]> rows = EventHud.rows(false, true);
-        assertEquals("1/10 24pts/2pts", value(rows, "monsters"));
-        assertEquals("40/1500 400pts", value(rows, "amazon"));
-        assertNull(value(rows, "heaviest arapaima"), "left out");
-        assertEquals("3/10 150pts/50pts", value(rows, "wels catfish"));
-        assertNull(value(rows, "monsters albino"), "left out");
-        assertNull(value(rows, "monsters gigantic"), "left out");
-        assertNull(value(rows, "tiger muskellunge ≥ 18lb"), "done ones are hidden");
-        assertNull(value(rows, "murray cod"));
-        assertNull(value(EventHud.rows(false, false), "amazon"), "missions switched off");
+        assertEquals(13, EventHud.state().missions.size());
+        assertEquals("1/10 24pts/2pts", progress("river monsters"));
+        assertEquals("40/1500 0pts/400pts", progress("amazon river"));
+        assertEquals("3/10 150pts/50pts", progress("wels catfish"));
+        assertEquals("weight", mission("heaviest arapaima").kind());
+        assertEquals(50.86, mission("heaviest arapaima").earned());
+        assertTrue(mission("tiger muskellunge ≥ 18lb").done());
+        assertTrue(mission("murray cod").done());
+        assertFalse(mission("river monsters albino").done(), "a repeatable one never is");
         assertFalse(EventHud.read(bookMenu()), "reading the same book again is no change");
     }
 
@@ -148,73 +136,60 @@ class EventHudTest {
     void aCatchAtALocationCountsItsMission() {
         EventHud.read(bookMenu());
         assertTrue(EventHud.onCatch("amazon", "blue_catfish", 1_000));
-        assertEquals("41/1500 400pts", value(EventHud.rows(false, true), "amazon"));
+        assertEquals("41/1500 0pts/400pts", progress("amazon river"));
         assertTrue(EventHud.onCatch("kenai", "blue_catfish", 20_000), "fresh water: the Freshwater mission counts it");
         assertFalse(EventHud.onCatch("keywest", "blue_catfish", 40_000), "salt water, and no mission for the location");
-        assertEquals("8/100 10pts/2pts", value(EventHud.rows(false, true), "fresh"), "amazon and kenai are fresh water");
+        assertEquals("8/100 10pts/2pts", progress("freshwater"), "amazon and kenai are fresh water");
     }
 
     @Test
     void aFullCycleStartsAgainAtZeroWhicheverComesFirstTheCatchOrTheChatLine() {
         EventHud.read(bookMenu());
         chat(mission(2, "Freshwater", "", "(0/100) [12 pts|2 pts] \u221E"), 10_000);
-        assertEquals("0/100 12pts/2pts", value(EventHud.rows(false, true), "fresh"), "the line is sent when 100 are full");
+        assertEquals("0/100 12pts/2pts", progress("freshwater"), "the line is sent when 100 are full");
         assertFalse(EventHud.onCatch("kenai", "blue_catfish", 10_300), "the catch of that line: nothing to count");
-        assertEquals("0/100 12pts/2pts", value(EventHud.rows(false, true), "fresh"), "is not counted again");
+        assertEquals("0/100 12pts/2pts", progress("freshwater"), "is not counted again");
         EventHud.onCatch("kenai", "blue_catfish", 30_000);
-        assertEquals("1/100 12pts/2pts", value(EventHud.rows(false, true), "fresh"));
+        assertEquals("1/100 12pts/2pts", progress("freshwater"));
 
         for (int i = 2; i < 100; i++) {
             EventHud.onCatch("kenai", "blue_catfish", 30_000 + i * 20_000L);
         }
-        assertEquals("99/100 12pts/2pts", value(EventHud.rows(false, true), "fresh"));
+        assertEquals("99/100 12pts/2pts", progress("freshwater"));
         EventHud.onCatch("kenai", "blue_catfish", 3_000_000);
-        assertEquals("0/100 12pts/2pts", value(EventHud.rows(false, true), "fresh"), "never 101/100");
+        assertEquals("0/100 12pts/2pts", progress("freshwater"), "never 101/100");
         chat(mission(2, "Freshwater", "", "(0/100) [14 pts|2 pts] \u221E"), 3_000_400);
-        assertEquals("0/100 14pts/2pts", value(EventHud.rows(false, true), "fresh"));
+        assertEquals("0/100 14pts/2pts", progress("freshwater"));
         EventHud.onCatch("kenai", "blue_catfish", 3_020_000);
-        assertEquals("1/100 14pts/2pts", value(EventHud.rows(false, true), "fresh"));
+        assertEquals("1/100 14pts/2pts", progress("freshwater"));
     }
 
     @Test
     void aCatchOfARiverMonsterSpeciesCountsForRiverMonsters() {
         EventHud.read(bookMenu());
-        assertEquals("1/10 24pts/2pts", value(EventHud.rows(false, true), "monsters"));
+        assertEquals("1/10 24pts/2pts", progress("river monsters"));
         for (String fish : List.of("piraiba", "Alligator Gar", "wels_catfish", "muskellunge", "murray_cod", "golden_dorado", "flathead_catfish",
                 "beluga_sturgeon", "tiger_muskellunge", "arapaima")) {
             assertTrue(EventHud.onCatch("amazon", fish, 1_000_000), fish);
             EventHud.read(bookMenu()); // the book's count again: one species at a time
-            assertEquals("1/10 24pts/2pts", value(EventHud.rows(false, true), "monsters"), "back to the book's count");
+            assertEquals("1/10 24pts/2pts", progress("river monsters"), "back to the book's count");
         }
         assertTrue(EventHud.onCatch("amazon", "electric_eel", 1_000_000));
-        assertEquals("2/10 24pts/2pts", value(EventHud.rows(false, true), "monsters"));
+        assertEquals("2/10 24pts/2pts", progress("river monsters"));
         EventHud.onCatch("amazon", "blue_catfish", 2_000_000);
-        assertEquals("2/10 24pts/2pts", value(EventHud.rows(false, true), "monsters"), "a catfish that is no river monster");
+        assertEquals("2/10 24pts/2pts", progress("river monsters"), "a catfish that is no river monster");
         for (int i = 0; i < 8; i++) {
             EventHud.onCatch("amazon", "piraiba", 3_000_000 + i * 20_000L);
         }
-        assertEquals("0/10 24pts/2pts", value(EventHud.rows(false, true), "monsters"), "10 full: starts again");
+        assertEquals("0/10 24pts/2pts", progress("river monsters"), "10 full: starts again");
     }
 
     @Test
-    void theHudShortensLocationsAndTwoMissionNames() {
-        EventHud.read(bookMenu());
-        List<String[]> rows = EventHud.rows(false, true);
-        for (String label : List.of("monsters", "fresh", "amazon", "danube", "toledo", "great lakes", "murray")) {
-            assertNotNull(value(rows, label), label);
-        }
-        assertNull(value(rows, "river monsters"));
-        assertNull(value(rows, "freshwater"));
-        assertNull(value(rows, "toledo bend reservoir"));
-    }
-
-    @Test
-    void aChatLineSpellsAVariantInSmallCapsAndStaysTheBooksHiddenMission() {
+    void aChatLineSpellsAVariantInSmallCapsAndStaysTheBooksMission() {
         EventHud.read(bookMenu());
         chat(mission(10, "River Monsters \u0262\u026a\u0262\u1d00\u0274\u1d1b\u026a\u1d04", "", "(0/1) [40 pts|10 pts] \u221E"), 10_000);
-        List<String[]> rows = EventHud.rows(false, true);
-        assertEquals(1, rows.stream().filter(r -> r[0].contains("monsters")).count(), "only the plain monsters row: " + rows.stream().map(r -> r[0]).toList());
-        assertNull(value(rows, "monsters gigantic"));
+        assertEquals(13, EventHud.state().missions.size(), "no second gigantic mission: " + EventHud.state().missions.keySet());
+        assertEquals("0/1 40pts/10pts", progress("river monsters gigantic"));
     }
 
     @Test
@@ -230,13 +205,9 @@ class EventHudTest {
     @Test
     void missionsTakeTheMenusColours() {
         EventHud.read(bookMenu());
-        List<String[]> rows = EventHud.rows(false, true);
-        String[] river = rows.stream().filter(r -> r[0].equals("monsters")).findFirst().orElseThrow();
-        assertEquals(Integer.toString(0xFF55FFAA), river[2]);
-        assertEquals(Integer.toString(0xFF55FF55), river[3]);
-        assertEquals(Integer.toString(0xFF55FF55), EventHud.rows(false, true).stream().filter(r -> r[0].equals("amazon")).findFirst().orElseThrow()[2], "gold becomes bright green");
-        String[] unknown = rows.stream().filter(r -> r[0].equals("wels catfish")).findFirst().orElseThrow();
-        assertEquals(Integer.toString(0xFFFFFFFF), unknown[2]);
+        assertEquals(0x55FFAA, mission("river monsters").color());
+        assertEquals(0xFFAA00, mission("amazon river").color());
+        assertEquals(-1, mission("wels catfish").color());
     }
 
     @Test
@@ -244,12 +215,12 @@ class EventHudTest {
         EventHud.read(menu("0", "0"));
         EventHud.read(bookMenu());
         chat(mission(50, "Wels Catfish", "", "(4/10) [200 pts|50 pts] Partial"), 10_000);
-        assertEquals("4/10 200pts/50pts", value(EventHud.rows(false, true), "wels catfish"));
+        assertEquals("4/10 200pts/50pts", progress("wels catfish"));
         chat(mission(2, "River Monsters", "", "(0/10) [26 pts|2 pts] ∞"), 20_000);
-        assertEquals("0/10 26pts/2pts", value(EventHud.rows(false, true), "monsters"), "the server sends the line when a cycle of 10 is full: the count starts again");
-        assertEquals(Integer.toString(0xFF55FFAA), EventHud.rows(false, true).stream().filter(r -> r[0].equals("monsters")).findFirst().orElseThrow()[2]);
+        assertEquals("0/10 26pts/2pts", progress("river monsters"), "the server sends the line when a cycle of 10 is full: the count starts again");
+        assertEquals(0x55FFAA, mission("river monsters").color());
         chat(mission(50, "Wels Catfish", "✔", "(10/10) [500 pts|50 pts] Partial"), 30_000);
-        assertNull(value(EventHud.rows(false, true), "wels catfish"), "done: gone");
+        assertTrue(mission("wels catfish").done());
     }
 
     @Test
@@ -257,9 +228,9 @@ class EventHudTest {
         EventHud.read(menu("0", "0"));
         chat(mission(500, "Tiger Muskellunge ≥ 18lb", "✔", "(1/1) [500 pts|500 pts] "), 10_000);
         chat("\nHALLOWEEN 2026 EVENT MISSION [+50.86 pts]\n  🎣 Heaviest Arapaima \n    ┗ (pts = Weight) 50.86 pts \n", 20_000);
-        List<String[]> rows = EventHud.rows(false, true);
-        assertNull(value(rows, "tiger muskellunge ≥ 18lb"));
-        assertEquals("550.86", value(rows, "points"));
+        assertTrue(mission("tiger muskellunge ≥ 18lb").done());
+        assertEquals("weight", mission("heaviest arapaima").kind());
+        assertEquals("550.86", points());
     }
 
     @Test
@@ -267,10 +238,10 @@ class EventHudTest {
         EventHud.read(menu("200", "200"));
         assertTrue(chat("HALLOWEEN 2026 EVENT THRESHOLD tier up! \n[250 pts|220 pts]", 100_000));
         chat(mission(50, "Murray Cod", "", "(5/10) [250 pts|50 pts] Partial"), 100_000);
-        assertEquals("250", value(EventHud.rows(false, true), "points"));
-        assertEquals("5/10 250pts/50pts", value(EventHud.rows(false, true), "murray cod"));
+        assertEquals("250", points());
+        assertEquals("5/10 250pts/50pts", progress("murray cod"));
         chat(mission(50, "Murray Cod", "", "(6/10) [300 pts|50 pts] Partial"), 160_000);
-        assertEquals("300", value(EventHud.rows(false, true), "points"));
+        assertEquals("300", points());
     }
 
     @Test
@@ -278,7 +249,7 @@ class EventHudTest {
         EventHud.read(menu("100", "100"));
         assertFalse(chat("[373] Realstranden » HALLOWEEN 2026 EVENT THRESHOLD tier up! [500 pts|220 pts]", 1));
         assertFalse(chat("[353] flown06 » Heaviest Arapaima (pts = Weight) 143.04 pts", 2));
-        assertEquals("100", value(EventHud.rows(false, true), "points"));
+        assertEquals("100", points());
     }
 
     @Test

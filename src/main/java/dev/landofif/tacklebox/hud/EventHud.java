@@ -1,13 +1,6 @@
 package dev.landofif.tacklebox.hud;
 
-import dev.landofif.tacklebox.TackleboxSettings;
-import dev.landofif.tacklebox.menu.Locations;
-import dev.landofif.tacklebox.trigger.TriggerEngine;
-import dev.landofif.tacklebox.ui.Foe;
 import dev.landofif.tacklebox.util.Glyphs;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.font.TextRenderer;
-import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.LoreComponent;
@@ -27,8 +20,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * The running event: points, thresholds, placement and missions (docs/huds/event-hud.md). Read from /event, then kept live
- * from the mission and threshold chat lines; saved in the settings, so it survives a restart.
+ * The running event: points, thresholds, placement and missions (docs/huds/event-hud.md), for the /event panel ({@link EventPage}).
+ * Read from /event, then kept live from the mission and threshold chat lines; saved in the settings, so it survives a restart.
  */
 public final class EventHud {
     private static final String NUM = "([0-9][0-9.,]*)\\s*([kmb]?)";
@@ -50,7 +43,6 @@ public final class EventHud {
 
     /** The River Monsters variants of the book: the tag is a pack glyph (U+F041..43, in the order of the menu), plain text drops it. */
     private static final Map<Character, String> TAGS = Map.of('\uF041', "albino", '\uF042', "melanistic", '\uF043', "trophy");
-    private static final int GREEN = 0xFF55FF55;
     private static final Pattern MISSION_NAME = Pattern.compile("^- (?:[^\\p{L}\\p{N}\\s]+ )?(.+?)( ✔)?$");
     // ┗ (1/10) [24 pts|2 pts] ∞     or     ┗ (pts = Weight) 50.86 pts
     private static final Pattern MISSION_LINE = Pattern.compile("^┗ (?:\\((\\d+)/(\\d+)\\) \\[" + NUM + " pts\\|" + NUM + " pts\\] ?(.*)|\\(pts = (.+?)\\) " + NUM + " pts)", CI);
@@ -103,7 +95,7 @@ public final class EventHud {
         return state;
     }
 
-    /** Called once the settings are loaded; the hud then reads and writes that state. */
+    /** Called once the settings are loaded; from then on that state is read and written. */
     public static void bind(State saved) {
         state = saved;
     }
@@ -362,115 +354,6 @@ public final class EventHud {
         }
         String s = String.format(Locale.ROOT, "%.2f", v);
         return s.replaceAll("0+$", "").replaceAll("\\.$", "") + suffix;
-    }
-
-    /**
-     * The hud rows {label, value} plus, for the coloured ones, {label colour, value colour} as rgb numbers; with preview and nothing read yet they
-     * hold dashes. Missions: the ones not done yet and the repeatable ones, with the points earned so far and the points one catch gives.
-     */
-    static List<String[]> rows(boolean preview, boolean missions) {
-        List<String[]> rows = new ArrayList<>();
-        if (state.thresholds.isEmpty() && state.missions.isEmpty()) {
-            if (preview) {
-                rows.add(new String[]{"points", "-"});
-                rows.add(new String[]{"next threshold", "-"});
-                rows.add(new String[]{"placement", "-"});
-            }
-            return rows;
-        }
-        if (state.points >= 0) {
-            rows.add(new String[]{"points", fmt(state.points)});
-        }
-        if (!state.placement.isEmpty()) {
-            rows.add(new String[]{"placement", state.placement});
-        }
-        Mission fresh = state.missions.get("freshwater"); // every catch counts there: completed cycles of max catches plus the running one
-        if (fresh != null && fresh.kind().equals("repeat") && fresh.per() > 0) {
-            rows.add(new String[]{"catches", Long.toString(Math.round(fresh.earned() / fresh.per()) * fresh.max() + fresh.cur())});
-        }
-        if (missions) {
-            for (Mission m : state.missions.values()) {
-                if (m.done() && !m.kind().equals("repeat") || m.kind().equals("weight") || variant(m.name())) {
-                    continue; // done, the heaviest arapaima and the albino, melanistic, trophy and gigantic River Monsters are left out
-                }
-                String value = switch (m.kind()) {
-                    case "repeat" -> m.cur() + "/" + m.max() + " " + fmt(m.earned()) + "pts/" + fmt(m.per()) + "pts";
-                    case "weight" -> fmt(m.earned()) + " pts";
-                    case "partial" -> m.cur() + "/" + m.max() + " " + fmt(m.earned()) + "pts/" + fmt(m.per()) + "pts";
-                    default -> m.cur() + "/" + m.max() + " " + fmt(m.per()) + "pts";
-                };
-                rows.add(colored(label(m.name().toLowerCase(Locale.ROOT)), value, m.color(), GREEN));
-            }
-        }
-        return rows;
-    }
-
-    /** A River Monsters variant (the tag is spelled out at the end of its name). */
-    private static boolean variant(String name) {
-        String n = name.toLowerCase(Locale.ROOT);
-        return TAGS.values().stream().anyMatch(n::endsWith) || n.endsWith("gigantic");
-    }
-
-    /** The hud's label of a mission: a location by its short name (as in the level bars), `river monsters` as monsters, `freshwater` as fresh. */
-    private static String label(String name) {
-        return name.equals("freshwater") ? "fresh" : name.startsWith("river monsters") ? name.substring("river ".length()) : Locations.shown(name);
-    }
-
-    /** A name in the menu's gold or brown reads dark on the hud, so it is drawn in bright green. */
-    private static boolean brown(int rgb) {
-        int r = rgb >> 16 & 0xFF, g = rgb >> 8 & 0xFF, b = rgb & 0xFF;
-        return r >= 0x80 && r > g && b < 0x40;
-    }
-
-    private static String[] colored(String label, String value, int labelRgb, int valueArgb) {
-        return new String[]{label, value, Integer.toString(labelRgb < 0 ? Foe.TEXT : brown(labelRgb) ? GREEN : 0xFF000000 | labelRgb), Integer.toString(valueArgb == 0 ? Foe.TEXT : valueArgb)};
-    }
-
-    /** Draws the hud at its saved spot and returns {x, y, w, h}; with preview an empty hud still shows a line so it can be moved. */
-    public static int[] draw(DrawContext ctx, boolean preview) {
-        TackleboxSettings s = TackleboxSettings.get();
-        return s.eventPos.draw(ctx, ctx.getScaledWindowWidth(), ctx.getScaledWindowHeight(), (x, y) -> {
-            s.eventX = x;
-            s.eventY = y;
-            return Foe.scaled(ctx, x, y, s.eventScale, c -> drawAt100(c, preview));
-        });
-    }
-
-    private static int[] drawAt100(DrawContext ctx, boolean preview) {
-        TackleboxSettings s = TackleboxSettings.get();
-        List<String[]> rows = rows(preview, s.eventMissions);
-        if (rows.isEmpty()) {
-            return null;
-        }
-        TextRenderer tr = MinecraftClient.getInstance().textRenderer;
-        int w = 0;
-        for (String[] r : rows) {
-            w = Math.max(w, tr.getWidth(Foe.text(r[0])) + (r[1].isEmpty() ? 0 : 12 + tr.getWidth(Foe.text(r[1]))));
-        }
-        w += 16;
-        int top = s.eventHeading ? 20 : 4, h = top + 5 + rows.size() * 11;
-        if (s.eventHeading) {
-            Foe.title(ctx, s.eventX, s.eventY, w, s.eventAlign, Foe.text(state.title.isEmpty() ? "event" : state.title));
-        }
-        for (int i = 0; i < rows.size(); i++) {
-            int y = s.eventY + top + i * 11;
-            Text l = Foe.text(rows.get(i)[0]), v = Foe.text(rows.get(i)[1]);
-            int lx = s.eventX + 8, vx = s.eventX + w - 8 - tr.getWidth(v); // left keeps the values in a column on the right
-            if (s.eventAlign != TackleboxSettings.HudAlign.LEFT) {
-                lx = s.eventAlign.x(s.eventX + 8, w - 16, tr.getWidth(l) + (v.getString().isEmpty() ? 0 : 12 + tr.getWidth(v)));
-                vx = lx + tr.getWidth(l) + 12;
-            }
-            String[] r = rows.get(i);
-            ctx.drawTextWithShadow(tr, l, lx, y, r.length > 2 ? Integer.parseInt(r[2]) : Foe.DIM);
-            ctx.drawTextWithShadow(tr, v, vx, y, r.length > 3 ? Integer.parseInt(r[3]) : Foe.TEXT);
-        }
-        return new int[]{s.eventX, s.eventY, w, h};
-    }
-
-    public static void renderHud(DrawContext ctx) {
-        if (TackleboxSettings.get().eventHud && TriggerEngine.isOnFishOnMc()) {
-            draw(ctx, false);
-        }
     }
 
     /** For tests: start from an empty state. */

@@ -122,16 +122,6 @@ abstract class HandledScreenMixin<T extends ScreenHandler> extends Screen {
         }
     }
 
-    @Inject(method = "drawSlot", at = @At("HEAD"))
-    private void tacklebox$rarity(DrawContext ctx, Slot slot, int mouseX, int mouseY, CallbackInfo ci) {
-        TackleboxSettings s = TackleboxSettings.get();
-        int i = slot.getIndex();
-        if (!s.rarityCircles || slot.inventory instanceof PlayerInventory && (i == 0 || i == 8 || i == 39)) { // always full, nothing special
-            return;
-        }
-        dev.landofif.tacklebox.display.Rarity.mark(ctx, slot.x, slot.y, slot.getStack(), s.rarityShape == TackleboxSettings.RarityShape.SQUARE);
-    }
-
     /** In the /travel chest a place in a frenzy gets a see-through green square behind its item, the fabled event's place a red one. */
     @Inject(method = "drawSlot", at = @At("HEAD"))
     private void tacklebox$travelMark(DrawContext ctx, Slot slot, int mouseX, int mouseY, CallbackInfo ci) {

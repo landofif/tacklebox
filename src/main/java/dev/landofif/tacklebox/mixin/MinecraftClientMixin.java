@@ -35,11 +35,6 @@ abstract class MinecraftClientMixin {
             ci.cancel(); // the menus /travel and /i1 click through stay hidden; their handler is already the players
             return;
         }
-        if (FishMenu.wantsMap(screen)) {
-            ci.cancel();
-            setScreen(new dev.landofif.tacklebox.screen.TravelMapScreen((GenericContainerScreen) screen));
-            return;
-        }
         if (FishMenu.wants(screen)) {
             ci.cancel();
             GenericContainerScreen chest = (GenericContainerScreen) screen;

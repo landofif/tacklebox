@@ -8,7 +8,7 @@ import net.minecraft.util.Util;
 /**
  * A tooltip taller than the screen starts with its top on screen and the mouse wheel scrolls it (setting tooltipScroll).
  * The scroll starts over when a tooltip of another size shows or none was drawn for a moment. The wheel goes to the
- * tooltip before the menu page wheel, the screen and Mouse Tweaks, but only while a tall tooltip is up.
+ * tooltip before the screen and Mouse Tweaks, but only while a tall tooltip is up.
  */
 public final class TooltipScroll {
     /** Pixels per wheel turn, a bit more than one line. */

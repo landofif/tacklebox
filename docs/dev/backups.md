@@ -11,6 +11,10 @@ On the first game start of a day, `util/ConfigBackups.run` (called first thing i
 - Written to `yyyy-MM-dd.zip.tmp` first, then moved, so a crash leaves no half zip under the real name.
 - Restore: close the game, unzip one into `config/tacklebox`.
 
+## Settings from before the FOE+ removal
+
+`ConfigBackups.keepRemoved` (called by `TackleboxSettings.load`, 2026-12-24) copies `settings.json` once to `settings-before-foe-plus-removal.json` when it still has `fishStats` in it, because the next save drops the settings of removed features: the fish stats (with the counts imported from FOECollab), dry streaks, votes and hud places. The copy is never overwritten. Test: `FoePlusOverlapsIntegrationTest`.
+
 ## Gotchas
 
 - A game left running past midnight makes the next day's zip only at the next start.

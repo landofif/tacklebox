@@ -1,24 +1,19 @@
 package dev.landofif.tacklebox.hud;
 
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.function.LongFunction;
 import java.util.regex.Pattern;
 
 /**
- * The server's shop clocks and your votes (docs/huds/timers.md); pure, so the tests run it. The tackle shop is a fixed UTC grid,
- * so it needs no saved anchor. Idea and store and vote facts from FOE+ (itshaxr/FOE-Plus, StoreTimerHandler).
+ * The server's shop clocks and the titles they give (docs/huds/timers.md); pure, so the tests run it. The tackle shop is a fixed UTC
+ * grid, so it needs no saved anchor. Idea and store facts from FOE+ (itshaxr/FOE-Plus, StoreTimerHandler).
  */
 public final class Timers {
     public static final long TACKLE_PERIOD = 4L * 60 * 60 * 1000;
     static final long TACKLE_ANCHOR = Instant.parse("2026-11-05T23:00:00Z").toEpochMilli();
     public static final long DAY = 24L * 60 * 60 * 1000;
-    public static final int VOTE_SITES = 7;
 
     // "TACKLE SHOP » » Tackle items restocked! Check the Fish Pro Shop ..." after Matcher.normalize; a player quoting it has "name >" in front
     private static final Pattern RESTOCK = Pattern.compile("^tackle shop >(?: >)? tackle items restocked", Pattern.CASE_INSENSITIVE);
-    private static final Pattern VOTE = Pattern.compile("^vote > you received\\b", Pattern.CASE_INSENSITIVE);
 
     /** The last cosmetic store reset seen this session (0 = none yet), so each reset gives one title. */
     private static long cosmeticSeen;
@@ -32,10 +27,6 @@ public final class Timers {
         return RESTOCK.matcher(normalized).find();
     }
 
-    public static boolean voteLine(String normalized) {
-        return VOTE.matcher(normalized).find();
-    }
-
     /** Milliseconds until the next tackle shop restock. */
     public static long tackleIn(long now) {
         return TACKLE_PERIOD - Math.floorMod(now - TACKLE_ANCHOR, TACKLE_PERIOD);
@@ -44,22 +35,6 @@ public final class Timers {
     /** Milliseconds until the cosmetic store resets (midnight UTC). */
     public static long cosmeticIn(long now) {
         return DAY - Math.floorMod(now, DAY);
-    }
-
-    /** Adds a vote and drops the ones from before the last midnight UTC; at most {@link #VOTE_SITES} are kept. */
-    public static void addVote(List<Long> votes, long now) {
-        long midnight = now - Math.floorMod(now, DAY);
-        votes.removeIf(t -> t == null || t < midnight);
-        votes.add(now);
-        while (votes.size() > VOTE_SITES) {
-            votes.remove(0);
-        }
-    }
-
-    /** Today's votes: they reset at midnight UTC. */
-    public static int votes(List<Long> votes, long now) {
-        long midnight = now - Math.floorMod(now, DAY);
-        return (int) Math.min(VOTE_SITES, votes.stream().filter(t -> t != null && t >= midnight).count());
     }
 
     /** The title for a restock line. */
@@ -81,16 +56,5 @@ public final class Timers {
     /** Leaving the server: the next join starts over. */
     public static void reset() {
         cosmeticSeen = 0;
-    }
-
-    /** The hud rows: tackle shop, cosmetic store and votes. {@code clock} writes a countdown. */
-    public static List<TextHud.Row> rows(long now, List<Long> votes, boolean showVotes, LongFunction<String> clock) {
-        List<TextHud.Row> rows = new ArrayList<>();
-        rows.add(new TextHud.Row("tackle shop", clock.apply(tackleIn(now))));
-        rows.add(new TextHud.Row("cosmetic store", clock.apply(cosmeticIn(now))));
-        if (showVotes) {
-            rows.add(new TextHud.Row("votes", votes(votes, now) + "/" + VOTE_SITES));
-        }
-        return rows;
     }
 }

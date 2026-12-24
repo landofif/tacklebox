@@ -20,8 +20,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Bobber skins and line colour, purely visual. Every hook is optional (require = 0): if a future
- * Minecraft changes this renderer, the looks just stop applying instead of crashing the game.
+ * Your fishing line's colour, purely visual. Every hook is optional (require = 0): if a future
+ * Minecraft changes this renderer, the colour just stops applying instead of crashing the game.
  * Wraps, never redirects: FOE+ changes the line colour on the same submitCustom call, and a redirect
  * would drop its change or ours depending on load order.
  */
@@ -44,8 +44,8 @@ public class FishingBobberRendererMixin {
 
     @WrapOperation(method = RENDER, require = 0, at = @At(value = "FIELD", opcode = Opcodes.GETSTATIC,
             target = "Lnet/minecraft/client/render/entity/FishingBobberEntityRenderer;LAYER:Lnet/minecraft/client/render/RenderLayer;"))
-    private RenderLayer tacklebox$skin(Operation<RenderLayer> original) {
-        return BobberLooks.bobberLayer();
+    private RenderLayer tacklebox$bobberLayer(Operation<RenderLayer> original) {
+        return BobberLooks.bobberLayer(original.call());
     }
 
     @WrapOperation(method = RENDER, require = 0, at = @At(value = "INVOKE",
