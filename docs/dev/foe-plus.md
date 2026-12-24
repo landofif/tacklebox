@@ -46,7 +46,16 @@ On 2026-12-24 luna asked to remove everything FOE+ has too: "keep bobber timer a
 | Catch title | `hud_config` `showCatchPopup` |
 | Chummer range wall | `hud_config` `showChummerPanel` |
 | Mouse wheel page turning | `keybinding_config` `scrollWheelScrolling` |
-| Travel map, pet prices, timers hud, mini event hud, event hud, fish stats hud, dry streak messages, wrong pet and armor warning | in FOE+'s own settings; names not checked yet |
+| Travel map | `main_config` `travelMap` |
+| Pet prices | `main_config` `petTooltipPrice` |
+| Timers hud | `hud_config` `showTimersPanel` |
+| Mini event hud | `hud_config` `showMiniEventPanel` |
+| Event hud | `hud_config` `showSeasonEventPanel` |
+| Fish stats hud | `hud_config` `showStatsPanel`, `showSessionStatsPanel` |
+| Dry streak messages | `hud_config` `showFishDrystreakNotification`, `showPetsDrystreakNotification`, `showOtherItemDrystreakNotification` |
+| Wrong pet and armor warning | `hud_config` `showGearWarning` |
+
+The names were read from FOE+ 1.1.16's saved config in meowfih on 2026-12-24.
 
 In meowfih these FOE+ settings were switched off on 2026-12-16 while tacklebox had its own (backup of the config before that: `config/fishonmcextras-backup-2026-12-16-before-tacklebox/`). They have to go back on now, with the game closed (FOE+ saves its config while the game runs) or in its own settings screen. Not done yet.
 
@@ -61,7 +70,7 @@ Old settings of the removed features are ignored; a copy of the file is kept onc
 | Item search | `inventory_config` `showSearchBar` (config/fishonmcextras/inventory_config.json) |
 | Command buttons | hidden by `hideFoePlusButtons`, above |
 | Bait sort | both work, on different keys (tacklebox R, FOE+ B) |
-| Rare drop titles | `hud_config` `showPetPopup` (off since 2026-12-16) |
+| Rare drop titles | `hud_config` `showPetPopup` (on in meowfih on 2026-12-24, while tacklebox's `rareDrops` is off) |
 
 Keys: the fish key and FOE+'s hold-to-inspect were both left shift; FOE+'s inspect moved to left alt.
 
