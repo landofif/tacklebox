@@ -4,6 +4,7 @@ import dev.landofif.tacklebox.chat.ChatTweaks;
 import dev.landofif.tacklebox.chat.ChatPeek;
 import dev.landofif.tacklebox.display.FishTooltip;
 import dev.landofif.tacklebox.display.PetSale;
+import dev.landofif.tacklebox.menu.CompendiumLevels;
 import dev.landofif.tacklebox.display.PetTooltip;
 import dev.landofif.tacklebox.display.SoundQueue;
 import dev.landofif.tacklebox.display.TitleOverlay;
@@ -89,7 +90,6 @@ public final class Tacklebox implements ClientModInitializer {
         } catch (IOException e) {
             LOGGER.error("Could not back up config/{}", MOD_ID, e);
         }
-        dev.landofif.tacklebox.menu.FishMenu.register();
         dev.landofif.tacklebox.display.TooltipScroll.register();
         dev.landofif.tacklebox.menu.Vaults.register();
         dev.landofif.tacklebox.menu.VaultButtons.register();
@@ -123,9 +123,6 @@ public final class Tacklebox implements ClientModInitializer {
                 if (dev.landofif.tacklebox.hud.CryptidHud.onChat(dev.landofif.tacklebox.trigger.Matcher.normalize(message.getString()), System.currentTimeMillis())) {
                     TackleboxSettings.save();
                 }
-                if (dev.landofif.tacklebox.hud.EventHud.onChat(dev.landofif.tacklebox.trigger.Matcher.normalize(message.getString()), System.currentTimeMillis())) {
-                    TackleboxSettings.save();
-                }
                 dev.landofif.tacklebox.hud.AlertWatch.check(MinecraftClient.getInstance()); // after the huds read the line
             }
             boolean show = TriggerEngine.onGameMessage(message, overlay);
@@ -155,6 +152,15 @@ public final class Tacklebox implements ClientModInitializer {
         ItemTooltipCallback.EVENT.register(petProfit, (stack, context, type, lines) -> {
             if (TackleboxSettings.get().petProfitMarks) {
                 PetSale.of(stack).ifPresent(sale -> PetSale.addLine(lines, sale));
+            }
+        });
+
+        Identifier compendiumLevels = Identifier.of(MOD_ID, "compendium_levels");
+        ItemTooltipCallback.EVENT.addPhaseOrdering(Event.DEFAULT_PHASE, compendiumLevels);
+        ItemTooltipCallback.EVENT.register(compendiumLevels, (stack, context, type, lines) -> {
+            CompendiumLevels.Level level = TackleboxSettings.get().compendiumLevels ? CompendiumLevels.of(stack) : null;
+            if (level != null) {
+                CompendiumLevels.addLine(lines, level);
             }
         });
 

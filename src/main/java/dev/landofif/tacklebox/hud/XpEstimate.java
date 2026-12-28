@@ -7,7 +7,6 @@ import dev.landofif.tacklebox.display.Holograms;
 import dev.landofif.tacklebox.menu.FishMenu;
 import dev.landofif.tacklebox.menu.Locations;
 import dev.landofif.tacklebox.menu.Power;
-import dev.landofif.tacklebox.screen.FishMenuScreen;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.font.TextRenderer;
 import dev.landofif.tacklebox.util.Glyphs;
@@ -99,8 +98,7 @@ public final class XpEstimate {
             TackleboxSettings.save();
             rebase(p);
         }
-        HandledScreen<?> open = client.currentScreen instanceof FishMenuScreen f ? f.original()
-                : client.currentScreen instanceof HandledScreen<?> screen ? screen : null;
+        HandledScreen<?> open = client.currentScreen instanceof HandledScreen<?> screen ? screen : null;
         if (open != null && FishMenu.othersProfile(open)) {
             open = null; // /stats <player>: their level, power and placement are not yours
         }
@@ -110,9 +108,6 @@ public final class XpEstimate {
         if (++ticks % 10 == 0 && open != null) {
             scan(open);
             Power.scan(open);
-            if (EventHud.scan(open)) {
-                TackleboxSettings.save();
-            }
         }
     }
 

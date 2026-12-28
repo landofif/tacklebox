@@ -10,7 +10,7 @@
 
 ## Someone else's profile (fixed 2026-10-30)
 
-luna saw the level bars show another player's xp after `/stats <player>`: `XpEstimate.scan` took any item with `Fishing Level [n] (a/b)`, and `Power.scan`, `Compendium.scan` and `EventHud.scan` read that menu as hers too. Now `FishMenu.othersProfile` looks for the profile item's `Profile of <name>` line; when the name is not yours, `XpEstimate.tick` reads nothing from that menu. Menus without a profile item are read as before. Test: `OthersProfileIntegrationTest`. Not seen in game yet.
+luna saw the level bars show another player's xp after `/stats <player>`: `XpEstimate.scan` took any item with `Fishing Level [n] (a/b)`, and `Power.scan` and `Compendium.scan` read that menu as hers too. Now `FishMenu.othersProfile` looks for the profile item's `Profile of <name>` line; when the name is not yours, `XpEstimate.tick` reads nothing from that menu. Menus without a profile item are read as before. Test: `OthersProfileIntegrationTest`. Not seen in game yet.
 
 ## Top location level (fixed 2026-11-17)
 

@@ -126,9 +126,9 @@ public class BaitScreen extends TackleboxScreen {
         armorScale = BaitPicker.stat(stats, place, "scale");
         luck = armorLuck + s.baitLuck;
         scale = armorScale + s.baitScale;
-        String saved = s.locationLevels.get(place.id());
-        levelKnown = saved != null;
-        level = levelKnown ? Integer.parseInt(saved.substring(0, saved.indexOf('|'))) : 1;
+        double[] at = dev.landofif.tacklebox.hud.XpEstimate.toNext(place.id());
+        levelKnown = at != null;
+        level = levelKnown ? (int) at[0] : 1;
 
         BaitPicker.Loc loc = BaitPicker.loc(place);
         boolean[] tiers = new boolean[5];

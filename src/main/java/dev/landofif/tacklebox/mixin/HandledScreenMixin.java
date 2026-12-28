@@ -7,6 +7,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.landofif.tacklebox.display.PetSale;
 import dev.landofif.tacklebox.hud.ServerHud;
+import dev.landofif.tacklebox.menu.CompendiumLevels;
 import dev.landofif.tacklebox.menu.Locations;
 import dev.landofif.tacklebox.menu.QuestRedo;
 import dev.landofif.tacklebox.menu.QuestSquares;
@@ -132,6 +133,18 @@ abstract class HandledScreenMixin<T extends ScreenHandler> extends Screen {
         NbtComponent data = mark != 0 ? slot.getStack().get(DataComponentTypes.CUSTOM_DATA) : null;
         if (data != null && Locations.isTravelItem(data.copyNbt())) {
             ctx.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, 0x88000000 | (mark & 0xFFFFFF));
+        }
+    }
+
+    /** In the fish compendium each location shows its level where a stack count goes (setting compendiumLevels). */
+    @Inject(method = "drawSlot", at = @At("TAIL"))
+    private void tacklebox$compendiumLevel(DrawContext ctx, Slot slot, int mouseX, int mouseY, CallbackInfo ci) {
+        if (!TackleboxSettings.get().compendiumLevels || slot.inventory instanceof PlayerInventory || !CompendiumLevels.isCompendium(title)) {
+            return;
+        }
+        CompendiumLevels.Level level = CompendiumLevels.of(slot.getStack());
+        if (level != null) {
+            ctx.drawStackOverlay(textRenderer, slot.getStack(), slot.x, slot.y, String.valueOf(level.level()));
         }
     }
 

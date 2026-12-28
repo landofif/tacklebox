@@ -79,6 +79,8 @@ public class TackleboxSettings {
     public boolean shortPetTooltips = false;
     /** Auction house pets you could sell to the pet store for more than they cost: a green tint and a line with the store's price (display/PetSale). */
     public boolean petProfitMarks = false;
+    /** Compendium locations: the level where a stack count goes, and a line with your total location xp (menu/CompendiumLevels). */
+    public boolean compendiumLevels = true;
     /** The mouse wheel changes the held hotbar slot while playing (input/HotbarWheel). Off leaves only the number keys. */
     public boolean hotbarWheel = true;
     /** The vanilla bars above the hotbar (display/StatusBars). Off hides one, so a resource pack or hud can draw its own. */
@@ -87,11 +89,8 @@ public class TackleboxSettings {
     public boolean armorBar = true;
     public boolean airBar = true;
 
-    // fishonmc menu (see menu/FishMenu)
     /** The coloured blocks in the /quests chest as flat squares, and no pick up guess when one is clicked (menu/QuestSquares). */
     public boolean questSquares = true;
-    /** Show the main menu and /travel as the mods own screens instead of the chest gui. */
-    public boolean fishMenu;
     /**
      * Where the huds below sit lives in their {@code *Pos} (distance to the nearest window sides, see hud/HudPos). The plain
      * {@code *X} and {@code *Y} are the spot a hud is drawn at this frame, set from its pos on every draw; settings saved before
@@ -114,8 +113,6 @@ public class TackleboxSettings {
     public int boostsScale = 100;
     public int boostsY = 70;
     public HudAlign boostsAlign = HudAlign.LEFT;
-    /** What hud/EventHud read from /event and chat, for the /event panel (saved so it survives a restart). */
-    public dev.landofif.tacklebox.hud.EventHud.State eventState;
     /** The switches of the old rare drops settings (kinds of drop whose title, totem pop or sound were off), read once by Alerts.migrate. */
     public java.util.Set<String> dropTitleOff = new java.util.HashSet<>();
     public java.util.Set<String> dropPopOff = new java.util.HashSet<>();
@@ -181,7 +178,7 @@ public class TackleboxSettings {
     public double[] profile;
     public java.util.Map<String, double[]> locLevels = new java.util.LinkedHashMap<>();
     public java.util.Map<String, Double> need = new java.util.LinkedHashMap<>();
-    /** The /presets wardrobe screen, and for both custom guis: size in percent of the screen. */
+    /** The /presets wardrobe screen ({@link #presetsSize} percent of the screen). */
     public boolean presetsMenu;
     /** /pv as all seven personal vaults on one screen with a search (screen/VaultScreen). */
     public boolean vaultMenu;
@@ -203,8 +200,6 @@ public class TackleboxSettings {
     public int baitScale = 0;
     public int baitTiers = 0b00111;
     public boolean baitLures = true;
-    /** Location levels read from the fish compendium, "level|progress" by location id, shown in /turbotravel which has none. */
-    public java.util.Map<String, String> locationLevels = new java.util.LinkedHashMap<>();
     /** The /stats "Power Breakdown" item as last read (menu/Power): total, leveling, compendium, collections, unique, and "n.normal" and so on (unique fish per variant). */
     public java.util.Map<String, Double> power = new java.util.LinkedHashMap<>();
     /** When {@link #power} was last read, epoch millis. */
@@ -217,7 +212,6 @@ public class TackleboxSettings {
     public java.util.Map<String, long[]> dex = new java.util.LinkedHashMap<>();
     /** Each species of a compendium species page by location and variant ("keywest|albino") and whether it is caught (menu/Compendium). */
     public java.util.Map<String, java.util.Map<String, Boolean>> species = new java.util.LinkedHashMap<>();
-    public int menuSize = 100;
     public int presetsSize = 100;
 
     // chat
@@ -466,12 +460,6 @@ public class TackleboxSettings {
         }
         if (questsPos == null) questsPos = new HudPos(questsX, questsY);
         if (boostsPos == null) boostsPos = new HudPos(boostsX, boostsY);
-        if (eventState == null) eventState = new dev.landofif.tacklebox.hud.EventHud.State();
-        if (eventState.title == null) eventState.title = "";
-        if (eventState.placement == null) eventState.placement = "";
-        if (eventState.thresholds == null) eventState.thresholds = new java.util.ArrayList<>();
-        if (eventState.missions == null) eventState.missions = new java.util.LinkedHashMap<>();
-        dev.landofif.tacklebox.hud.EventHud.bind(eventState);
         if (cryptidPos == null) cryptidPos = new HudPos(cryptidX, cryptidY);
         if (dropTitleOff == null) dropTitleOff = new java.util.HashSet<>();
         if (dropPopOff == null) dropPopOff = new java.util.HashSet<>();
@@ -512,7 +500,6 @@ public class TackleboxSettings {
         swingTurn = Math.max(0, Math.min(100, swingTurn));
         if (locLevels == null) locLevels = new java.util.LinkedHashMap<>();
         if (need == null) need = new java.util.LinkedHashMap<>();
-        if (locationLevels == null) locationLevels = new java.util.LinkedHashMap<>();
         if (power == null) power = new java.util.LinkedHashMap<>();
         if (collections == null) collections = new java.util.LinkedHashMap<>();
         if (variants == null) variants = new java.util.LinkedHashMap<>();
@@ -526,7 +513,6 @@ public class TackleboxSettings {
         if (petHeads == null) petHeads = new java.util.LinkedHashMap<>();
         if (itemLooks == null) itemLooks = new java.util.LinkedHashMap<>();
         if (presetStats == null) presetStats = new java.util.LinkedHashMap<>();
-        menuSize = Math.max(40, Math.min(100, menuSize));
         presetsSize = Math.max(40, Math.min(100, presetsSize));
         chestScale = Math.max(0, Math.min(6, chestScale));
     }

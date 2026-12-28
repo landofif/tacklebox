@@ -566,10 +566,6 @@ public final class SettingsPages {
         });
         toggle("flat buttons", "every button as a flat see-through fill instead of the bevelled texture, in the game menus too.",
                 () -> s.flatButtons, v -> s.flatButtons = v);
-        toggle("fishonmc menu", "the main menu, /travel, quests, stats and crew as one dark panel with tabs and rows. off gives the chest back.",
-                () -> s.fishMenu, v -> s.fishMenu = v);
-        slider("menu size", "how much of the screen the fishonmc menu fills.", 40, 100, 1, "%",
-                () -> s.menuSize, v -> s.menuSize = (int) Math.round(v));
         header("presets", "armor_stand");
         toggle("presets screen", "/presets as a wardrobe of cards with player models. off gives the chest back.",
                 () -> s.presetsMenu, v -> s.presetsMenu = v);
@@ -593,6 +589,8 @@ public final class SettingsPages {
                 () -> s.shortFishTooltips, v -> s.shortFishTooltips = v);
         toggle("short pet tooltips", "a pet with no line for its kind, no equipped skin, item or trail line when nothing is equipped, no right click hint, and the rarity mark next to the name. only changes what you see.",
                 () -> s.shortPetTooltips, v -> s.shortPetTooltips = v);
+        toggle("compendium levels", "in the fish compendium each location shows its level like a stack count, and its tooltip your total xp out of what level 20 needs. only changes what you see.",
+                () -> s.compendiumLevels, v -> s.compendiumLevels = v);
         toggle("scroll tall tooltips", "a tooltip taller than the screen starts at its top and the mouse wheel scrolls it.",
                 () -> s.tooltipScroll, v -> s.tooltipScroll = v);
         toggle("pet profit marks", "in the auction house, a pet you could sell to the pet store for more than it costs gets a green tint, and every pet gets a line with what the store pays. only common and rare pets, the other rarities are not known yet. only changes what you see.",

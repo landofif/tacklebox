@@ -1,9 +1,7 @@
 package dev.landofif.tacklebox.menu;
 
 import dev.landofif.tacklebox.TackleboxSettings;
-import dev.landofif.tacklebox.screen.FishMenuScreen;
 import dev.landofif.tacklebox.util.Glyphs;
-import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.ingame.GenericContainerScreen;
@@ -11,34 +9,24 @@ import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.LoreComponent;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
-import net.minecraft.util.Util;
 
 import java.util.List;
 import java.util.Locale;
-import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Which chest screens the mods own menu takes over (the main menu and /travel, /turbotravel), and what it
- * reads off their items. The player's own click on a button is the only thing sent to the server.
+ * Which server chests the mods own screens take over (/pv and /presets), and what is read off the items of the
+ * others: a place's level, whose profile it is, whether it is the instance list.
  */
 public final class FishMenu {
-    /** Level and progress to the next level read off a travel item (-1 when the tooltip had none). */
     /**
      * A place's level and progress from its tooltip. {@code xp} is the first number of its {@code (a/b)} count as written, or -1
      * without one: the progress stops at 1, but at level 20 the count runs past its max ({@code (14.42M/2.32M)}) and that number is
      * the xp past it.
      */
-    public record Info(int level, float progress, double xp) {
-        public Info(int level, float progress) {
-            this(level, progress, -1);
-        }
-    }
+    public record Info(int level, float progress, double xp) {}
 
-    /** Menus that are only buttons, named by their art glyph (see util/Glyphs). The others (sell, vault, shops, pets, armor) need your inventory. */
-    private static final Set<String> BUTTON_MENUS = Set.of("stats", "crew", "presets", "event");
-    private static final Set<String> COMMANDS = Set.of("travel", "turbotravel", "tt", "stats", "crew", "presets", "event");
     /** The instance list ("Instance 4 (14/75)"), which shares the crew menu's title. */
     private static final Pattern INSTANCE = Pattern.compile("instance \\d+\\b.*");
     private static final Pattern LEVEL = Pattern.compile("(?:level|lvl)\\D{0,8}(\\d+)");
@@ -47,24 +35,8 @@ public final class FishMenu {
 
     /** Set when the player asked for the chest gui, so the next screen is not swapped. */
     public static boolean bypass;
-    private static long commandAt;
 
     private FishMenu() {}
-
-    /** Notes when the player types a menu command, because the travel menus title is only art. */
-    public static void register() {
-        ClientSendMessageEvents.COMMAND.register(command -> {
-            String name = command.trim().split("\\s+")[0].toLowerCase(Locale.ROOT);
-            if (COMMANDS.contains(name)) {
-                commandAt = Util.getMeasuringTimeMs();
-            }
-        });
-    }
-
-    /** Forgets the last menu command, for a /tt that the travel command sent itself (input/TravelCommand). */
-    public static void forgetCommand() {
-        commandAt = 0;
-    }
 
     public static boolean isPresets(Screen screen) {
         return Glyphs.menuName(screen.getTitle()).equals("presets");
@@ -80,44 +52,15 @@ public final class FishMenu {
         }
         TackleboxSettings s = TackleboxSettings.get();
         var server = MinecraftClient.getInstance().getCurrentServerEntry();
-        if (s == null || !(Vaults.number(screen) > 0 ? s.vaultMenu : isPresets(screen) ? s.presetsMenu : s.fishMenu) || server == null || !server.address.toLowerCase(Locale.ROOT).contains("fishonmc")) {
+        if (s == null || server == null || !server.address.toLowerCase(Locale.ROOT).contains("fishonmc")) {
             return false;
         }
-        if (Vaults.number(screen) > 0) {
-            return true;
-        }
-        if (Glyphs.menuName(screen.getTitle()).equals("main menu")) {
-            return false; // luna, 2026-10-30: /menu stays the server's chest, made bigger by chestScale
-        }
-        boolean typed = Util.getMeasuringTimeMs() - commandAt < 4000;
-        commandAt = 0;
-        // a button inside one of our menus (quests, then difficulty, then tier) stays in our screen too
-        Screen open = MinecraftClient.getInstance().currentScreen;
-        boolean chained = open instanceof FishMenuScreen;
-        String title = Glyphs.plain(screen.getTitle()).toLowerCase(Locale.ROOT);
-        boolean needsInventory = title.contains("merchant") || title.contains("vault") || title.contains("shop")
-                || title.contains("pet menu") || title.contains("armor")
-                || screen.getTitle().getString().chars().anyMatch(c -> c >= 0xD541 && c <= 0xD546); // the auction house pages (title art only) keep their chest art
-        return typed || BUTTON_MENUS.contains(Glyphs.menuName(screen.getTitle())) || (chained && !needsInventory);
+        return Vaults.number(screen) > 0 ? s.vaultMenu : isPresets(screen) && s.presetsMenu;
     }
 
-    /** The instance list, from its plain item names: it stays the server's chest like /menu. */
+    /** The instance list, from its plain item names. */
     public static boolean isInstanceList(List<String> plainNames) {
         return plainNames.stream().anyMatch(n -> INSTANCE.matcher(n).matches());
-    }
-
-    /**
-     * The menus that share the crew title {@code 핒} (U+D552), named by their plain item names: the collections overview
-     * ("basses collection"), a location leveling page ("location leveling data"), otherwise the crew menu itself.
-     */
-    public static String crewTitleMenu(List<String> plainNames) {
-        if (plainNames.stream().anyMatch(n -> n.endsWith(" collection"))) {
-            return "collections";
-        }
-        if (plainNames.contains("location leveling data")) {
-            return "location leveling";
-        }
-        return "crew";
     }
 
     /** Whose profile item this is, from its plain lore ("profile of meowfih"), or null when it is no profile. */

@@ -13,8 +13,6 @@ One line per tacklebox feature: what it does, the setting, and its topic doc. **
 ## Menus
 
 - Simple menus: chests and inventory as bare items, optional background colour and picture. `flatMenus`, off. `ui/look-and-settings.md`
-- Fishonmc menu as one dark panel with tabs and rows with bars (/travel, /stats, /crew, /event, quests; /menu and the instance list stay the chest). `fishMenu`, off. `menus/fish-menu-and-presets.md`
-- Travel in the same panel: place tiles in the server's order with the level big and a bar, climate and bait notes on hover, frenzy tile green, fabled tile red. The collections overview (closest to the next level first) and level pages are tiles too. `fishMenu`, off. `menus/fish-menu-and-presets.md`
 - Instance commands: `/i1` to `/i5` send /instances and click that instance, with the menu hidden. Always on. `menus/instance-commands.md`
 - Travel commands: `/travel <place>` and `/cyp`, `/biwa`, `/kenai` and so on open /tt and click the place and its teleport (the second one for cypress, or the number you type: `/murray 2`), with the menus hidden. Always on. `menus/quick-travel.md`
 - /quests marks: after clicking a quest, its difficulty and tier buttons get a green slot, to start the same quest again. Always on. `menus/quests.md`
@@ -31,6 +29,7 @@ One line per tacklebox feature: what it does, the setting, and its topic doc. **
 
 - Short fish and pet tooltips. `shortFishTooltips`, `shortPetTooltips`, off. `display/item-tooltips.md`
 - Pet profit marks in the auction house (common and rare). `petProfitMarks`, off. `display/pet-profit.md`
+- Compendium levels: each location's level like a stack count, and your total location xp out of level 20 in its tooltip. `compendiumLevels`, on. `menus/power-and-compendium.md`
 - Scroll tooltips taller than the screen with the mouse wheel. `tooltipScroll`, off. `menus/menu-controls.md`
 
 ## Bobber and world

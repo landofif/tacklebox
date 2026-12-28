@@ -19,7 +19,6 @@ almost everything is off by default. turn on what you want in the settings.
 
 - **bait picker** (`/tacklebox bait`): the fastest quest and best bait for a place
 - **power** (`/tacklebox power`): your power by source, the cheapest next level, all places in a table
-- **fishonmc menu**: travel, stats, crew, event and quests as one dark panel with place tiles and bars
 - **vault overview**: all seven `/pv` vaults on one screen, with search
 - **presets wardrobe**: your armour sets on player models, click to equip
 
@@ -27,6 +26,7 @@ almost everything is off by default. turn on what you want in the settings.
 
 - **simple menus**: chests and your inventory as bare items, no boxes
 - **/travel and /quests marks**: frenzy place green, fabled place red; after a quest, its difficulty and tier get a green slot to start it again
+- **compendium levels**: each place's level on its item, and your total xp out of level 20 in the tooltip
 - **chest scale**: its own gui scale for server menus
 - **short tooltips** for fish and pets, **pet profit marks** in the auction house, and **tooltip scroll** for tooltips taller than the screen
 

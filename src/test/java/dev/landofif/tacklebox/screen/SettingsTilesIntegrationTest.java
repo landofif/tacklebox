@@ -70,7 +70,7 @@ class SettingsTilesIntegrationTest {
             }
         }
         // settings that used to sit on other pages, by the names they always had
-        for (String name : List.of("accent colour", "ask before disconnect", "scroll hotbar with wheel", "fishonmc menu", "presets screen", "item search",
+        for (String name : List.of("accent colour", "ask before disconnect", "scroll hotbar with wheel", "compendium levels", "presets screen", "item search",
                 "hide foe+ buttons", "inventory hud", "slots left hud", "hide login messages", "screenshot preview",
                 "bobber timer", "move huds")) {
             assertTrue(names.contains(name), name);

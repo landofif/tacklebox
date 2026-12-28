@@ -30,8 +30,8 @@ public final class PetSale {
     /** What the store pays for a 50% pet. Rarities not in here have no sell samples yet, so they get no mark. */
     private static final Map<String, Double> AT_FIFTY = Map.of("common", 1250.0, "rare", 2500.0);
 
-    private static final int LABEL = 0xCBCED3;
-    private static final int VALUE = 0xE7FFF5;
+    public static final int LABEL = 0xCBCED3;
+    public static final int VALUE = 0xE7FFF5;
 
     private PetSale() {}
 
@@ -118,7 +118,7 @@ public final class PetSale {
     }
 
     /** The segment that carries the server's window art on a lore line, or null for a line without it. */
-    private static Text prefix(Text line) {
+    public static Text prefix(Text line) {
         Text[] first = new Text[1];
         line.visit((style, s) -> {
             if (s.isEmpty()) {

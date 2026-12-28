@@ -2,7 +2,6 @@ package dev.landofif.tacklebox.display;
 
 import dev.landofif.tacklebox.ui.Foe;
 import dev.landofif.tacklebox.Tacklebox;
-import dev.landofif.tacklebox.screen.FishMenuScreen;
 import dev.landofif.tacklebox.util.Glyphs;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.screen.Screen;
@@ -151,11 +150,8 @@ public final class DebugDump {
     public static void gui(Screen screen) {
         MinecraftClient client = MinecraftClient.getInstance();
         StringBuilder out = new StringBuilder();
-        Text title = screen instanceof FishMenuScreen menu ? menu.original().getTitle() : screen.getTitle();
+        Text title = screen.getTitle();
         out.append("screen ").append(screen.getClass().getName()).append('\n');
-        if (screen instanceof FishMenuScreen) {
-            out.append("shown as the mods menu screen over the chest above\n");
-        }
         out.append("title text=\"").append(escape(title.getString())).append("\"\n");
         out.append("title plain=\"").append(Glyphs.plain(title)).append("\" menuName=").append(Glyphs.menuName(title)).append('\n');
         ScreenHandler handler = client.player == null ? null : client.player.currentScreenHandler;

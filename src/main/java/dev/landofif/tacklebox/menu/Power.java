@@ -37,6 +37,7 @@ public final class Power {
     /** "37 (250 per)": the variant name is a pack glyph that is dropped, so the amount per fish tells which one it is. */
     private static final Pattern COUNT = Pattern.compile("(\\d[\\d,]*)\\s*\\(\\s*([\\d.,]+)\\s*([kmb]?)\\S*\\s*per\\s*\\)");
     private static final Pattern VARIANT = Pattern.compile("(normal|albino|melanistic|trophy|fabled|gigantic)\\W+(\\d+)\\s*/\\s*(\\d+)");
+    private static final Pattern MAXED = Pattern.compile("\\(\\s*[\\d,.]+\\s*[kmb]?\\s*/\\s*max\\s*\\)");
     private static final Pattern CATCHES = Pattern.compile("catches:\\s*(\\d[\\d,]*)");
     private static final Pattern RUNES = Pattern.compile("runes discovered:\\W*(\\d+)\\s*/\\s*(\\d+)");
     private static final Pattern REQ = Pattern.compile("requirement: \\(([\\d.,]+)\\s*([kmb]?)\\s*/\\s*([\\d.,]+)\\s*([kmb]?)\\)");
@@ -197,6 +198,11 @@ public final class Power {
         }
     }
 
+    /** A finished collection: its count reads {@code (30,039/max)} instead of the next level's need. Not a level number: species collections end at 7, gigantic, albino, fabled and the rarities at 10. */
+    private static boolean maxed(List<String> lines) {
+        return lines.stream().anyMatch(l -> MAXED.matcher(l).find());
+    }
+
     /** A species collection on the overview page ("Basses Collection", lore "Current Level - [6]", "(43,178/50K)"): the next level is the one after the current, its power comes from the species table. A finished one ("(30,039/MAX)") goes to {@code finished}. */
     static void overview(String name, List<String> lines, Map<String, String> found, java.util.Set<String> finished) {
         if (!name.endsWith(" collection")) {
@@ -207,7 +213,7 @@ public final class Power {
         if (level == null || NOT_SPECIES.contains(cat)) {
             return;
         }
-        if (MenuTiles.maxed(lines)) {
+        if (maxed(lines)) {
             finished.add(cat);
             return;
         }

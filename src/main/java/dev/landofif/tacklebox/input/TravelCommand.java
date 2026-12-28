@@ -3,7 +3,6 @@ package dev.landofif.tacklebox.input;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
-import dev.landofif.tacklebox.menu.FishMenu;
 import dev.landofif.tacklebox.menu.Locations.Location;
 import dev.landofif.tacklebox.menu.QuickTravel;
 import dev.landofif.tacklebox.trigger.TriggerEngine;
@@ -206,7 +205,6 @@ public final class TravelCommand {
     private static void finish() {
         step = Step.NONE;
         placeSync = -1;
-        FishMenu.forgetCommand(); // the /tt we sent should not swap the next chest
     }
 
     static void say(String line) {

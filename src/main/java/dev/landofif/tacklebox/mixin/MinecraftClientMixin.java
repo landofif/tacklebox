@@ -1,7 +1,6 @@
 package dev.landofif.tacklebox.mixin;
 
 import dev.landofif.tacklebox.menu.FishMenu;
-import dev.landofif.tacklebox.screen.FishMenuScreen;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.ingame.GenericContainerScreen;
@@ -18,7 +17,7 @@ import dev.landofif.tacklebox.menu.ChestScale;
 import net.minecraft.client.util.Window;
 
 /**
- * Swaps the fishonmc menu chests for the mods menu screens (see menu/FishMenu), and puts server chest menus on their
+ * Swaps the /pv and /presets chests for the mods own screens (see menu/FishMenu), and puts server chest menus on their
  * own gui scale (menu/ChestScale).
  */
 @Mixin(MinecraftClient.class)
@@ -39,7 +38,7 @@ abstract class MinecraftClientMixin {
             ci.cancel();
             GenericContainerScreen chest = (GenericContainerScreen) screen;
             int pv = dev.landofif.tacklebox.menu.Vaults.number(screen);
-            setScreen(pv > 0 ? new dev.landofif.tacklebox.screen.VaultScreen(chest, pv) : FishMenu.isPresets(screen) ? new dev.landofif.tacklebox.screen.PresetsScreen(chest) : new FishMenuScreen(chest));
+            setScreen(pv > 0 ? new dev.landofif.tacklebox.screen.VaultScreen(chest, pv) : new dev.landofif.tacklebox.screen.PresetsScreen(chest));
         }
     }
 

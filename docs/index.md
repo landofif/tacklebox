@@ -8,8 +8,8 @@ Read the index for your area first. Do not read every doc.
 | Rules | Full text of the text and no-automation rules | `rules/index.md` |
 | UI | Look, screens, settings screen, hotbar | `ui/index.md` |
 | Chat | Filters, chat boxes, scrolling, copy, stacking | `chat/index.md` |
-| Huds | Server hud, boosts, now playing, quests left, cryptids, inventory, bobber timer, event data, shop clocks, the hud mover | `huds/index.md` |
-| Menus | Fishonmc menu, travel commands, vaults, power, compendium, bait picker, presets | `menus/index.md` |
+| Huds | Server hud, boosts, now playing, quests left, cryptids, inventory, bobber timer, shop clocks, the hud mover | `huds/index.md` |
+| Menus | Travel marks and commands, vaults, power, compendium, bait picker, presets | `menus/index.md` |
 | Keys | Fish key (one key for fishing), bait sort key, key commands | `keys/index.md` |
 | Display | World tweaks ported from fishutils, alerts, totem pop, screenshot preview, keeping the server pack | `display/index.md` |
 | Dev | Build, CI, dev run, F8 gui dump, rename, logo | `dev/index.md` |
