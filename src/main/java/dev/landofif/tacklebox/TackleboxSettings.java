@@ -81,6 +81,8 @@ public class TackleboxSettings {
     public boolean petProfitMarks = false;
     /** Compendium locations: the level where a stack count goes, and a line with your total location xp (menu/CompendiumLevels). */
     public boolean compendiumLevels = true;
+    /** Tackle shop items you have not bought yet: a green square behind them (menu/TackleShop). */
+    public boolean tackleShopMarks = true;
     /** The mouse wheel changes the held hotbar slot while playing (input/HotbarWheel). Off leaves only the number keys. */
     public boolean hotbarWheel = true;
     /** The vanilla bars above the hotbar (display/StatusBars). Off hides one, so a resource pack or hud can draw its own. */

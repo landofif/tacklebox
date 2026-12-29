@@ -20,6 +20,7 @@ One line per tacklebox feature: what it does, the setting, and its topic doc. **
 - /travel chest marks: a place in a frenzy gets a green slot, the fabled event's place a red one. Always on. `menus/fish-menu-and-presets.md`
 - Presets wardrobe: armour sets on player models, rod parts as big items, click or number key to equip. `presetsMenu`, off. `menus/fish-menu-and-presets.md`
 - Own gui scale for server chest menus. `chestScale`, 0 = the games. `menus/menu-controls.md`
+- Tackle shop marks: a green square behind every item you have not bought yet. `tackleShopMarks`, on. `menus/tackle-shop.md`
 - Vault overview: all seven /pv vaults on one screen with search. `vaultMenu`, off. `menus/vaults.md`
 - Vault buttons: 1 to 7 under your inventory and an open vault, a click sends /pv n. `vaultButtons`, off. `menus/vaults.md`
 - Bait picker: fastest quest and best bait for a location. `/tacklebox bait`. `menus/bait-picker.md`

@@ -11,6 +11,7 @@ import dev.landofif.tacklebox.menu.CompendiumLevels;
 import dev.landofif.tacklebox.menu.Locations;
 import dev.landofif.tacklebox.menu.QuestRedo;
 import dev.landofif.tacklebox.menu.QuestSquares;
+import dev.landofif.tacklebox.menu.TackleShop;
 import dev.landofif.tacklebox.util.Glyphs;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.component.DataComponentTypes;
@@ -133,6 +134,19 @@ abstract class HandledScreenMixin<T extends ScreenHandler> extends Screen {
         NbtComponent data = mark != 0 ? slot.getStack().get(DataComponentTypes.CUSTOM_DATA) : null;
         if (data != null && Locations.isTravelItem(data.copyNbt())) {
             ctx.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, 0x88000000 | (mark & 0xFFFFFF));
+        }
+    }
+
+    /** In the tackle shop an item you have not bought yet gets a green square behind it (setting tackleShopMarks). */
+    @Inject(method = "drawSlots", at = @At("HEAD"))
+    private void tacklebox$tackleShopMarks(DrawContext ctx, int mouseX, int mouseY, CallbackInfo ci) {
+        if (!TackleboxSettings.get().tackleShopMarks || !TackleShop.isShop(getTitle())) {
+            return;
+        }
+        for (Slot slot : handler.slots) {
+            if (!(slot.inventory instanceof PlayerInventory) && TackleShop.unbought(slot.getStack())) {
+                ctx.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, TackleShop.MARK);
+            }
         }
     }
 
