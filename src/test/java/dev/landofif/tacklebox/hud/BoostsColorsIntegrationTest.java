@@ -53,6 +53,6 @@ class BoostsColorsIntegrationTest {
         assertEquals(YELLOW, color(storm, "Thunderstorm"));
         assertEquals("+100 Bite Speed", stormBonus.getString());
         assertEquals(GREEN, color(stormBonus, "+100 Bite Speed"));
-        assertEquals(GREEN, color(BoostsHud.text(List.of(rows.get(3).value())), "shards"));
+        assertEquals(GREEN, color(BoostsHud.text(List.of(rows.get(3).value())), "Shards"));
     }
 }
