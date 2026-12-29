@@ -64,7 +64,7 @@ public final class ChatRestore {
 
     /** The gray line between restored chat and the new session's. */
     public static Text divider(long savedAt, ZoneId zone) {
-        return Foe.text("── " + DATE.withZone(zone).format(Instant.ofEpochMilli(savedAt)).toLowerCase(Locale.ROOT) + " ──").formatted(Formatting.DARK_GRAY);
+        return Foe.text("── " + DATE.withZone(zone).format(Instant.ofEpochMilli(savedAt)) + " ──").formatted(Formatting.DARK_GRAY);
     }
 
     // game side

@@ -4,6 +4,8 @@ import net.minecraft.nbt.NbtCompound;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
  * The 17 fishing locations (docs/fishonmc-research.md section 7, minus crew island).
@@ -70,6 +72,13 @@ public final class Locations {
             text = text.replace(s[0], s[1]);
         }
         return text;
+    }
+
+    private static final Pattern PLACES = Pattern.compile("\\b(?:" + ALL.stream().map(Location::name).collect(Collectors.joining("|")) + ")\\b");
+
+    /** The mod's own text with the capitals of its places: "bessie · great lakes" as "bessie · Great Lakes". */
+    public static String titled(String text) {
+        return PLACES.matcher(text).replaceAll(m -> title(m.group()));
     }
 
     /** The location a menu item is named after, or null. */

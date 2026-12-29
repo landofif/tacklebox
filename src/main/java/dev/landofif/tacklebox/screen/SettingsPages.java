@@ -60,7 +60,7 @@ public final class SettingsPages {
 
         Row(String name, String desc) {
             this.name = name;
-            this.label = Foe.smallCaps(name);
+            this.label = Foe.label(name);
             this.desc = desc;
         }
 
@@ -148,7 +148,7 @@ public final class SettingsPages {
         public int width(TextRenderer tr) {
             if (cw < 0) {
                 for (E v : values) {
-                    cw = Math.max(cw, tr.getWidth(Foe.smallCaps(text.apply(v))) + 14);
+                    cw = Math.max(cw, tr.getWidth(Foe.label(text.apply(v))) + 14);
                 }
             }
             return cw;
@@ -157,7 +157,7 @@ public final class SettingsPages {
         @Override
         public void draw(DrawContext c, TextRenderer tr, int cx, int cy, float fade, boolean hover, float dt) {
             pill(c, cx, cy, width(tr), fade, hover);
-            String s = Foe.smallCaps(text.apply(get.get()));
+            String s = Foe.label(text.apply(get.get()));
             c.drawTextWithShadow(tr, s, cx + (width(tr) - tr.getWidth(s)) / 2, cy + 3, Hypr.alpha(Hypr.TEXT, fade));
         }
 
@@ -281,7 +281,7 @@ public final class SettingsPages {
         /** {@code button} may change its words, like a delete that asks again. */
         Action(String name, String desc, Supplier<String> button, Runnable press) {
             super(name, desc);
-            this.button = () -> Foe.smallCaps(button.get());
+            this.button = () -> Foe.label(button.get());
             this.press = press;
         }
 
@@ -317,8 +317,8 @@ public final class SettingsPages {
 
         Pick(String name, String desc, List<String> names, String none, IntSupplier get, IntConsumer set) {
             super(name, desc);
-            this.names = names.stream().map(Foe::smallCaps).toList();
-            this.none = Foe.smallCaps(none);
+            this.names = names.stream().map(Foe::label).toList();
+            this.none = Foe.label(none);
             this.get = get;
             this.set = set;
         }
@@ -389,7 +389,7 @@ public final class SettingsPages {
             }
             String s = get.get();
             boolean empty = s.isEmpty();
-            String shown = empty ? Foe.smallCaps("empty") : tr.getWidth(s) <= box - 10 ? s : tr.trimToWidth(s, box - 10 - tr.getWidth("…")) + "…";
+            String shown = empty ? Foe.label("empty") : tr.getWidth(s) <= box - 10 ? s : tr.trimToWidth(s, box - 10 - tr.getWidth("…")) + "…";
             c.drawText(tr, shown, cx + 5, cy + 3, Hypr.alpha(empty ? Hypr.MUTED : Hypr.TEXT, fade), false);
         }
     }
@@ -400,7 +400,7 @@ public final class SettingsPages {
 
         Note(String name, String desc, Supplier<String> text) {
             super(name, desc);
-            this.text = () -> Foe.smallCaps(text.get());
+            this.text = () -> Foe.label(text.get());
         }
 
         @Override

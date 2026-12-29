@@ -14,6 +14,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.entity.projectile.FishingBobberEntity;
 import net.minecraft.item.Items;
 import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
 import net.minecraft.util.math.MathHelper;
 
 import java.util.ArrayList;
@@ -133,7 +134,7 @@ public final class BobberTimer {
 
     private static String format(float seconds) {
         TackleboxSettings s = TackleboxSettings.get();
-        return String.format(java.util.Locale.ROOT, "%." + s.timerDecimals + "f", seconds) + (s.timerSuffix ? "ꜱ" : "");
+        return String.format(java.util.Locale.ROOT, "%." + s.timerDecimals + "f", seconds) + (s.timerSuffix ? "s" : "");
     }
 
     // hud
@@ -182,7 +183,7 @@ public final class BobberTimer {
         if (alpha <= 0.02f) {
             return new int[]{0, 0, 0, 0};
         }
-        return centered(ctx, Foe.bold(s.biteText), s.biteX, s.biteY, s.biteSize / 100f * scale, alpha, dx, dy, 0xFF000000 | s.biteColor, s.biteShadow);
+        return centered(ctx, Text.literal(s.biteText).formatted(Formatting.BOLD), s.biteX, s.biteY, s.biteSize / 100f * scale, alpha, dx, dy, 0xFF000000 | s.biteColor, s.biteShadow);
     }
 
     /**

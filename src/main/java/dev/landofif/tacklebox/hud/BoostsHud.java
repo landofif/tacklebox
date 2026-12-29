@@ -174,17 +174,18 @@ public final class BoostsHud {
         return new Part(ServerHud.clock(ms), ChatColors.NONE);
     }
 
-    /** The parts in small capitals with a space between them, each in its chat colour. */
+    /** The parts with a space between them, each in its chat colour. Only the first gets a capital: a later one can be a player's name. */
     static MutableText text(List<Part> parts) {
         MutableText out = Text.empty();
         for (Part p : parts) {
             if (p.text().isEmpty()) {
                 continue;
             }
-            if (!out.getSiblings().isEmpty()) {
+            boolean first = out.getSiblings().isEmpty();
+            if (!first) {
                 out.append(" ");
             }
-            MutableText t = Foe.text(p.text());
+            MutableText t = first ? Foe.text(p.text()) : Text.literal(p.text());
             out.append(p.color() == ChatColors.NONE ? t : t.styled(st -> st.withColor(p.color())));
         }
         return out;

@@ -47,7 +47,7 @@ public class ParticleScreen extends TackleboxScreen {
         boolean on = !s.hiddenParticles.contains(id);
         int count = ParticleSwitches.count(id);
         String name = id.startsWith("minecraft:") ? id.substring("minecraft:".length()) : id;
-        String text = Foe.smallCaps(name.replace('_', ' ')) + (count > 0 ? " " + count(count) : "");
+        String text = Foe.label(name.replace('_', ' ')) + (count > 0 ? " " + count(count) : "");
         b.setMessage(Text.literal(text).formatted(on ? Formatting.GREEN : Formatting.DARK_GRAY));
     }
 

@@ -381,7 +381,7 @@ public class PowerScreen extends TackleboxScreen {
         return new Plan(r, best, BaitPicker.RARITY[x], rows.isEmpty() ? null : rows.get(0).bait().name(), rows.isEmpty() ? 0 : rows.get(0).chance(), luck);
     }
 
-    /** A small caps label over a big value, trimmed to its column. */
+    /** A quiet label over a big value, trimmed to its column. */
     private void cell(DrawContext ctx, String label, String value, int x, int y, int w, int color) {
         ctx.drawTextWithShadow(textRenderer, Foe.text(label), x, y, QUIET);
         big(ctx, textRenderer.trimToWidth(value, (int) (w / 1.5f)), x, y + 12, 1.5f, color);

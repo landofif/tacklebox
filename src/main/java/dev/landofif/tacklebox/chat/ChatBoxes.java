@@ -285,7 +285,7 @@ public final class ChatBoxes {
 
         if (highlight) { // the move screen outlines the box and names it, so you can find it
             ctx.drawStrokedRectangle(x, y, w, h, Hypr.acc());
-            Text title = Foe.text(box.name.isBlank() ? "chat" : box.name).withColor(Hypr.acc() & 0xFFFFFF);
+            Text title = (box.name.isBlank() ? Foe.text("chat") : Text.literal(box.name)).withColor(Hypr.acc() & 0xFFFFFF);
             ctx.drawTextWithShadow(tr, title, x, y >= 11 ? y - 11 : y + h + 2, 0xFFFFFFFF);
         }
 
