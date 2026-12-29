@@ -49,14 +49,15 @@ class CompendiumLevelsIntegrationTest {
         assertEquals("catches: 7,955", Glyphs.plain(lines.get(3)));
     }
 
-    /** luna, 2026-12-29: the tooltip line showed but no number did. It was drawn at the end of drawSlot, behind a check of the menu's title. */
+    /** luna, 2026-12-29: the tooltip line showed but no number did. FOE+ cancels drawStackCount and ignores the text drawStackOverlay is given. */
     @Test
-    void levelsAreDrawnAfterAllSlotsWithoutATitleCheck() throws IOException {
+    void levelsAreNotDrawnThroughTheStackCountFoePlusReplaces() throws IOException {
         String src = Files.readString(FoePlusCompatIntegrationTest.MIXIN.resolve("HandledScreenMixin.java"));
         int at = src.indexOf("private void tacklebox$compendiumLevels(");
         assertTrue(at > 0);
-        assertTrue(src.substring(0, at).stripTrailing().endsWith("@Inject(method = \"drawSlots\", at = @At(\"TAIL\"))"));
-        assertFalse(src.substring(at, src.indexOf("\n    }\n", at)).contains("itle"));
+        String body = src.substring(at, src.indexOf("\n    }\n", at));
+        assertFalse(body.contains("drawStackOverlay"));
+        assertTrue(body.contains("ctx.drawText("));
     }
 
     @Test

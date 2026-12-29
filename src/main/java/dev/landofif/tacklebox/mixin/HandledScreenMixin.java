@@ -137,8 +137,8 @@ abstract class HandledScreenMixin<T extends ScreenHandler> extends Screen {
     }
 
     /**
-     * In the fish compendium each location shows its level where a stack count goes (setting compendiumLevels). Drawn after all
-     * slots, like the quest outline: another mod that draws a slot itself and cancels drawSlot would drop it there.
+     * In the fish compendium each location shows its level where a stack count goes (setting compendiumLevels). Drawn as
+     * plain text on vanilla's spot, not with drawStackOverlay: FOE+ replaces the stack count there and drops a text handed to it.
      */
     @Inject(method = "drawSlots", at = @At("TAIL"))
     private void tacklebox$compendiumLevels(DrawContext ctx, int mouseX, int mouseY, CallbackInfo ci) {
@@ -148,7 +148,8 @@ abstract class HandledScreenMixin<T extends ScreenHandler> extends Screen {
         for (Slot slot : handler.slots) {
             CompendiumLevels.Level level = slot.inventory instanceof PlayerInventory ? null : CompendiumLevels.of(slot.getStack());
             if (level != null) {
-                ctx.drawStackOverlay(textRenderer, slot.getStack(), slot.x, slot.y, String.valueOf(level.level()));
+                String n = String.valueOf(level.level());
+                ctx.drawText(textRenderer, n, slot.x + 17 - textRenderer.getWidth(n), slot.y + 9, 0xFFFFFFFF, true);
             }
         }
     }
