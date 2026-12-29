@@ -201,13 +201,13 @@ final class AlertsPage {
     private static Tile tile(String name, String icon, String desc, Trigger t, Supplier<Map<String, String>> values, String heading, List<Row> when, List<Row> more) {
         Row main = new SettingsPages.Toggle(name.toLowerCase(Locale.ROOT), desc, () -> t.enabled, v -> t.enabled = v);
         List<Section> sections = new ArrayList<>();
-        sections.add(new Section(Foe.smallCaps("title"), title(t), false));
+        sections.add(new Section(Foe.label("title"), title(t), false));
         if (!when.isEmpty()) {
-            sections.add(new Section(Foe.smallCaps("when"), when, true));
+            sections.add(new Section(Foe.label("when"), when, true));
         }
-        sections.add(new Section(Foe.smallCaps("sound"), sound(t), true));
-        sections.add(new Section(Foe.smallCaps("totem pop"), totem(t), true));
-        sections.add(new Section(Foe.smallCaps("this alert"), more, true));
+        sections.add(new Section(Foe.label("sound"), sound(t), true));
+        sections.add(new Section(Foe.label("totem pop"), totem(t), true));
+        sections.add(new Section(Foe.label("this alert"), more, true));
         Row play = new SettingsPages.Action("play it", "shows the alert now, with its sound and totem pop.", "play it", () -> play(t, values.get()));
         Preview preview = new Preview() {
             @Override

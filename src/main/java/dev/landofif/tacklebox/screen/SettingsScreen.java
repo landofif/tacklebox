@@ -245,7 +245,7 @@ public class SettingsScreen extends Screen {
                 for (Tile t : p.tiles()) {
                     List<Row> rows = t.rows().stream().filter(r -> r.name.contains(q) || r.desc.toLowerCase(Locale.ROOT).contains(q)).toList();
                     if (!rows.isEmpty()) {
-                        hits.add(new Section(Foe.smallCaps(p.name() + " › " + title(t)), rows, false));
+                        hits.add(new Section(Foe.label(p.name() + " › " + title(t)), rows, false));
                     }
                 }
             }
@@ -595,7 +595,7 @@ public class SettingsScreen extends Screen {
             }
             icon(ctx, pages.get(i).icon(), narrow() ? x + (w - 16) / 2 : x + 10, y + (h - 16) / 2, fade);
             if (!narrow()) {
-                ctx.drawText(textRenderer, Foe.smallCaps(pages.get(i).name()), x + 32, y + (h - 8) / 2, Hypr.alpha(on ? Hypr.CRUST : hot ? Hypr.TEXT : Hypr.SUB, fade), !on);
+                ctx.drawText(textRenderer, Foe.label(pages.get(i).name()), x + 32, y + (h - 8) / 2, Hypr.alpha(on ? Hypr.CRUST : hot ? Hypr.TEXT : Hypr.SUB, fade), !on);
             }
         }
     }
@@ -631,7 +631,7 @@ public class SettingsScreen extends Screen {
                 continue;
             }
             if (!links && tiles.get(i).above() != null) {
-                ctx.drawText(textRenderer, Foe.smallCaps(tiles.get(i).above()), x + PAD + 2, y - 11, Hypr.alpha(Hypr.MUTED, fade), false);
+                ctx.drawText(textRenderer, Foe.label(tiles.get(i).above()), x + PAD + 2, y - 11, Hypr.alpha(Hypr.MUTED, fade), false);
             }
             boolean hot = inside && mouseY >= y && mouseY < y + LIST_H;
             boolean on = !links && query.isEmpty() && i == nav.group();
@@ -648,7 +648,7 @@ public class SettingsScreen extends Screen {
             Row main = links ? null : tiles.get(i).main();
             icon(ctx, links ? link.icon : tiles.get(i).icon(), x + 10, y + 4, fade);
             int room = w - 32 - PAD - (main == null ? 0 : main.width(textRenderer) + 6);
-            String name = fit(links ? link.label : Foe.smallCaps(title(tiles.get(i))), room);
+            String name = fit(links ? link.label : Foe.label(title(tiles.get(i))), room);
             ctx.drawTextWithShadow(textRenderer, name, x + 32, y + 8, Hypr.alpha(on || hot ? Hypr.TEXT : Hypr.SUB, fade));
             if (main != null) {
                 int sx = x + w - PAD - main.width(textRenderer);
@@ -689,7 +689,7 @@ public class SettingsScreen extends Screen {
         if (preview != null && tile.main() != null) {
             int from = hx + textRenderer.getWidth(heading) + 8, room = x + w - 24 - from;
             if (room > 60) {
-                ctx.drawText(textRenderer, fit(Foe.smallCaps(tile.main().desc), room), from, top + 10, Hypr.alpha(Hypr.MUTED, fade), false);
+                ctx.drawText(textRenderer, fit(Foe.label(tile.main().desc), room), from, top + 10, Hypr.alpha(Hypr.MUTED, fade), false);
             }
         }
 
@@ -710,7 +710,7 @@ public class SettingsScreen extends Screen {
         scroll = Hypr.approach(scroll, scrollTarget, dt, 18);
         String note = searching && sections.isEmpty() ? "nothing found" : !searching && page().links() ? "pick a screen in the list" : null;
         if (note != null) {
-            ctx.drawText(textRenderer, Foe.smallCaps(note), x + PAD, clipTop + 6, Hypr.alpha(Hypr.MUTED, fade), false);
+            ctx.drawText(textRenderer, Foe.label(note), x + PAD, clipTop + 6, Hypr.alpha(Hypr.MUTED, fade), false);
         }
         boolean inside = live && dragging == null && in(mouseX, mouseY, x, clipTop, w, clipBottom - clipTop);
         ctx.enableScissor(x, clipTop, x + w, clipBottom);
@@ -788,7 +788,7 @@ public class SettingsScreen extends Screen {
                 Map<String, String> values = preview.values();
                 TitleOverlay.still(ctx, t.title, TriggerEngine.fill(t.title.title, values), TriggerEngine.fill(t.title.subtitle, values), x, y, w, h);
             } else {
-                String none = Foe.smallCaps("no title");
+                String none = Foe.label("no title");
                 ctx.drawText(textRenderer, none, x + (w - textRenderer.getWidth(none)) / 2, y + h / 2 - 4, Hypr.alpha(Hypr.MUTED, fade), false);
             }
             ctx.disableScissor();

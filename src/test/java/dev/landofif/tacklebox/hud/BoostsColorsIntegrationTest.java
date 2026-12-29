@@ -1,6 +1,5 @@
 package dev.landofif.tacklebox.hud;
 
-import dev.landofif.tacklebox.ui.Foe;
 import dev.landofif.tacklebox.util.ChatColors;
 import net.minecraft.text.Text;
 import org.junit.jupiter.api.AfterEach;
@@ -14,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * luna's screenshots of 2026-10-28, chat to drawn hud: the booster, storm and gold rush lines go through both chat handlers and
- * come out as the small capitals the hud draws, each word in its chat colour and the timer without one (drawn white).
+ * come out as the text the hud draws, each word in its chat colour and the timer without one (drawn white).
  */
 class BoostsColorsIntegrationTest {
     private static final int GREY = 0x555555, WHITE = 0xFFFFFF, YELLOW = 0xFFFF55, GREEN = 0x55FF55, GOLD = 0xFFAA00, LIME = 0xD4F06B, BLUE = 0x7B9CFF;
@@ -27,7 +26,7 @@ class BoostsColorsIntegrationTest {
     }
 
     private static int color(Text drawn, String words) {
-        return ChatColors.of(drawn, Foe.smallCaps(words));
+        return ChatColors.of(drawn, words);
     }
 
     @Test
@@ -43,17 +42,17 @@ class BoostsColorsIntegrationTest {
         assertEquals(List.of("Event booster", "Scale booster", "Thunderstorm", "Gold Rush"), rows.stream().map(r -> r.label().get(0).text()).toList());
 
         Text event = BoostsHud.text(rows.get(0).label()), scale = BoostsHud.text(rows.get(1).label());
-        assertEquals(Foe.smallCaps("Event booster 2x"), event.getString());
-        assertEquals(LIME, color(event, "event booster"));
+        assertEquals("Event booster 2x", event.getString());
+        assertEquals(LIME, color(event, "Event booster"));
         assertEquals(GOLD, color(event, "2x"));
-        assertEquals(BLUE, color(scale, "scale booster"));
+        assertEquals(BLUE, color(scale, "Scale booster"));
         Text timer = BoostsHud.text(List.of(rows.get(0).value()));
         assertEquals(ChatColors.NONE, ChatColors.of(timer, timer.getString()));
 
         Text storm = BoostsHud.text(rows.get(2).label()), stormBonus = BoostsHud.text(List.of(rows.get(2).value()));
-        assertEquals(YELLOW, color(storm, "thunderstorm"));
-        assertEquals(Foe.smallCaps("+100 Bite Speed"), stormBonus.getString());
-        assertEquals(GREEN, color(stormBonus, "+100 bite speed"));
+        assertEquals(YELLOW, color(storm, "Thunderstorm"));
+        assertEquals("+100 Bite Speed", stormBonus.getString());
+        assertEquals(GREEN, color(stormBonus, "+100 Bite Speed"));
         assertEquals(GREEN, color(BoostsHud.text(List.of(rows.get(3).value())), "shards"));
     }
 }

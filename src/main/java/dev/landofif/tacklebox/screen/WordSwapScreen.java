@@ -60,10 +60,10 @@ public class WordSwapScreen extends TackleboxScreen {
                 e.enabled = !e.enabled;
                 b.setMessage(Foe.text(e.enabled ? "on" : "off"));
             }).dimensions(0, 0, 20, 20).tooltip(Tooltip.of(Foe.sentence("turn this swap on or off"))).build();
-            ButtonWidget aa = ButtonWidget.builder(Foe.text(e.caseSensitive ? "Aa" : "aa"), b -> {
+            ButtonWidget aa = ButtonWidget.builder(Text.literal(e.caseSensitive ? "Aa" : "aa"), b -> {
                 e.caseSensitive = !e.caseSensitive;
-                b.setMessage(Foe.text(e.caseSensitive ? "Aa" : "aa"));
-            }).dimensions(0, 0, 20, 20).tooltip(Tooltip.of(Foe.sentence("Aa: the capitals must match. aa: any capitals match."))).build();
+                b.setMessage(Text.literal(e.caseSensitive ? "Aa" : "aa"));
+            }).dimensions(0, 0, 20, 20).tooltip(Tooltip.of(Foe.sentence("with Aa the capitals must match, with aa any capitals do."))).build();
             SwatchButton swatch = new SwatchButton(0, 0, 20, 20, () -> e.color < 0 ? 0x404040 : e.color,
                     () -> client.setScreen(new ColorPickerScreen(this, "word colour", e.color < 0 ? 0xFFFFFF : e.color, c -> e.color = c & 0xFFFFFF)));
             ButtonWidget noColor = ButtonWidget.builder(Foe.text("∅"), b -> {

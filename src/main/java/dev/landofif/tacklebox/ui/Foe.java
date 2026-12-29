@@ -5,9 +5,9 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
-import java.util.Locale;
+import java.util.regex.Pattern;
 
-/** The mod's boxes, buttons and text: plain rounded boxes, the normal game font, labels in small capitals. */
+/** The mod's boxes, buttons and text: plain rounded boxes, the normal game font in normal letters. */
 public final class Foe {
     public static final int TEXT = 0xFFFFFFFF;
     public static final int DIM = 0xFFAAAAAA;
@@ -20,27 +20,37 @@ public final class Foe {
 
     private Foe() {}
 
-    private static final String PLAIN = "abcdefghijklmnopqrstuvwxyz";
-    private static final String SMALL = "ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡxʏᴢ"; // there is no small capital x
+    /** Names that keep their own capitals. Not inside a word, a path or an address ("play.fishonmc.net", "66xp"). */
+    private static final Pattern NAMES = Pattern.compile("(?<![\\w./])(?:(?:xp|fishonmc)(?!\\w|\\.\\w)|foe\\+)");
 
-    /** The letters as small capitals. Digits and symbols stay. */
-    public static String smallCaps(String s) {
-        StringBuilder out = new StringBuilder(s.length());
-        for (char c : s.toLowerCase(Locale.ROOT).toCharArray()) {
-            int i = PLAIN.indexOf(c);
-            out.append(i < 0 ? c : SMALL.charAt(i));
+    /** A capital at the start and after a space that follows one of the {@code ends}. Every other letter stays as written. */
+    private static String capitals(String s, String ends) {
+        StringBuilder out = new StringBuilder(NAMES.matcher(s).replaceAll(m -> switch (m.group()) {
+            case "xp" -> "XP";
+            case "fishonmc" -> "FishOnMC";
+            default -> "FOE+";
+        }));
+        for (int i = 0; i < out.length(); i++) {
+            if (i == 0 || i > 1 && out.charAt(i - 1) == ' ' && ends.indexOf(out.charAt(i - 2)) >= 0) {
+                out.setCharAt(i, Character.toUpperCase(out.charAt(i)));
+            }
         }
         return out.toString();
     }
 
-    /** Labels, titles, headings and buttons: small capitals. */
-    public static MutableText text(String s) {
-        return Text.literal(smallCaps(s));
+    /** "swing style: on" as "Swing style: On": a capital for each part of a label, also after the plus of "+ word". */
+    public static String label(String s) {
+        return capitals(s, ".!?:·›+");
     }
 
-    /** Descriptions and tooltips: the normal font in sentence case, which is easier to read at length. */
+    /** Labels, titles, headings and buttons. Names a player typed go in a plain {@link Text#literal} instead. */
+    public static MutableText text(String s) {
+        return Text.literal(label(s));
+    }
+
+    /** Descriptions and tooltips: only sentences start with a capital. */
     public static MutableText sentence(String s) {
-        return Text.literal(s.isEmpty() ? s : Character.toUpperCase(s.charAt(0)) + s.substring(1));
+        return Text.literal(capitals(s, ".!?"));
     }
 
     public static MutableText bold(String s) {

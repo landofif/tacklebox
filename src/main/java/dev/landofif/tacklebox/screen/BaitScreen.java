@@ -68,7 +68,7 @@ public class BaitScreen extends TackleboxScreen {
             place = Locations.ALL.get((int) v);
             s.baitLoc = place.id();
             refresh();
-        }).format(v -> Locations.ALL.get((int) v).name()));
+        }).format(v -> Locations.titled(Locations.ALL.get((int) v).name())));
         source = addDrawableChild(ButtonWidget.builder(Text.empty(), b -> {
             List<String> all = sources();
             s.baitSource = all.get((all.indexOf(s.baitSource) + 1) % all.size());
@@ -163,7 +163,7 @@ public class BaitScreen extends TackleboxScreen {
 
         source.setMessage(Foe.text("armor: " + (s.baitSource.equals("worn") ? "worn" : "preset " + s.baitSource.substring(s.baitSource.indexOf(':') + 1))));
         for (int r = 0; r < 5; r++) {
-            tierBtn[r].setMessage(Text.literal(Foe.smallCaps(String.valueOf(BaitPicker.RL.charAt(r)))).formatted(tiers[r] ? Formatting.GREEN : Formatting.DARK_GRAY));
+            tierBtn[r].setMessage(Text.literal(Foe.label(String.valueOf(BaitPicker.RL.charAt(r)))).formatted(tiers[r] ? Formatting.GREEN : Formatting.DARK_GRAY));
         }
         luresBtn.setMessage(Foe.text("lures: " + (s.baitLures ? "on" : "off")));
     }

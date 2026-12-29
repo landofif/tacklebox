@@ -51,7 +51,6 @@ class ChatRestoreTest {
     @Test
     void dividerShowsTheDate() {
         long t = java.time.LocalDateTime.of(2026, 10, 29, 14, 32).toInstant(ZoneOffset.UTC).toEpochMilli();
-        assertEquals("── 29 oct 14:32 ──", ChatRestore.divider(t, ZoneOffset.UTC).getString()
-                .replace("ᴏ", "o").replace("ᴄ", "c").replace("ᴛ", "t")); // Foe.text writes small capitals
+        assertEquals("── 29 Oct 14:32 ──", ChatRestore.divider(t, ZoneOffset.UTC).getString());
     }
 }

@@ -2,6 +2,7 @@ package dev.landofif.tacklebox.hud;
 
 import dev.landofif.tacklebox.TackleboxSettings;
 import dev.landofif.tacklebox.trigger.TriggerEngine;
+import dev.landofif.tacklebox.menu.Locations;
 import dev.landofif.tacklebox.ui.Foe;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
@@ -88,7 +89,7 @@ public final class CryptidHud {
         TextRenderer tr = MinecraftClient.getInstance().textRenderer;
         int w = 0;
         for (Cryptids.Row r : rows) {
-            w = Math.max(w, indent(r) + tr.getWidth(Foe.text(r.label())) + (r.value().isEmpty() ? 0 : 12 + tr.getWidth(Foe.text(r.value()))));
+            w = Math.max(w, indent(r) + tr.getWidth(Foe.text(Locations.titled(r.label()))) + (r.value().isEmpty() ? 0 : 12 + tr.getWidth(Foe.text(r.value()))));
         }
         w += 16;
         int top = s.cryptidHeading ? 20 : 4, h = top + 5 + rows.size() * 11;
@@ -98,7 +99,7 @@ public final class CryptidHud {
         for (int i = 0; i < rows.size(); i++) {
             Cryptids.Row r = rows.get(i);
             int y = s.cryptidY + top + i * 11;
-            Text l = Foe.text(r.label()), v = Foe.text(r.value());
+            Text l = Foe.text(Locations.titled(r.label())), v = Foe.text(r.value());
             int lx = s.cryptidX + 8 + indent(r), vx = s.cryptidX + w - 8 - tr.getWidth(v); // left keeps the values in a column on the right
             if (s.cryptidAlign != TackleboxSettings.HudAlign.LEFT) {
                 lx = s.cryptidAlign.x(s.cryptidX + 8, w - 16, indent(r) + tr.getWidth(l) + (r.value().isEmpty() ? 0 : 12 + tr.getWidth(v))) + indent(r);

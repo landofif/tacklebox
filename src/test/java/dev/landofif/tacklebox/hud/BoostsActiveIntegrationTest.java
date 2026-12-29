@@ -1,6 +1,5 @@
 package dev.landofif.tacklebox.hud;
 
-import dev.landofif.tacklebox.ui.Foe;
 import dev.landofif.tacklebox.util.ChatColors;
 import net.minecraft.text.Text;
 import org.junit.jupiter.api.AfterEach;
@@ -14,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * luna's /active reply of 2026-10-29 through both chat handlers to the drawn hud: five rows in small capitals, type and multiplier
+ * luna's /active reply of 2026-10-29 through both chat handlers to the drawn hud: five rows, type and multiplier
  * in their chat colours (made up here), the timers uncoloured, and the startup reply after a restart leaves no row twice.
  */
 class BoostsActiveIntegrationTest {
@@ -48,11 +47,11 @@ class BoostsActiveIntegrationTest {
                 rows.stream().map(r -> r.label().get(0).text()).toList());
 
         Text event = BoostsHud.text(rows.get(4).label());
-        assertEquals(Foe.smallCaps("Event booster 2x"), event.getString());
-        assertEquals(BLUE, ChatColors.of(event, Foe.smallCaps("event booster")));
-        assertEquals(GOLD, ChatColors.of(event, Foe.smallCaps("2x")));
+        assertEquals("Event booster 2x", event.getString());
+        assertEquals(BLUE, ChatColors.of(event, "Event booster"));
+        assertEquals(GOLD, ChatColors.of(event, "2x"));
         Text timer = BoostsHud.text(List.of(rows.get(4).value()));
         assertEquals(ChatColors.NONE, ChatColors.of(timer, timer.getString()));
-        assertTrue(timer.getString().matches(Foe.smallCaps("46:5") + "\\d"), timer.getString()); // 46m 59s less the test's own time
+        assertTrue(timer.getString().matches("46:5\\d"), timer.getString()); // 46m 59s less the test's own time
     }
 }

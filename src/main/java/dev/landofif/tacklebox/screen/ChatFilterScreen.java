@@ -59,7 +59,7 @@ public class ChatFilterScreen extends TackleboxScreen {
 
     /** Edits which lines go to {@code box}. */
     public ChatFilterScreen(Screen parent, ChatBox box) {
-        super(Foe.text("tacklebox · " + (box.name.isBlank() ? "chat" : box.name) + " box"));
+        super(Foe.text("tacklebox · ").append((box.name.isBlank() ? "Chat" : box.name) + " box"));
         this.parent = parent;
         this.box = box;
         this.rules = box.rules;
@@ -226,7 +226,7 @@ public class ChatFilterScreen extends TackleboxScreen {
     private Text fieldTip(ChatFilter f) {
         String error = ChatTweaks.matcher(f).error();
         if (error != null && !f.pattern.isBlank()) {
-            return Foe.text(error).formatted(Formatting.RED);
+            return Foe.sentence(error).formatted(Formatting.RED);
         }
         return Foe.text(box == null ? "hid " + ChatTweaks.hidden(f) + " lines this session" : "lines that match go to this box");
     }
@@ -247,13 +247,13 @@ public class ChatFilterScreen extends TackleboxScreen {
             if (box == null) {
                 ChatFilter hit = ChatTweaks.hiddenBy(testValue, true, false);
                 result = hit == null
-                        ? Foe.text("shown: no rule matches this line").formatted(Formatting.GRAY)
-                        : Foe.text("hidden by: " + hit.pattern).formatted(Formatting.GREEN);
+                        ? Foe.sentence("shown: no rule matches this line").formatted(Formatting.GRAY)
+                        : Foe.text("hidden by: ").append(hit.pattern).formatted(Formatting.GREEN);
             } else {
                 boolean hit = rules.stream().anyMatch(f -> f.enabled && ChatTweaks.matcher(f).match(testValue) != null);
                 result = hit
                         ? Foe.text("goes to the " + box.name + " box").formatted(Formatting.GREEN)
-                        : Foe.text("stays in chat: no rule matches this line").formatted(Formatting.GRAY);
+                        : Foe.sentence("stays in chat: no rule matches this line").formatted(Formatting.GRAY);
             }
             ctx.drawText(textRenderer, result, test.getX(), test.getY() + 22, 0xFFFFFFFF, false);
         }

@@ -76,12 +76,12 @@ public class ServerHudScreen extends TackleboxScreen {
 
     private void label(ButtonWidget b, String key) {
         boolean on = !s.serverHudHide.contains(key);
-        b.setMessage(Text.literal(Foe.smallCaps(ServerHud.label(key))).formatted(on ? Formatting.GREEN : Formatting.DARK_GRAY));
+        b.setMessage(Text.literal(Foe.label(ServerHud.label(key))).formatted(on ? Formatting.GREEN : Formatting.DARK_GRAY));
     }
 
     private void labels() {
-        shortCatches.setMessage(Text.literal(Foe.smallCaps("short catches 4.3k")).formatted(s.serverHudShortCatches ? Formatting.GREEN : Formatting.DARK_GRAY));
-        roundProspect.setMessage(Text.literal(Foe.smallCaps("round prospect 1/35")).formatted(s.serverHudRoundProspect ? Formatting.GREEN : Formatting.DARK_GRAY));
+        shortCatches.setMessage(Text.literal(Foe.label("short catches 4.3k")).formatted(s.serverHudShortCatches ? Formatting.GREEN : Formatting.DARK_GRAY));
+        roundProspect.setMessage(Text.literal(Foe.label("round prospect 1/35")).formatted(s.serverHudRoundProspect ? Formatting.GREEN : Formatting.DARK_GRAY));
     }
 
     /** The row of the preview under the point, or -1. */

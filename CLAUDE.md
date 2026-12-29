@@ -10,7 +10,7 @@ It was called dofisaddons until 2026-10-12; the local folder is still `dofis-add
 
 ## Hard rules
 
-- **Text is small capitals.** `Foe.text()`/`Foe.bold()` for labels, titles, buttons; `Foe.sentence()` for long text. Details: `docs/rules/text-and-automation.md`.
+- **Text is the normal font in normal letters, no small capitals.** `Foe.text()`/`Foe.bold()` for labels, titles, buttons; `Foe.sentence()` for long text; `Text.literal` for what a player typed. Details: `docs/rules/text-and-automation.md`.
 - **No automating the game.** The mod never fishes (casts, reels, minigame), sells or does quests for the player. Anything else is allowed, like a bait sorter. Gray areas (auto tipping, `/contest` refreshes): ask luna. Details: `docs/rules/text-and-automation.md`.
 - **Not a theme.** No themes, fonts or restyling of other mods or vanilla. Keep it minimal: luna wants less, not more.
 - **No FOECollab support** (2026-12-15). Tacklebox never reaches into it: no mixins, reflection, textures or tweaks of it. Rebuilding its features (fish tracker, contest tracker) as tacklebox's own is fine. See `docs/dev/drop-foecollab.md`.

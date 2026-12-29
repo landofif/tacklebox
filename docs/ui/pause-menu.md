@@ -7,7 +7,7 @@ luna's ask. The Disconnect button in the pause menu opens a yes/no screen ("disc
 ## Key files
 
 - `mixin/GameMenuScreenMixin`: cancellable inject at HEAD of `method_19836`, the disconnect button's press lambda in `GameMenuScreen.initWidgets` (it sets the button inactive, then `AbuseReportContext.tryShowDraftScreen(..., client.disconnect(QUITTING_MULTIPLAYER_TEXT))`). Neither foecollab nor tacklebox touched the pause menu before.
-- `screen/DisconnectConfirm`: the question (vanilla `ConfirmScreen` with small caps text) and a `leaving` flag that lets the second press through.
+- `screen/DisconnectConfirm`: the question (vanilla `ConfirmScreen` with the mod's text style) and a `leaving` flag that lets the second press through.
 
 ## Tests
 
