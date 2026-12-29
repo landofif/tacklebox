@@ -136,15 +136,20 @@ abstract class HandledScreenMixin<T extends ScreenHandler> extends Screen {
         }
     }
 
-    /** In the fish compendium each location shows its level where a stack count goes (setting compendiumLevels). */
-    @Inject(method = "drawSlot", at = @At("TAIL"))
-    private void tacklebox$compendiumLevel(DrawContext ctx, Slot slot, int mouseX, int mouseY, CallbackInfo ci) {
-        if (!TackleboxSettings.get().compendiumLevels || slot.inventory instanceof PlayerInventory || !CompendiumLevels.isCompendium(title)) {
+    /**
+     * In the fish compendium each location shows its level where a stack count goes (setting compendiumLevels). Drawn after all
+     * slots, like the quest outline: another mod that draws a slot itself and cancels drawSlot would drop it there.
+     */
+    @Inject(method = "drawSlots", at = @At("TAIL"))
+    private void tacklebox$compendiumLevels(DrawContext ctx, int mouseX, int mouseY, CallbackInfo ci) {
+        if (!TackleboxSettings.get().compendiumLevels) {
             return;
         }
-        CompendiumLevels.Level level = CompendiumLevels.of(slot.getStack());
-        if (level != null) {
-            ctx.drawStackOverlay(textRenderer, slot.getStack(), slot.x, slot.y, String.valueOf(level.level()));
+        for (Slot slot : handler.slots) {
+            CompendiumLevels.Level level = slot.inventory instanceof PlayerInventory ? null : CompendiumLevels.of(slot.getStack());
+            if (level != null) {
+                ctx.drawStackOverlay(textRenderer, slot.getStack(), slot.x, slot.y, String.valueOf(level.level()));
+            }
         }
     }
 

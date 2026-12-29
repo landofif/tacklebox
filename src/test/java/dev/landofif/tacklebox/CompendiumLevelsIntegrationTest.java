@@ -10,6 +10,8 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import org.junit.jupiter.api.Test;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -36,8 +38,6 @@ class CompendiumLevelsIntegrationTest {
 
     @Test
     void keyWestTooltipGetsTheTotalUnderItsLevel() {
-        assertTrue(CompendiumLevels.isCompendium(Text.literal("\uEEE4\uD502")));
-        assertFalse(CompendiumLevels.isCompendium(Text.literal("\uEEE4\uD501"))); // /travel
         assertNotNull(Locations.byName("Key West"));
 
         List<Text> lines = new ArrayList<>(List.of(Text.literal("Key West"), line("Level: [11] (929.25/432K)"), line("Catches: 7,955"),
@@ -47,6 +47,16 @@ class CompendiumLevelsIntegrationTest {
         assertEquals("total xp: 1.09m/11.03m (9%)", Glyphs.plain(lines.get(2)));
         assertTrue(lines.get(2).getString().startsWith(PREFIX), "the window art goes on around the new line");
         assertEquals("catches: 7,955", Glyphs.plain(lines.get(3)));
+    }
+
+    /** luna, 2026-12-29: the tooltip line showed but no number did. It was drawn at the end of drawSlot, behind a check of the menu's title. */
+    @Test
+    void levelsAreDrawnAfterAllSlotsWithoutATitleCheck() throws IOException {
+        String src = Files.readString(FoePlusCompatIntegrationTest.MIXIN.resolve("HandledScreenMixin.java"));
+        int at = src.indexOf("private void tacklebox$compendiumLevels(");
+        assertTrue(at > 0);
+        assertTrue(src.substring(0, at).stripTrailing().endsWith("@Inject(method = \"drawSlots\", at = @At(\"TAIL\"))"));
+        assertFalse(src.substring(at, src.indexOf("\n    }\n", at)).contains("itle"));
     }
 
     @Test

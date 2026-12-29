@@ -26,8 +26,6 @@ import java.util.regex.Pattern;
 public final class CompendiumLevels {
     /** The lore line {@code Level: [11] (929.25/432K)} as {@link Glyphs#plain} gives it. */
     private static final Pattern LINE = Pattern.compile("^level: \\[(\\d+)]\\s*\\(\\s*([\\d.,]+)\\s*([kmb]?)\\s*/");
-    /** The compendium's title art (U+D502). */
-    private static final char TITLE = '\uD502';
     /** All location xp from nothing to level 20: 11,025,000. */
     static final double TOTAL = total(Power.MAX_LEVEL);
 
@@ -40,10 +38,6 @@ public final class CompendiumLevels {
     }
 
     private CompendiumLevels() {}
-
-    public static boolean isCompendium(Text title) {
-        return title.getString().indexOf(TITLE) >= 0;
-    }
 
     /** Xp from nothing to {@code level}. */
     static double total(int level) {
