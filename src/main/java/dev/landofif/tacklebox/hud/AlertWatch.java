@@ -24,8 +24,8 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Alerts for what no single chat line says: events the server announces over several lines or lists when you join, clocks, the
- * inventory and the bait on the rod. When one of them starts, a "TACKLEBOX » ..." line goes to the trigger engine (not to chat), and
+ * Alerts for what no single chat line says: events the server announces over several lines or lists when you join, clocks and
+ * the bait on the rod. When one of them starts, a "TACKLEBOX » ..." line goes to the trigger engine (not to chat), and
  * the built-in alert with that line shows ({@code trigger/Alerts}). Looked at after every chat line and twice a second.
  */
 public final class AlertWatch {
@@ -69,12 +69,12 @@ public final class AlertWatch {
             }
         }
         long now = System.currentTimeMillis();
-        look(now, SlotsLeft.free(client), bait);
+        look(now, bait);
         next(now);
     }
 
     /** Finds what started since the last look and puts its lines in the queue, the most important first. */
-    static void look(long now, int free, Bait bait) {
+    static void look(long now, Bait bait) {
         TackleboxSettings s = TackleboxSettings.get();
         String[] caught = ServerHud.takeFabledCaught();
         if (caught != null) {
@@ -114,9 +114,6 @@ public final class AlertWatch {
         }
         if (bait != null && bait.left <= s.alertBaitAt) {
             is.put("bait " + bait.name, line("bait low: " + bait.name + ", " + bait.left + " left", 0));
-        }
-        if (free <= s.alertSlotsAt) {
-            is.put("bag", line(free + " slots left", 0));
         }
         long rise = Cryptids.nextMoon(s.moonRiseAt, now);
         if (moon.isEmpty() && rise > 0 && rise - now <= SOON && now - s.moonRiseAt < MOON_TRUST) {

@@ -113,15 +113,10 @@ public class TackleboxSettings {
     public int boostsScale = 100;
     public int boostsY = 70;
     public HudAlign boostsAlign = HudAlign.LEFT;
-    /** The switches of the old rare drops settings (kinds of drop whose title, totem pop or sound were off), read once by Alerts.migrate. */
-    public java.util.Set<String> dropTitleOff = new java.util.HashSet<>();
-    public java.util.Set<String> dropPopOff = new java.util.HashSet<>();
-    public java.util.Set<String> dropSoundOff = new java.util.HashSet<>();
     /** Triggers made from the old presets became built-in alerts once (Alerts.migrate). */
     public boolean alertsMigrated;
-    /** The bait alert shows at this many uses left, the inventory alert at this many empty slots (hud/AlertWatch). */
+    /** The bait alert shows at this many uses left (hud/AlertWatch). */
     public int alertBaitAt = 20;
-    public int alertSlotsAt = 5;
     /** The cryptids hud (hud/CryptidHud): what can be caught where now and what comes next. */
     public boolean cryptidHud;
     /** The "cryptids" title above the hud; off by default, like every hud heading. */
@@ -461,9 +456,6 @@ public class TackleboxSettings {
         if (questsPos == null) questsPos = new HudPos(questsX, questsY);
         if (boostsPos == null) boostsPos = new HudPos(boostsX, boostsY);
         if (cryptidPos == null) cryptidPos = new HudPos(cryptidX, cryptidY);
-        if (dropTitleOff == null) dropTitleOff = new java.util.HashSet<>();
-        if (dropPopOff == null) dropPopOff = new java.util.HashSet<>();
-        if (dropSoundOff == null) dropSoundOff = new java.util.HashSet<>();
         if (cryptidOff == null) cryptidOff = new java.util.HashSet<>();
         if (cryptidDry == null) cryptidDry = new java.util.HashMap<>();
         if (moonRiseAt <= 0) moonRiseAt = dev.landofif.tacklebox.hud.Cryptids.SEEN_RISE;
@@ -495,7 +487,6 @@ public class TackleboxSettings {
         swingSlowness = Math.max(0.25, Math.min(4, swingSlowness));
         sneakHeight = dev.landofif.tacklebox.display.SneakHeight.clamp(sneakHeight);
         alertBaitAt = Math.max(1, Math.min(200, alertBaitAt));
-        alertSlotsAt = Math.max(0, Math.min(dev.landofif.tacklebox.hud.SlotsLeft.SLOTS, alertSlotsAt));
         rodIdleSeconds = dev.landofif.tacklebox.display.RodIdle.clamp(rodIdleSeconds);
         swingTurn = Math.max(0, Math.min(100, swingTurn));
         if (locLevels == null) locLevels = new java.util.LinkedHashMap<>();

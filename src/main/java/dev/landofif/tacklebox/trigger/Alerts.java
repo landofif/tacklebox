@@ -13,26 +13,17 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
-import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /**
  * The built-in alerts: which line each one waits for, and its look (title, sound, totem pop), which the player edits in settings >
  * alerts. Lines that start with "tacklebox >" are made by the mod itself (hud/AlertWatch, display/RodIdle) for things the server
  * says in several lines or not at all. A changed look is saved in {@code config/tacklebox/alerts.json}; an untouched one is not, so
- * it follows the defaults here.
+ * it follows the defaults here. Pet drops, rare catches, variants and a full inventory are left to FOE+ (docs/dev/foe-plus.md).
  */
 public final class Alerts {
     private static final String ID = "alert:";
-    /** The pet drop alert's id: its title gets the pet's rating (display/PetRating). */
-    public static final String PET = ID + "pet";
-
-    /** A line an alert waits for; {@code when} tells lines of the same shape apart (a shard or another rare catch). */
-    private record Rule(Matcher matcher, Predicate<Matcher.Result> when) {}
-
     public static final class Alert {
         public final String key, group, name, desc, icon;
         /** False when the mod makes the line, so there is no chat line to hide. */
@@ -40,7 +31,7 @@ public final class Alerts {
         /** A line it answers to, for the preview. */
         public final String sample;
         private final Supplier<Trigger> look;
-        private final List<Rule> rules = new ArrayList<>();
+        private final List<Matcher> lines = new ArrayList<>();
         private final Trigger trigger;
 
         private Alert(String key, String group, String name, String desc, String icon, boolean chat, String sample, Supplier<Trigger> look) {
@@ -56,11 +47,7 @@ public final class Alerts {
         }
 
         private Alert on(String regex) {
-            return on(regex, true, r -> true);
-        }
-
-        private Alert on(String regex, boolean ignoreCase, Predicate<Matcher.Result> when) {
-            rules.add(new Rule(Matcher.of(regex, Trigger.MatchMode.REGEX, ignoreCase), when));
+            lines.add(Matcher.of(regex, Trigger.MatchMode.REGEX, true));
             return this;
         }
 
@@ -99,11 +86,9 @@ public final class Alerts {
         }
 
         public Matcher.Result match(String line) {
-            for (Rule rule : rules) {
-                Matcher.Result r = rule.matcher.match(line);
-                if (r != null && rule.when.test(r)) {
-                    String n = r.values().get("n");
-                    r.values().put("plus", n == null || n.equals("1") ? "+" : "+" + n);
+            for (Matcher m : lines) {
+                Matcher.Result r = m.match(line);
+                if (r != null) {
                     return r;
                 }
             }
@@ -120,7 +105,7 @@ public final class Alerts {
         }
     }
 
-    public static final String EVENTS = "events", SHOPS = "tackle and shops", CATCHES = "your catches", YOU = "you", OTHERS = "other players";
+    public static final String EVENTS = "events", SHOPS = "tackle and shops", YOU = "you", OTHERS = "other players";
 
     /** Glyphs and punctuation the server may put before a line; a name before it (another player's line) does not fit. */
     private static final String START = "^[^A-Za-z0-9]*";
@@ -173,30 +158,16 @@ public final class Alerts {
                     "TACKLEBOX » cosmetic store reset",
                     () -> AlertLooks.plain("", "cosmetic store", "reset", "#ffffff", SLIDE, CHIME)).on(OWN + "cosmetic store reset$"),
 
-            new Alert("pet", CATCHES, "pet drop", "a pet you fished up or got from a quest, with its rating.", "egg", true,
-                    "PET DROP! You pulled a [COMMON] Capybara Pet", AlertLooks::petDrop).on(AlertLooks.PET_DROP).on(AlertLooks.QUEST_PET),
-            rare("shard", "shards", "a shard of any climate.", "prismarine_shard", "Subtropical Shard"),
-            rare("bottle", "lightning in a bottle", "a lightning in a bottle.", "glass_bottle", "Lightning in a Bottle"),
-            rare("capsule", "infusion capsule", "an infusion capsule.", "redstone", "Infusion Capsule"),
-            rare("amulet", "prospecting amulet", "a prospecting amulet.", "amethyst_shard", "Prospecting Amulet"),
-            rare("bigfoot", "bigfoot items", "bigfoot fur, bigfoot tooth and the other bigfoot gifts.", "bone", "Bigfoot Tooth"),
-            rare("other", "other rare catch", "any other rare catch line.", "diamond", "Silver Scale"),
-            new Alert("variant", CATCHES, "variant catch", "you caught an albino, melanistic, trophy, fabled or event fish.", "pufferfish", true,
-                    "MELANISTIC! You caught a Grass Carp", AlertLooks::variant).on(AlertLooks.VARIANT, false, r -> true),
-            new Alert("compendium", CATCHES, "new in compendium", "a catch that was missing in your compendium. needs one look at that species page first.",
-                    "writable_book", false, "COMPENDIUM » New albino fish: Common Stingray at med", AlertLooks::compendium)
-                    .on("^compendium > new (?<variant>.+?) fish: (?<fish>.+?) at (?<place>.+)$"),
-
             new Alert("quest", YOU, "quest completed", "a quest is done and can be claimed.", "book", true,
                     "QUESTS » Quest #3 has been completed! Type /quests to claim it.", AlertLooks::questComplete)
                     .on(START + "quests > quest #(?<n>\\d+) has been completed"),
             new Alert("pet-max", YOU, "pet level 100", "your pet reached level 100.", "experience_bottle", true,
                     "PETS » Your Bullfrog Pet is now level 99 → 100 (+1)", AlertLooks::petMaxLevel).on(AlertLooks.PET_MAX),
+            new Alert("compendium", YOU, "new in compendium", "a catch that was missing in your compendium. needs one look at that species page first.",
+                    "writable_book", false, "COMPENDIUM » New albino fish: Common Stingray at med", AlertLooks::compendium)
+                    .on("^compendium > new (?<variant>.+?) fish: (?<fish>.+?) at (?<place>.+)$"),
             new Alert("rod", YOU, "rod not cast", "your rod is in your hand with no bobber out. it never casts for you.", "fishing_rod", false,
                     "TACKLEBOX » Rod not cast for 60s", AlertLooks::rodIdle).on(OWN + "rod not cast for (?<seconds>\\d+)s$"),
-            new Alert("bag", YOU, "inventory almost full", "only a few empty inventory slots left.", "bundle", false, "TACKLEBOX » 5 slots left",
-                    () -> AlertLooks.plain("", "inventory almost full", "{slots} slots left", "#ffaa00", SHAKE, PLING))
-                    .on(OWN + "(?<slots>\\d+) slots left$"),
             new Alert("sold", YOU, "fish sold", "what you earned from selling your fish.", "emerald", true,
                     "SELL » You just earned $38.48K from selling your fish!", AlertLooks::sold)
                     .on(START + "sell > you just earned (?<amount>\\S+) from selling your fish"),
@@ -216,22 +187,6 @@ public final class Alerts {
                     .on(START + "crews > mission completed! ?(?<mission>.*?)(?: → .*)?$"));
 
     private Alerts() {}
-
-    /** A rare catch line; which of them it is depends on the item. */
-    private static Alert rare(String key, String name, String desc, String icon, String item) {
-        return new Alert(key, CATCHES, name, desc, icon, true, "RARE CATCH! You pulled a 1x " + item, AlertLooks::rareCatch)
-                .on(AlertLooks.RARE_CATCH, true, r -> key.equals(kind(r.values().getOrDefault("item", ""))));
-    }
-
-    private static String kind(String item) {
-        String i = item.toLowerCase(Locale.ROOT);
-        if (i.contains("shard")) return "shard";
-        if (i.contains("lightning in a bottle")) return "bottle";
-        if (i.contains("infusion capsule")) return "capsule";
-        if (i.contains("prospecting amulet")) return "amulet";
-        if (i.contains("bigfoot")) return "bigfoot";
-        return "other";
-    }
 
     private static Trigger under(Trigger t, String subtitle) {
         t.title.subtitle = subtitle;
@@ -296,18 +251,18 @@ public final class Alerts {
         TriggerStore.write("alerts.json", write());
     }
 
-    /** The old presets: the pattern a trigger made from one has, the look it started with, and the alert that took its place. */
+    /** The old presets: the pattern a trigger made from one has, the look it started with, and the alert that took its place (some have none). */
     private record Old(String key, Supplier<Trigger> look) {}
 
     private static final List<Old> OLD = List.of(new Old("quest", AlertLooks::questComplete), new Old("pet-max", AlertLooks::petMaxLevel),
             new Old("variant", AlertLooks::variant), new Old("compendium", AlertLooks::compendium), new Old("fabled", AlertLooks::fabled),
             new Old("storm", AlertLooks::storm), new Old("moon", AlertLooks::moon), new Old("sold", AlertLooks::sold), new Old("rod", AlertLooks::rodIdle),
-            new Old("pet", AlertLooks::petDrop), new Old("shard", AlertLooks::rareCatch));
+            new Old("pet", AlertLooks::petDrop), new Old("rare", AlertLooks::rareCatch));
 
     /**
      * Once: triggers made from the old presets go into the built-in alert for the same thing. An edited look moves over (the switched on
-     * one wins when there are several), an untouched one is dropped. Triggers with a pattern of your own stay as they are. The old rare
-     * drops switches (title, pop, sound per kind) carry over too. Every alert ends up switched on.
+     * one wins when there are several), an untouched one is dropped. Pet drops, rare catches and variants have no built-in alert, so an
+     * edited trigger for them stays yours, like one with a pattern of your own. Every alert ends up switched on.
      */
     public static void migrate() {
         TackleboxSettings s = TackleboxSettings.get();
@@ -318,13 +273,12 @@ public final class Alerts {
         for (Old old : OLD) {
             Trigger was = old.look.get();
             List<Trigger> made = TriggerStore.all().stream().filter(t -> t.mode == was.mode && was.pattern.equals(t.pattern)).toList();
-            // pet drop and rare catch triggers were already switched off once for the built-ins, so an edited one just stays
-            boolean moves = !old.key.equals("pet") && !old.key.equals("shard");
+            Alert now = get(old.key);
             Trigger pick = null;
             for (Trigger t : made) {
                 if (same(t, was)) {
                     TriggerStore.all().remove(t);
-                } else if (moves) {
+                } else if (now != null) {
                     TriggerStore.all().remove(t);
                     if (pick == null || t.enabled && !pick.enabled) {
                         pick = t;
@@ -332,24 +286,10 @@ public final class Alerts {
                 }
             }
             if (pick != null) {
-                Alert a = get(old.key);
-                a.take(pick);
-                a.trigger.enabled = true;
+                now.take(pick);
+                now.trigger.enabled = true;
             }
         }
-        off(s.dropTitleOff, t -> t.title.enabled = false);
-        off(s.dropPopOff, t -> t.totem.enabled = false);
-        off(s.dropSoundOff, t -> t.sound.enabled = false);
-    }
-
-    private static void off(Set<String> kinds, java.util.function.Consumer<Trigger> part) {
-        for (String kind : kinds) {
-            Alert a = get(kind);
-            if (a != null) {
-                part.accept(a.trigger);
-            }
-        }
-        kinds.clear();
     }
 
     /** Whether two triggers show the same thing, whatever they are called and whether they are on. */
@@ -360,8 +300,6 @@ public final class Alerts {
         x.id = y.id;
         x.name = y.name;
         x.enabled = y.enabled;
-        x.title.title = x.title.title.replace("{plus}", "+"); // the rare catch look had a plain + then
-        y.title.title = y.title.title.replace("{plus}", "+");
         return TriggerStore.GSON.toJson(x).equals(TriggerStore.GSON.toJson(y));
     }
 }

@@ -55,6 +55,8 @@ On 2026-12-24 luna asked to remove everything FOE+ has too: "keep bobber timer a
 | Fish stats hud | `hud_config` `showStatsPanel`, `showSessionStatsPanel` |
 | Dry streak messages | `hud_config` `showFishDrystreakNotification`, `showPetsDrystreakNotification`, `showOtherItemDrystreakNotification` |
 | Wrong pet and armor warning | `hud_config` `showGearWarning` |
+| Alerts for pet drops, rare catches and variants (2026-12-29) | `hud_config` `showPetPopup`, `showCatchPopup`, `variantPulseOn` |
+| Alert for a full inventory (2026-12-29) | `hud_config` `showInventoryWarning` |
 
 The names were read from FOE+ 1.1.16's saved config in meowfih on 2026-12-24.
 
@@ -71,8 +73,6 @@ Old settings of the removed features are ignored; a copy of the file is kept onc
 | Item search | `inventory_config` `showSearchBar` (config/fishonmcextras/inventory_config.json) |
 | Command buttons | hidden by `hideFoePlusButtons`, above |
 | Bait sort | both work, on different keys (tacklebox R, FOE+ B) |
-| Alerts for pet drops, rare catches and variants | `hud_config` `showPetPopup`, `showCatchPopup`, `variantPulseOn` (on in meowfih on 2026-12-24) |
-| Alert for a full inventory | `hud_config` `showInventoryWarning` (on in meowfih on 2026-12-24) |
 
 Keys: the fish key and FOE+'s hold-to-inspect were both left shift; FOE+'s inspect moved to left alt.
 

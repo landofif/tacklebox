@@ -17,11 +17,10 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** What starts gives one line, once: events from chat lines, clocks, the inventory and the bait, and those lines as titles on screen. */
+/** What starts gives one line, once: events from chat lines, clocks and the bait, and those lines as titles on screen. */
 class AlertWatchTest {
     /** 02:00 UTC: an hour before a tackle shop restock, no moon seen lately. */
     private static final long NOW = Instant.parse("2026-12-20T02:00:00Z").toEpochMilli();
-    private static final int EMPTY = 36;
     private final long savedRise = TackleboxSettings.get().moonRiseAt;
 
     @BeforeEach
@@ -41,7 +40,7 @@ class AlertWatchTest {
     }
 
     private static List<String> look(long now) {
-        AlertWatch.look(now, EMPTY, null);
+        AlertWatch.look(now, null);
         return AlertWatch.waiting();
     }
 
@@ -130,13 +129,13 @@ class AlertWatchTest {
     }
 
     @Test
-    void baitAndSlotsRunLow() {
+    void baitRunsLow() {
         TackleboxSettings s = TackleboxSettings.get();
-        AlertWatch.look(NOW, s.alertSlotsAt + 1, new AlertWatch.Bait("Worm", s.alertBaitAt + 1));
+        AlertWatch.look(NOW, new AlertWatch.Bait("Worm", s.alertBaitAt + 1));
         assertEquals(List.of(), AlertWatch.waiting());
-        AlertWatch.look(NOW, s.alertSlotsAt, new AlertWatch.Bait("Worm", s.alertBaitAt));
-        AlertWatch.look(NOW, s.alertSlotsAt - 1, new AlertWatch.Bait("Worm", s.alertBaitAt - 1));
-        assertEquals(List.of("TACKLEBOX » bait low: Worm, 20 left", "TACKLEBOX » 5 slots left"), AlertWatch.waiting());
+        AlertWatch.look(NOW, new AlertWatch.Bait("Worm", s.alertBaitAt));
+        AlertWatch.look(NOW, new AlertWatch.Bait("Worm", s.alertBaitAt - 1));
+        assertEquals(List.of("TACKLEBOX » bait low: Worm, 20 left"), AlertWatch.waiting());
     }
 
     @Test

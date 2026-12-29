@@ -58,9 +58,8 @@ One line per tacklebox feature: what it does, the setting, and its topic doc. **
 
 ## Alerts
 
-- Built-in alerts (2026-12-24): a title, sound and maybe a totem pop for fabled, frenzy, storms, weather, moons, cryptid hours, tackle restock, bait running out, cosmetic reset, pet drops, rare catches, variants, compendium, quests, pet level 100, rod not cast, full inventory, sales, boosters, chummers and crew missions. Settings > alerts, all on. `display/alerts.md`
+- Built-in alerts (2026-12-24): a title, sound and maybe a totem pop for fabled, frenzy, storms, weather, moons, cryptid hours, tackle restock, bait running out, cosmetic reset, compendium, quests, pet level 100, rod not cast, sales, boosters, chummers and crew missions. Settings > alerts, all on. `display/alerts.md`
 - Your own alerts for any chat line, edited in the same place with a live preview; can hide the line. `/triggers`. `display/alerts.md`
-- Pet drop titles end with the pet's rating as a percent in the rating's colour ("+ Capybara Pet 93.4%", 2026-11-17). `display/alerts.md`
 - Totem pop: an alert can pop an item (pet head, shard head, the real item). `display/world-and-totem.md`
 - Alert share codes: copy and paste an alert as a short code. `display/alerts.md`
 - Rod not cast alert: rod in hand and no bobber out for a while. `rodIdleSeconds` (60). `huds/bobber-timer.md`

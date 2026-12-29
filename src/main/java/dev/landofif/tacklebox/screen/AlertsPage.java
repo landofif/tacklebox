@@ -5,7 +5,6 @@ import dev.landofif.tacklebox.display.RodIdle;
 import dev.landofif.tacklebox.display.SoundQueue;
 import dev.landofif.tacklebox.display.TitleOverlay;
 import dev.landofif.tacklebox.display.TotemPop;
-import dev.landofif.tacklebox.hud.SlotsLeft;
 import dev.landofif.tacklebox.screen.SettingsPages.Row;
 import dev.landofif.tacklebox.screen.SettingsPages.Section;
 import dev.landofif.tacklebox.screen.SettingsPages.Tile;
@@ -130,8 +129,6 @@ final class AlertsPage {
         List<Row> when = new ArrayList<>();
         switch (a.key) {
             case "bait" -> when.add(slider("uses left", "shows when your bait or lure has this many uses left.", 1, 200, 1, "", () -> s.alertBaitAt, v -> s.alertBaitAt = (int) Math.round(v)));
-            case "bag" -> when.add(slider("slots left", "shows when this many of your 36 inventory slots are empty.", 0, SlotsLeft.SLOTS, 1, "",
-                    () -> s.alertSlotsAt, v -> s.alertSlotsAt = (int) Math.round(v)));
             case "rod" -> when.add(slider("after", "how long your rod is in your hand with no bobber out. it never casts for you.", RodIdle.MIN_SECONDS, RodIdle.MAX_SECONDS, 5, "s",
                     () -> s.rodIdleSeconds, v -> s.rodIdleSeconds = (int) Math.round(v)));
             default -> { }

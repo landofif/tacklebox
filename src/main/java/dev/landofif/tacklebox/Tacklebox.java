@@ -261,7 +261,6 @@ public final class Tacklebox implements ClientModInitializer {
             dev.landofif.tacklebox.display.RodIdle.tick(client);
             dev.landofif.tacklebox.hud.AlertWatch.tick(client);
             dev.landofif.tacklebox.display.PetHeads.tick(client);
-            dev.landofif.tacklebox.display.PetRating.tick(client);
             dev.landofif.tacklebox.display.TotemPop.tick(client);
             dev.landofif.tacklebox.display.Chummers.tick(client);
             dev.landofif.tacklebox.input.KeyCommands.tick(client);

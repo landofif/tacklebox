@@ -37,7 +37,6 @@ class AlertLooksTest {
             assertEquals(l[1], v.get("n"), l[0]);
             assertEquals(l[2], v.get("item"), l[0]);
             assertEquals(l[2], TriggerEngine.fill(t.totem.item, v));
-            v.put("plus", "+"); // Alerts puts it there, with the count when it is over one
             assertEquals("&l+ " + l[2], TriggerEngine.fill(t.title.title, v), "the server's capitals");
             assertEquals("", t.title.subtitle);
         }

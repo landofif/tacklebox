@@ -55,7 +55,7 @@ class AlertsPageIntegrationTest {
     @Test
     void everyAlertIsListedUnderItsHeading() {
         assertEquals(Alerts.ALL.stream().map(a -> a.name).toList(), tiles.subList(0, Alerts.ALL.size()).stream().map(Tile::title).toList());
-        assertEquals(List.of("events", "tackle and shops", "your catches", "you", "other players", "made by you"),
+        assertEquals(List.of("events", "tackle and shops", "you", "other players", "made by you"),
                 tiles.stream().map(Tile::above).filter(Objects::nonNull).toList());
         assertEquals(List.of("+ new alert", "paste code"), tiles.subList(Alerts.ALL.size(), tiles.size()).stream().map(Tile::title).toList());
     }
@@ -102,7 +102,6 @@ class AlertsPageIntegrationTest {
     void someAlertsHaveASettingOfTheirOwn() {
         row(tile("bait running out"), "uses left").key(1);
         assertEquals(21, TackleboxSettings.get().alertBaitAt);
-        assertNotNull(row(tile("inventory almost full"), "slots left"));
         assertNotNull(row(tile("rod not cast"), "after"));
     }
 

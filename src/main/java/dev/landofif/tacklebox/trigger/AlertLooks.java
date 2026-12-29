@@ -2,7 +2,7 @@ package dev.landofif.tacklebox.trigger;
 
 /**
  * How the built-in alerts look out of the box ({@link Alerts} says when each one shows). The patterns are the ones of the old trigger
- * presets, which {@link Alerts#migrate} still knows a saved trigger by.
+ * presets, which {@link Alerts#migrate} still knows a saved trigger by; pet drop, rare catch and variant are only here for that.
  */
 public final class AlertLooks {
     private AlertLooks() {}
@@ -49,14 +49,11 @@ public final class AlertLooks {
     /** Anchored: other players' drops are broadcast as "! [366] name » PET DROP! ..." and must not fire. The rarity is a tag glyph (removed before matching), a word or a word in brackets ("[COMMON]", as the game log shows it), so it is optional here. */
     static final String PET_DROP = "^pet drop! you (?:pulled|caught) (?:an? )?(?:\\[?(?<rarity>common|rare|epic|legendary|mythic|mythical)]? )?(?<pet>.+?) pet\\b";
 
-    /** A quest's pet reward, the line " + <rarity glyph> Lynx Pet" under the quest's other rewards. */
-    static final String QUEST_PET = "^\\+ (?:\\[?(?<rarity>common|rare|epic|legendary|mythic|mythical)]? )?(?<pet>.+?) pet(?: \\(x\\d+\\))?$";
-
     public static Trigger petDrop() {
         Trigger t = look("pet drop");
         t.mode = Trigger.MatchMode.REGEX;
         t.pattern = PET_DROP;
-        t.title.title = "&l+ {pet} Pet"; // the server's capitals: "+ Capybara Pet"; display/PetRating adds the rating at the end
+        t.title.title = "&l+ {pet} Pet"; // the server's capitals: "+ Capybara Pet"
         t.title.titleColor = "#fd95f6";
         t.title.animation = Trigger.Animation.SHAKE;
         t.totem.enabled = true;
@@ -95,7 +92,7 @@ public final class AlertLooks {
         Trigger t = look("rare catch");
         t.mode = Trigger.MatchMode.REGEX;
         t.pattern = RARE_CATCH;
-        t.title.title = "&l{plus} {item}"; // the server's capitals: "+ Lightning in a Bottle", "+3 Arctic Shard"
+        t.title.title = "&l+ {item}"; // the server's capitals: "+ Lightning in a Bottle"
         t.title.titleColor = "#ffaa00";
         t.title.animation = Trigger.Animation.POP;
         t.totem.enabled = true;
@@ -106,16 +103,14 @@ public final class AlertLooks {
         return t;
     }
 
-    static final String VARIANT = "^(?<variant>[A-Z]{4,})! You caught an? (?<fish>.+)$";
-    /** The pattern of saved triggers made from the old preset. */
-    static final String OLD_VARIANT = "^(?<variant>[A-Z]{4,})! You caught a (?<fish>.+)$";
+    static final String VARIANT = "^(?<variant>[A-Z]{4,})! You caught a (?<fish>.+)$";
 
     /** Your own variant catches: "MELANISTIC! You caught a Grass Carp" (others read "name caught ..."). */
     public static Trigger variant() {
         Trigger t = look("variant catch");
         t.mode = Trigger.MatchMode.REGEX;
         t.ignoreCase = false;
-        t.pattern = OLD_VARIANT;
+        t.pattern = VARIANT;
         t.title.title = "&l{variant.lower}!";
         t.title.titleColor = "#55ff55";
         t.title.subtitle = "{fish.lower}";

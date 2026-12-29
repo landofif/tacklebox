@@ -212,9 +212,6 @@ public final class TriggerEngine {
         merge.add(result, colors);
         MERGING.put(trigger.id, merge);
         merge.title = fire(trigger, merge.joined(), merge.joinedColors());
-        if (Alerts.PET.equals(trigger.id) && merge.title != null) {
-            dev.landofif.tacklebox.display.PetRating.await(merge.title, result.values().get("pet"));
-        }
     }
 
     /** Shows the title, pops the totem and plays the sound, all at once. @return the title on screen, or null */

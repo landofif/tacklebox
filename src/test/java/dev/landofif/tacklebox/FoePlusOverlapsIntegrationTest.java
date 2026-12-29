@@ -65,10 +65,11 @@ class FoePlusOverlapsIntegrationTest {
         Set<String> rows = rows();
         for (String gone : List.of("water rings", "chummer range ring", "rarity circles", "lure and bait uses", "short rank tags", "level progress hud",
                 "hotbar look", "equipment hud", "catch title", "big catch moment", "travel map", "pet prices", "timers hud", "mini event hud",
-                "event hud", "fish stats hud", "dry streak texts", "wrong gear warning")) {
+                "event hud", "fish stats hud", "dry streak texts", "wrong gear warning",
+                "pet drop", "shards", "other rare catch", "variant catch", "inventory almost full")) {
             assertFalse(rows.contains(gone), gone);
         }
-        for (String kept : List.of("bobber timer", "presets screen", "item search", "command buttons", "hide foe+ buttons", "pet drop", "shards")) {
+        for (String kept : List.of("bobber timer", "presets screen", "item search", "command buttons", "hide foe+ buttons")) {
             assertTrue(rows.contains(kept), kept);
         }
     }
