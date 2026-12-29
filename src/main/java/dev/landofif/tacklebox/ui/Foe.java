@@ -31,7 +31,9 @@ public final class Foe {
             default -> "FOE+";
         }));
         for (int i = 0; i < out.length(); i++) {
-            if (i == 0 || i > 1 && out.charAt(i - 1) == ' ' && ends.indexOf(out.charAt(i - 2)) >= 0) {
+            boolean after = i > 1 && out.charAt(i - 1) == ' ' && ends.indexOf(out.charAt(i - 2)) >= 0
+                    && (out.charAt(i - 2) != '+' || i == 2 || out.charAt(i - 3) == ' '); // "+ word", not "FOE+ buttons"
+            if (i == 0 || after) {
                 out.setCharAt(i, Character.toUpperCase(out.charAt(i)));
             }
         }
